@@ -239,7 +239,10 @@ regression; the measurements behind each are in [LESSONS.md](LESSONS.md#9-throug
 - Model-based review scores are **not** a reliable quality gate; treat them as a hint.
 - Roughly half of glossary terms go unresolved when models disagree (`decay`, `sink`,
   `pointee`). Those are simply not enforced.
-- A message that fails its mechanical checks on every retry is dropped, and nothing routes it
-  to the other model automatically — recover it by hand with `translate.py --feedback`.
+- A message that fails on every phase-2 retry is dropped, and it is only recovered
+  incidentally: phase 4 runs `translate.py` under the *other* model, whose todo picks up any
+  missing key. That works whenever the locale has at least one flagged message, but a locale
+  with a dropped message and nothing flagged never reaches phase 4. It is then blocked from
+  publishing rather than shipped short; recover it by hand with `translate.py --feedback`.
 - At least one model ignores `reasoning_effort: "none"` — the glossary panel showed 85%
   reasoning tokens. Check the `reasoning tokens` line in any throughput summary.
