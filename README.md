@@ -70,6 +70,12 @@ Three models are independently asked for the established term for 20 concepts. T
 three agree on are **locked** and enforced; disagreements are recorded and not enforced.
 Writes `locale/glossary/<lang>.json`.
 
+**`orchestrate.py` runs this automatically** for any locale that has no glossary file, so a
+fresh clone needs no separate step. If the panel produces nothing the pipeline **stops** —
+translating without a glossary is not a degraded run but an unchecked one, since the strict
+heap/stack check is skipped and the locale still reports clean. `--skip-glossary` proceeds
+anyway and says so.
+
 Terminology is a closed set, so it can be settled once and then enforced forever. The panel
 is **not deterministic** — a re-run can lock different terms, which changes which
 translations the strict checks accept. Commit `locale/glossary/` rather than regenerating it.

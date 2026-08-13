@@ -48,6 +48,13 @@ The pattern: **a safeguard that exists but is not wired is worse than no safegua
 it reports success. Exit code 2, the glossary in `verify.py`, and the review verdict in
 orchestrate's summary were all built and then left unconnected.
 
+The same shape appeared once more in phase 1. `orchestrate.py` builds a glossary for any
+locale missing one, but discarded the panel's exit code and never re-checked the files — so a
+failed panel meant the whole pipeline ran with **no glossary at all**, silently skipping the
+one check that catches meaning inversions, and still publishing a clean-looking locale. Phase
+1 now stops unless `--skip-glossary` is passed, and the skip path says out loud which locales
+are unchecked instead of printing "nothing to build".
+
 ---
 
 ## 3. A batch reply is one JSON object

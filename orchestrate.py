@@ -199,8 +199,28 @@ def main():
     if missing and not args.skip_glossary:
         print("\n### phase 1: glossary panel for %s" % ", ".join(missing))
         # glossary.py does its own model-outer loop internally.
-        run([py, os.path.join(HERE, "glossary.py"), "--langs", ",".join(missing),
-             "--models", args.glossary_panel, "--out-dir", args.glossary_dir])
+        rc = run([py, os.path.join(HERE, "glossary.py"), "--langs", ",".join(missing),
+                  "--models", args.glossary_panel, "--out-dir", args.glossary_dir])
+        # Stop if the panel produced nothing. Translating without a locked glossary is not a
+        # degraded run, it is an UNCHECKED one: check_message silently skips the glossary
+        # checks when it has no terms, so the strict heap/stack check - the only one that
+        # catches a meaning inversion - is off, and the locale still reports clean.
+        still = [L for L in missing
+                 if not os.path.exists(os.path.join(args.glossary_dir, "%s.json" % L))]
+        if still:
+            print("\n!! glossary panel failed (exit %d); no glossary for %s"
+                  % (rc, ", ".join(still)), file=sys.stderr)
+            print("!! refusing to continue: those locales would be translated with the "
+                  "heap/stack check silently disabled and would still report clean.",
+                  file=sys.stderr)
+            print("!! fix the panel, or pass --skip-glossary to proceed deliberately.",
+                  file=sys.stderr)
+            return 1
+    elif missing:
+        # --skip-glossary with nothing on disk: allowed, but it must not read as "all present".
+        print("\n### phase 1: glossary SKIPPED - %d locale(s) have none: %s"
+              % (len(missing), ", ".join(missing)))
+        print("   glossary checks are off for those; heap/stack inversions will not be caught.")
     else:
         print("\n### phase 1: glossary - %d present, nothing to build" % len(langs))
 
