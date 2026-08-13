@@ -1,0 +1,23 @@
+# locale/en-pseudo.json is the source of truth. Everything below is regenerated from it
+# by the pipeline, so it is derived state, not history worth keeping.
+
+# staging: partial files, reports, provenance, feedback
+locale/work/
+# shippable locale files, published only after validation
+locale/output/
+
+# the same artefacts if a run is pointed elsewhere with --out-dir/--report
+*.build.json
+*.report.json
+*.provenance.json
+*.feedback.json
+*.crosskeys.json
+
+# locale/glossary/ is deliberately NOT ignored. It is generated, but by a 3-model voting
+# panel that is not deterministic - a fresh run can lock different terms, which silently
+# changes which translations the strict heap/stack check accepts. Committing it is what
+# makes a build reproducible; regenerating it is a decision, not a build step.
+
+.DS_Store
+__pycache__/
+*.pyc
