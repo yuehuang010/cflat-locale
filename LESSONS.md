@@ -1,0 +1,232 @@
+# Lessons
+
+Why this pipeline is built the way it is. [README.md](README.md) covers usage; this file
+covers the reasoning, including the bugs that produced each rule. Read it before changing
+the validation logic or the repair loop.
+
+---
+
+## 1. Mechanical checks are the gate; model scores are a hint
+
+A model translating compiler diagnostics makes a specific, dangerous mistake: it gets one
+**term** wrong in a way that inverts the meaning.
+
+| locale | English | produced | means |
+|---|---|---|---|
+| zh-Hant | heap | 堆疊 | **stack** |
+| zh-Hant | sink | 匯流排 | **bus** |
+| ja | callee | 呼び出し側 | **caller** |
+| es | decay | decadencia | **rot** |
+| es | `'(function<...>)value'` | `'(function<...>)valor'` | invalid syntax |
+
+The surrounding prose reads fluently, so reviewers score these 4 or 5 out of 5. One reviewer
+**described the heap/stack error correctly in its own notes and still scored it 4.0.**
+
+The strongest evidence is the French quote defect: `de '{3} :` where the English had
+`of '{3}':` — a dropped closing quote around a code literal. The reviewer scored that message
+**5/5 with no note**, and it was flagged only once a mechanical check existed for it. Any
+number of review rounds would never have caught it.
+
+So correctness is enforced mechanically. Review scores are a background signal.
+
+---
+
+## 2. Every `check_message` caller must pass `glossary` and `args`
+
+`check_message(english, translated, strict_literals, glossary, args)` degrades **silently**
+when the last two are omitted: it skips the glossary checks (including the strict heap/stack
+one) and the rendered check, and reports clean.
+
+`verify.py` had exactly that bug. It called `check_message(en, tr)` under a comment claiming
+parity with the generator, and had therefore **never run a glossary check in its life**.
+Demonstrated with Russian `heap` → `в стеке` (stack — meaning-inverting): passed the old call,
+errors under the new one. Two further call sites had the same defect in weaker forms — the
+end-of-run audit in `translate.py` passed `glossary` but not `args`, and `orchestrate.py`
+passed `--glossary-dir` to `translate.py` but not to `verify.py`.
+
+The pattern: **a safeguard that exists but is not wired is worse than no safeguard**, because
+it reports success. Exit code 2, the glossary in `verify.py`, and the review verdict in
+orchestrate's summary were all built and then left unconnected.
+
+---
+
+## 3. A batch reply is one JSON object
+
+If a model loops on message 3 of 6, the object is truncated and **all six parse as nothing**.
+
+The original code did a bare `return` on parse failure, abandoning the whole batch. The
+per-message retry only handled messages that parsed and *then* failed validation, so a parse
+failure had no recovery path — and every repair round re-formed the identical batch and
+failed identically. zh-Hans sat at 128 of its messages across every repair round for exactly
+this reason: 12 stuck messages, which is 2 batches of 6.
+
+All 12 translated correctly when asked for individually, **at the same seed and temperature**.
+
+Two things I got wrong while diagnosing this:
+
+- I claimed greedy decoding with a fixed seed is bit-reproducible, so a retry must reproduce
+  the loop. It is not: under concurrent batching, batch composition perturbs the logits.
+- I never checked the exception path, and reasoned about the retry logic instead of reading
+  it. The user's objection — *"retry will just export the same message"* — was correct about
+  the observed behaviour and pointed straight at the real bug.
+
+The fix is per-message fallback: on batch failure, re-request each message alone. It fired on
+fr, de, es and ru in the next real run — four of five European locales — each time recovering
+messages that would otherwise have shipped missing.
+
+**`max_tokens` does not rescue a batch, it just fails faster.** Its job is stopping a decoding
+loop from running to the per-slot context limit, which at context 119552 across 4 slots is
+~30k wasted tokens.
+
+---
+
+## 4. Quote pairing must be checked adjacently, not by counting
+
+The rendered check compares literals *without* their quotes, because a locale may legitimately
+quote with `''`, `""` or `“”` — so a half-dropped quote is invisible to it.
+
+Counting quote characters is no use either: in French the apostrophe is a **letter**
+(`l'allocation`, `D'ÉLÉMENT`), so a balance count is pure noise.
+
+`quote_pair_diff()` looks only at the two characters adjacent to each placeholder. That
+enforces symmetry without enforcing style — `「{0}」` is fine, and dropping *both* quotes is
+allowed. Two bugs during implementation, both caught by a test table rather than by reading
+the code:
+
+- The elision guard (`l'{0}` is not an opening quote) used `str.isalpha()`, which is **true
+  for Han characters** — it flagged the perfectly correct Chinese `“{0}”`. The guard is now
+  restricted to the ASCII apostrophe, since elision is what it exists for.
+- `"" in QUOTE_CLOSERS` is `True`, because the empty string is a substring of everything. A
+  placeholder at end-of-string therefore read as closed. The truthiness test there is
+  load-bearing, not defensive.
+
+---
+
+## 5. `argumentExamples` unlock the rendered check
+
+`code_literals()` skips a quoted span containing a placeholder, because `{1}` is substituted
+at runtime and cannot be required verbatim — so `'alignas(0, {1})'` is invisible to
+`literal_diff`. That exemption is where corruption hides: `'alignas（0， {1}）'` passed the
+placeholder, literal, length and hidden-character checks alike.
+
+Two checks close it from different directions:
+
+- `rendered_diff()` substitutes the sample argument, making the span concrete
+  (`'alignas(0, 64)'`), then compares it like any other literal.
+- `confusable_diff()` re-matches those spans with the placeholder wildcarded and reports a
+  literal that is absent verbatim but present once fullwidth is folded to ASCII — corrupted,
+  not dropped.
+
+Sample arguments carry a risk worth knowing: when `{5}` was `type 'DpCircle**'`, the model
+wrote `而实参的类型为 {5}`, which renders as "the argument's type is type 'DpCircle\*\*'".
+Examples are context for the model, never text to substitute into the translation, and the
+system prompt says so explicitly.
+
+---
+
+## 6. Glossary matching must tolerate inflection
+
+Exact substring matching quietly assumes the target language does not inflect. Russian does:
+the panel locked `heap=куча`, a correct translation says `в куче` (prepositional case), and
+exact matching called that a **hard error and dropped the message**.
+
+`term_present()` matches each word by its stem plus a short ending, which also covers
+multi-word terms whose first word declines (`область видимости` → `области видимости`). This
+cleared 9 false positives in Russian with no change to the already-published locales.
+
+- **CJK is still matched exactly.** Those scripts do not inflect, and trimming a character
+  yields a different word.
+- **Derivational forms are deliberately not matched** (`déplacer` vs `déplacement` share only
+  `déplac`). Stemming that aggressively risks false negatives on the strict terms, and a
+  spurious warning is the cheaper error. This is why verb-vs-noun still warns.
+- **Longer terms are masked before shorter ones are counted.** zh-Hant locks `heap=堆` and
+  `stack=堆疊`, and `堆` is a substring of `堆疊` — a naive search finds "heap" inside the word
+  for "stack", satisfying the very check that exists to catch the inversion.
+
+**Only heap/stack are hard-enforced.** Enforcing every locked term produced false positives:
+`'move'` as a quoted keyword that must stay English, `heap` inside `--heap-audit`, and
+`呼叫端` vs `呼叫者` for caller, which are both correct.
+
+---
+
+## 7. Fullwidth punctuation is contextual, not banned
+
+`，` and `：` are the *correct* characters in Chinese and Japanese prose — the Chinese locales
+contain ~235 each and every one is right. They are a defect in exactly two places: inside a
+code literal, where `）` is not a parenthesis any compiler accepts, and in a locale with no
+CJK text at all, which means the model changed scripts mid-message.
+
+A blanket homoglyph ban would flag 700+ correct characters and force a needless regeneration
+of clean files. The check flags the direction that is actually wrong.
+
+---
+
+## 8. In cross-model repair, roles must swap
+
+The repair loop exists because a model grading its own output is the bias that makes
+single-model review untrustworthy. Getting that right took three fixes:
+
+- **Round 2+ must read the cross report, not the phase-3 report.** Phase 4 never rewrites the
+  phase-3 report (that would destroy the reviewer's full scores), so re-reading it re-flags
+  identical keys forever and the loop never converges.
+- **Roles alternate by round.** The flagger is always the rewriter and the other model always
+  judges. Pinning the rewriter to one model deadlocks at round 2: those flags come from the
+  translator and land on text the reviewer wrote, which the self-authorship guard correctly
+  refuses to hand back — every round-2 key is skipped and the second round silently does
+  nothing. One cross report serves every round because round N's judge is round N+1's
+  rewriter.
+- **Provenance must be complete.** The guard reads `<lang>.provenance.json`, and an absent
+  entry is indistinguishable from "nobody wrote this" — which is exactly what lets a model be
+  handed back its own prose. Recording only the keys a run produced left a 55-message file
+  with **3 entries** after an incremental no-op run, so a run also backfills any key still
+  unattributed.
+
+The loop was caught grading its own work before this: a key flagged in one run was the same
+message the reviewer had rewritten in the *previous* run, and the report still credited the
+translator.
+
+Reviewer feedback is passed back as `prev` / `why` / `hint`. `hint` is framed as one option
+rather than an instruction, because **the reviewer never saw the placeholder and glossary
+rules** and its suggested wording can be mechanically invalid; the model may return `prev`
+unchanged. Worth watching: a round can produce churn rather than repair — one objection
+demanded that `sink` be translated when the pipeline's own rules require it stay English.
+
+---
+
+## 9. Throughput findings
+
+Measured on this machine (48 GB unified memory, LM Studio). The benchmark scripts that
+produced these have been removed; the conclusions are baked into the defaults.
+
+- **Disable thinking.** `reasoning_effort: "none"` is the only knob this build honors —
+  `{"reasoning":{"enabled":false}}` and `chat_template_kwargs.thinking` are accepted and
+  silently ignored. Turning it off took a 6-message batch from 474s to 16.7s (**28×**).
+- **Concurrency 4.** Throughput is flat from 4 to 8 because the model is loaded with
+  `PARALLEL 4`. Concurrency alone is worth 2.58×.
+
+  | concurrency | 1 | 2 | 4 | 8 |
+  |---|---|---|---|---|
+  | completion tok/s | 15.9 | 26.7 | 41.0 | 41.1 |
+
+- **Speculative decoding does not help here** — neutral at concurrency 1, and *costs* 5–8% at
+  concurrency 4, where batching already spends the compute drafting would use.
+- **Use `json_schema`, not `json_object`.** This build rejects `{"type":"json_object"}`
+  outright; sending it costs a 400 plus a retry on every request. The schema must match the
+  reply shape — a translation returns strings, a review returns objects.
+- **Reviewer choice dominates verification cost**: 55 messages, gemma 16.0s vs qwen 56.3s
+  (3.5×), against an 8s model swap. Hence model-outer, language-inner loops everywhere.
+- **Context length does not cost throughput when unused.** KV cache is allocated upfront at
+  `context_length × parallel`, but attention compute scales with actual tokens.
+
+---
+
+## 10. Two process notes
+
+**A killed orchestrator can leave children running.** After one run was killed, a
+`translate.py` child survived, reparented to launchd, and ran for 19 minutes — still holding
+an output path it would have overwritten with a partial file. It was found only because the
+user asked what was still running. Check for orphans after killing a pipeline.
+
+**Beware A/B tests whose arms are identical.** One benchmark passed `max_tokens=None` for its
+"uncapped" arm, but the default had already been changed to apply a cap when `None` — so both
+arms were capped and the comparison was void.
