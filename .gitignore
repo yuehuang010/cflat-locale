@@ -13,10 +13,9 @@ locale/output/
 *.feedback.json
 *.crosskeys.json
 
-# locale/glossary/ is deliberately NOT ignored. It is generated, but by a 3-model voting
-# panel that is not deterministic - a fresh run can lock different terms, which silently
-# changes which translations the strict heap/stack check accepts. Committing it is what
-# makes a build reproducible; regenerating it is a decision, not a build step.
+# locale/glossary/ is deliberately NOT ignored. Which terms are locked decides which
+# translations the strict heap/stack check accepts, so it is reviewable input, not build
+# output - regenerating it is a decision, not a build step.
 
 .DS_Store
 __pycache__/

@@ -62,8 +62,14 @@ REVIEW_SCHEMA = json_schema_format(
 SYSTEM_PROMPT = """You are a strict localization QA reviewer for compiler diagnostic \
 messages translated from English into {language}.
 
-For each item you receive {{"id": {{"en": ..., "tr": ...}}}}, judge whether "tr" is a \
-correct, natural, technically accurate {language} translation of "en".
+For each item you receive {{"id": {{"en": ..., "tr": ..., "a": [...]}}}}, judge whether \
+"tr" is a correct, natural, technically accurate {language} translation of "en".
+
+"a" is optional and holds sample values for the {{0}}, {{1}}, ... placeholders, in order. \
+Use it to picture the finished message: substitute the samples into both "en" and "tr" and \
+judge how the result reads. The samples are CONTEXT ONLY - they are never part of the \
+translation, and "tr" must keep its {{0}}-style placeholders rather than the sample values. \
+Do not fault "tr" for not containing them.
 
 Score 1-5:
   5 = accurate and natural
@@ -105,10 +111,23 @@ def mechanical_checks(src_messages, tr_messages, glossary=None, examples=None):
 
 
 def review_batch(items, language, base_url, model, temperature, timeout, json_mode=True, stats=None,
-                 reasoning_effort=REASONING_EFFORT):
-    """items: list of (key, en, tr). Returns dict key -> {s, n, f}."""
+                 reasoning_effort=REASONING_EFFORT, examples=None):
+    """items: list of (key, en, tr). Returns dict key -> {s, n, f}.
+
+    Sample arguments are attached as "a" when the source provides them. Without them the
+    reviewer judges a template full of {0} holes and cannot see what the message actually
+    reads like once substituted - which is where a whole class of defect lives (a literal
+    corrupted inside a placeholder-bearing span, or prose that only turns ungrammatical after
+    substitution). They are context for judging, never text to translate.
+    """
     ids = {str(n): key for n, (key, _, _) in enumerate(items)}
-    payload = {str(n): {"en": en, "tr": tr} for n, (_, en, tr) in enumerate(items)}
+    payload = {}
+    for n, (key, en, tr) in enumerate(items):
+        entry = {"en": en, "tr": tr}
+        sample = (examples or {}).get(key)
+        if sample:
+            entry["a"] = sample
+        payload[str(n)] = entry
     reply = chat(
         base_url,
         model,
@@ -355,6 +374,7 @@ def main():
                         json_mode=not args.no_json_mode,
                         stats=stats,
                         reasoning_effort=args.reasoning_effort,
+                        examples=examples,
                     )
                 except Exception as exc:  # noqa: BLE001 - review the rest of the file anyway
                     stats.bump("failures")

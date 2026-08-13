@@ -227,7 +227,27 @@ produced these have been removed; the conclusions are baked into the defaults.
 
 ---
 
-## 10. Two process notes
+## 10. Don't document a hazard you haven't measured
+
+The glossary is committed rather than regenerated, and the reason written into the README,
+the `.gitignore` and the commit message was "the panel is not deterministic — a re-run can
+lock different terms." That was reasoning from `temperature > 0`, not from evidence.
+
+When the glossary was later deleted and rebuilt from scratch, the new panel output was
+**term-for-term identical to the old one across all seven locales** — same 20 concepts, same
+locked subset, same strings. I had also called the old copy "stronger" and recommended
+restoring it, without ever having compared the two files.
+
+The conclusion survived; the justification did not. The glossary is worth committing because
+which terms are locked decides which translations the strict checks accept — that makes it
+reviewable input, not build output. That argument holds whether or not the panel reproduces.
+
+Two habits fall out of this. State the property you actually verified, not the one that
+sounds like it follows from the mechanism. And when a claim is load-bearing enough to write
+into three files, spend the thirty seconds it takes to check it — the comparison here was one
+`json.load` per side.
+
+## 11. Two process notes
 
 **A killed orchestrator can leave children running.** After one run was killed, a
 `translate.py` child survived, reparented to launchd, and ran for 19 minutes — still holding

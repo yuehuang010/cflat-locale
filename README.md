@@ -76,9 +76,17 @@ translating without a glossary is not a degraded run but an unchecked one, since
 heap/stack check is skipped and the locale still reports clean. `--skip-glossary` proceeds
 anyway and says so.
 
-Terminology is a closed set, so it can be settled once and then enforced forever. The panel
-is **not deterministic** — a re-run can lock different terms, which changes which
-translations the strict checks accept. Commit `locale/glossary/` rather than regenerating it.
+Terminology is a closed set, so it can be settled once and then enforced forever. **Commit
+`locale/glossary/` rather than regenerating it**: which terms are locked decides which
+translations the strict checks accept, so it belongs to the same review as the locale files
+it validated. Two independent panel runs here produced term-for-term identical output across
+all 7 locales, so it does reproduce in practice — but sampling is not pinned, and a
+regeneration that quietly locked one term differently would change enforcement with nothing
+to show for it in a diff.
+
+Terms that fail unanimity are recorded as `unresolved` and simply not enforced, with no
+retry — which is why `de` has no locked `stack` and `es` no locked `heap`, leaving each able
+to catch a heap/stack inversion in only one direction.
 
 ### translate.py
 
@@ -125,6 +133,11 @@ python3 verify.py --lang ja --model a,b         # two reviewers
 
 Exit codes: `0` clean, `1` issues found, **`2` incomplete review** — a run that scored
 nothing must never look like a pass.
+
+Reviewers receive `argumentExamples` as `a` alongside `en`/`tr`, so they judge what the
+message reads like once substituted rather than a template full of `{0}` holes. The samples
+are context only; the prompt states that `tr` must keep its placeholders and must not be
+faulted for lacking the sample values.
 
 **The review is incremental.** A verdict is reused when the *same model* already scored the
 *same key* with a byte-identical translation. Reuse is per-model, so adding a reviewer
