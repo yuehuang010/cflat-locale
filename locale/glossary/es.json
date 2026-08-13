@@ -1,0 +1,139 @@
+{
+  "locale": "es",
+  "language": "Spanish",
+  "models": [
+    "qwen/qwen3.6-27b",
+    "google/gemma-4-26b-a4b-qat",
+    "meta/muse-glimmer"
+  ],
+  "locked": {
+    "stack": {
+      "term": "pila",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "caller": {
+      "term": "llamador",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "callee": {
+      "term": "llamado",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "borrow": {
+      "term": "préstamo",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "ownership": {
+      "term": "propiedad",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "sink": {
+      "term": "sumidero",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "lambda": {
+      "term": "lambda",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "allocation": {
+      "term": "asignación",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "pointer": {
+      "term": "puntero",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "by-value": {
+      "term": "por valor",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "overload": {
+      "term": "sobrecarga",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "destructor": {
+      "term": "destructor",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "alignment": {
+      "term": "alineación",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "slot": {
+      "term": "ranura",
+      "agreement": "unanimous",
+      "voters": 3
+    }
+  },
+  "forbidden": {
+    "caller": [
+      "llamado"
+    ],
+    "callee": [
+      "llamador"
+    ]
+  },
+  "unresolved": {
+    "heap": {
+      "reason": "models disagree",
+      "answers": {
+        "qwen/qwen3.6-27b": "montículo",
+        "google/gemma-4-26b-a4b-qat": "montículo",
+        "meta/muse-glimmer": "heap"
+      }
+    },
+    "move": {
+      "reason": "models disagree",
+      "answers": {
+        "qwen/qwen3.6-27b": "movimiento",
+        "google/gemma-4-26b-a4b-qat": "desplazamiento",
+        "meta/muse-glimmer": "movimiento"
+      }
+    },
+    "decay": {
+      "reason": "models disagree",
+      "answers": {
+        "qwen/qwen3.6-27b": "decaimiento",
+        "google/gemma-4-26b-a4b-qat": "degradación",
+        "meta/muse-glimmer": "decaimiento"
+      }
+    },
+    "pointee": {
+      "reason": "models disagree",
+      "answers": {
+        "qwen/qwen3.6-27b": "referente",
+        "google/gemma-4-26b-a4b-qat": "apuntado",
+        "meta/muse-glimmer": "pointee"
+      }
+    },
+    "closure": {
+      "reason": "models disagree",
+      "answers": {
+        "qwen/qwen3.6-27b": "cierre",
+        "google/gemma-4-26b-a4b-qat": "clausura",
+        "meta/muse-glimmer": "cierre"
+      }
+    },
+    "scope": {
+      "reason": "models disagree",
+      "answers": {
+        "qwen/qwen3.6-27b": "alcance",
+        "google/gemma-4-26b-a4b-qat": "alcance",
+        "meta/muse-glimmer": "ámbito"
+      }
+    }
+  }
+}

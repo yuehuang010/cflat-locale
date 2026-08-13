@@ -1,0 +1,145 @@
+{
+  "locale": "zh-Hans",
+  "language": "Simplified Chinese",
+  "models": [
+    "qwen/qwen3.6-27b",
+    "google/gemma-4-26b-a4b-qat",
+    "meta/muse-glimmer"
+  ],
+  "locked": {
+    "heap": {
+      "term": "堆",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "stack": {
+      "term": "栈",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "borrow": {
+      "term": "借用",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "ownership": {
+      "term": "所有权",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "move": {
+      "term": "移动",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "closure": {
+      "term": "闭包",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "scope": {
+      "term": "作用域",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "pointer": {
+      "term": "指针",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "overload": {
+      "term": "重载",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "destructor": {
+      "term": "析构函数",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "alignment": {
+      "term": "对齐",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "slot": {
+      "term": "槽",
+      "agreement": "unanimous",
+      "voters": 3
+    }
+  },
+  "forbidden": {
+    "heap": [
+      "栈"
+    ],
+    "stack": [
+      "堆"
+    ]
+  },
+  "unresolved": {
+    "caller": {
+      "reason": "models disagree",
+      "answers": {
+        "qwen/qwen3.6-27b": "调用者",
+        "google/gemma-4-26b-a4b-qat": "调用方",
+        "meta/muse-glimmer": "调用者"
+      }
+    },
+    "callee": {
+      "reason": "models disagree",
+      "answers": {
+        "qwen/qwen3.6-27b": "被调用者",
+        "google/gemma-4-26b-a4b-qat": "被调用方",
+        "meta/muse-glimmer": "被调用者"
+      }
+    },
+    "sink": {
+      "reason": "models disagree",
+      "answers": {
+        "qwen/qwen3.6-27b": "接收者",
+        "google/gemma-4-26b-a4b-qat": "汇",
+        "meta/muse-glimmer": "接收者"
+      }
+    },
+    "decay": {
+      "reason": "models disagree",
+      "answers": {
+        "qwen/qwen3.6-27b": "退化",
+        "google/gemma-4-26b-a4b-qat": "退化",
+        "meta/muse-glimmer": "数组退化"
+      }
+    },
+    "pointee": {
+      "reason": "models disagree",
+      "answers": {
+        "qwen/qwen3.6-27b": "目标对象",
+        "google/gemma-4-26b-a4b-qat": "所指对象",
+        "meta/muse-glimmer": "所指对象"
+      }
+    },
+    "lambda": {
+      "reason": "models disagree",
+      "answers": {
+        "qwen/qwen3.6-27b": "Lambda 表达式",
+        "google/gemma-4-26b-a4b-qat": "lambda",
+        "meta/muse-glimmer": "lambda"
+      }
+    },
+    "allocation": {
+      "reason": "models disagree",
+      "answers": {
+        "qwen/qwen3.6-27b": "内存分配",
+        "google/gemma-4-26b-a4b-qat": "分配",
+        "meta/muse-glimmer": "分配"
+      }
+    },
+    "by-value": {
+      "reason": "models disagree",
+      "answers": {
+        "qwen/qwen3.6-27b": "按值",
+        "google/gemma-4-26b-a4b-qat": "按值",
+        "meta/muse-glimmer": "按值传递"
+      }
+    }
+  }
+}

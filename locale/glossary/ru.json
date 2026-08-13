@@ -1,0 +1,142 @@
+{
+  "locale": "ru",
+  "language": "Russian",
+  "models": [
+    "qwen/qwen3.6-27b",
+    "google/gemma-4-26b-a4b-qat",
+    "meta/muse-glimmer"
+  ],
+  "locked": {
+    "heap": {
+      "term": "куча",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "stack": {
+      "term": "стек",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "borrow": {
+      "term": "заимствование",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "ownership": {
+      "term": "владение",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "move": {
+      "term": "перемещение",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "closure": {
+      "term": "замыкание",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "scope": {
+      "term": "область видимости",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "pointer": {
+      "term": "указатель",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "by-value": {
+      "term": "по значению",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "overload": {
+      "term": "перегрузка",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "destructor": {
+      "term": "деструктор",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "alignment": {
+      "term": "выравнивание",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "slot": {
+      "term": "слот",
+      "agreement": "unanimous",
+      "voters": 3
+    }
+  },
+  "forbidden": {
+    "heap": [
+      "стек"
+    ],
+    "stack": [
+      "куча"
+    ]
+  },
+  "unresolved": {
+    "caller": {
+      "reason": "models disagree",
+      "answers": {
+        "qwen/qwen3.6-27b": "вызывающая сторона",
+        "google/gemma-4-26b-a4b-qat": "вызывающая сторона",
+        "meta/muse-glimmer": "вызывающий"
+      }
+    },
+    "callee": {
+      "reason": "models disagree",
+      "answers": {
+        "qwen/qwen3.6-27b": "вызываемая функция",
+        "google/gemma-4-26b-a4b-qat": "вызываемая сторона",
+        "meta/muse-glimmer": "вызываемый"
+      }
+    },
+    "sink": {
+      "reason": "models disagree",
+      "answers": {
+        "qwen/qwen3.6-27b": "потребитель",
+        "google/gemma-4-26b-a4b-qat": "sink",
+        "meta/muse-glimmer": "поглотитель"
+      }
+    },
+    "decay": {
+      "reason": "models disagree",
+      "answers": {
+        "qwen/qwen3.6-27b": "упадок",
+        "google/gemma-4-26b-a4b-qat": "decay",
+        "meta/muse-glimmer": "распад"
+      }
+    },
+    "pointee": {
+      "reason": "models disagree",
+      "answers": {
+        "qwen/qwen3.6-27b": "указываемый объект",
+        "google/gemma-4-26b-a4b-qat": "разыменовываемый объект",
+        "meta/muse-glimmer": "pointee"
+      }
+    },
+    "lambda": {
+      "reason": "models disagree",
+      "answers": {
+        "qwen/qwen3.6-27b": "лямбда",
+        "google/gemma-4-26b-a4b-qat": "лямбда-выражение",
+        "meta/muse-glimmer": "лямбда"
+      }
+    },
+    "allocation": {
+      "reason": "models disagree",
+      "answers": {
+        "qwen/qwen3.6-27b": "выделение памяти",
+        "google/gemma-4-26b-a4b-qat": "выделение памяти",
+        "meta/muse-glimmer": "выделение"
+      }
+    }
+  }
+}

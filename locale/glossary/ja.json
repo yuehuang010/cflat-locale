@@ -1,0 +1,145 @@
+{
+  "locale": "ja",
+  "language": "Japanese",
+  "models": [
+    "qwen/qwen3.6-27b",
+    "google/gemma-4-26b-a4b-qat",
+    "meta/muse-glimmer"
+  ],
+  "locked": {
+    "heap": {
+      "term": "ヒープ",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "stack": {
+      "term": "スタック",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "borrow": {
+      "term": "借用",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "ownership": {
+      "term": "所有権",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "move": {
+      "term": "ムーブ",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "sink": {
+      "term": "シンク",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "closure": {
+      "term": "クロージャ",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "pointer": {
+      "term": "ポインタ",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "by-value": {
+      "term": "値渡し",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "overload": {
+      "term": "オーバーロード",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "destructor": {
+      "term": "デストラクタ",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "slot": {
+      "term": "スロット",
+      "agreement": "unanimous",
+      "voters": 3
+    }
+  },
+  "forbidden": {
+    "heap": [
+      "スタック"
+    ],
+    "stack": [
+      "ヒープ"
+    ]
+  },
+  "unresolved": {
+    "caller": {
+      "reason": "models disagree",
+      "answers": {
+        "qwen/qwen3.6-27b": "呼び出し元",
+        "google/gemma-4-26b-a4b-qat": "呼出し元",
+        "meta/muse-glimmer": "呼び出し元"
+      }
+    },
+    "callee": {
+      "reason": "models disagree",
+      "answers": {
+        "qwen/qwen3.6-27b": "呼び出し先",
+        "google/gemma-4-26b-a4b-qat": "呼出先",
+        "meta/muse-glimmer": "呼び出し先"
+      }
+    },
+    "decay": {
+      "reason": "models disagree",
+      "answers": {
+        "qwen/qwen3.6-27b": "配列のポインタへの退化",
+        "google/gemma-4-26b-a4b-qat": "型崩壊",
+        "meta/muse-glimmer": "退化"
+      }
+    },
+    "pointee": {
+      "reason": "models disagree",
+      "answers": {
+        "qwen/qwen3.6-27b": "ポインタの指すオブジェクト",
+        "google/gemma-4-26b-a4b-qat": "指し示す先",
+        "meta/muse-glimmer": "ポインタ先"
+      }
+    },
+    "lambda": {
+      "reason": "models disagree",
+      "answers": {
+        "qwen/qwen3.6-27b": "ラムダ",
+        "google/gemma-4-26b-a4b-qat": "ラムダ式",
+        "meta/muse-glimmer": "ラムダ"
+      }
+    },
+    "scope": {
+      "reason": "models disagree",
+      "answers": {
+        "qwen/qwen3.6-27b": "スコープ",
+        "google/gemma-4-26b-a4b-qat": "スコープ",
+        "meta/muse-glimmer": "作用域"
+      }
+    },
+    "allocation": {
+      "reason": "models disagree",
+      "answers": {
+        "qwen/qwen3.6-27b": "メモリ割り当て",
+        "google/gemma-4-26b-a4b-qat": "割り当て",
+        "meta/muse-glimmer": "割り当て"
+      }
+    },
+    "alignment": {
+      "reason": "models disagree",
+      "answers": {
+        "qwen/qwen3.6-27b": "アライメント",
+        "google/gemma-4-26b-a4b-qat": "アライメント",
+        "meta/muse-glimmer": "アラインメント"
+      }
+    }
+  }
+}

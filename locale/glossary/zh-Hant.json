@@ -1,0 +1,157 @@
+{
+  "locale": "zh-Hant",
+  "language": "Traditional Chinese",
+  "models": [
+    "qwen/qwen3.6-27b",
+    "google/gemma-4-26b-a4b-qat",
+    "meta/muse-glimmer"
+  ],
+  "locked": {
+    "heap": {
+      "term": "堆",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "stack": {
+      "term": "堆疊",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "caller": {
+      "term": "呼叫者",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "callee": {
+      "term": "被呼叫者",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "borrow": {
+      "term": "借用",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "move": {
+      "term": "移動",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "closure": {
+      "term": "閉包",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "allocation": {
+      "term": "配置",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "pointer": {
+      "term": "指標",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "alignment": {
+      "term": "對齊",
+      "agreement": "unanimous",
+      "voters": 3
+    }
+  },
+  "forbidden": {
+    "heap": [
+      "堆疊"
+    ],
+    "stack": [
+      "堆"
+    ],
+    "caller": [
+      "被呼叫者"
+    ],
+    "callee": [
+      "呼叫者"
+    ]
+  },
+  "unresolved": {
+    "ownership": {
+      "reason": "models disagree",
+      "answers": {
+        "qwen/qwen3.6-27b": "擁有權",
+        "google/gemma-4-26b-a4b-qat": "所有權",
+        "meta/muse-glimmer": "所有權"
+      }
+    },
+    "sink": {
+      "reason": "models disagree",
+      "answers": {
+        "qwen/qwen3.6-27b": "匯流",
+        "google/gemma-4-26b-a4b-qat": "接收端",
+        "meta/muse-glimmer": "接收者"
+      }
+    },
+    "decay": {
+      "reason": "models disagree",
+      "answers": {
+        "qwen/qwen3.6-27b": "衰變",
+        "google/gemma-4-26b-a4b-qat": "退化",
+        "meta/muse-glimmer": "退化"
+      }
+    },
+    "pointee": {
+      "reason": "models disagree",
+      "answers": {
+        "qwen/qwen3.6-27b": "指標所指物件",
+        "google/gemma-4-26b-a4b-qat": "指標所指對象",
+        "meta/muse-glimmer": "被指向物"
+      }
+    },
+    "lambda": {
+      "reason": "models disagree",
+      "answers": {
+        "qwen/qwen3.6-27b": "Lambda 運算式",
+        "google/gemma-4-26b-a4b-qat": "lambda",
+        "meta/muse-glimmer": "lambda"
+      }
+    },
+    "scope": {
+      "reason": "models disagree",
+      "answers": {
+        "qwen/qwen3.6-27b": "作用域",
+        "google/gemma-4-26b-a4b-qat": "範圍",
+        "meta/muse-glimmer": "作用域"
+      }
+    },
+    "by-value": {
+      "reason": "models disagree",
+      "answers": {
+        "qwen/qwen3.6-27b": "傳值",
+        "google/gemma-4-26b-a4b-qat": "傳值",
+        "meta/muse-glimmer": "按值傳遞"
+      }
+    },
+    "overload": {
+      "reason": "models disagree",
+      "answers": {
+        "qwen/qwen3.6-27b": "多載",
+        "google/gemma-4-26b-a4b-qat": "多載",
+        "meta/muse-glimmer": "重載"
+      }
+    },
+    "destructor": {
+      "reason": "models disagree",
+      "answers": {
+        "qwen/qwen3.6-27b": "解構子",
+        "google/gemma-4-26b-a4b-qat": "解構子",
+        "meta/muse-glimmer": "析構子"
+      }
+    },
+    "slot": {
+      "reason": "models disagree",
+      "answers": {
+        "qwen/qwen3.6-27b": "欄位",
+        "google/gemma-4-26b-a4b-qat": "欄位",
+        "meta/muse-glimmer": "槽"
+      }
+    }
+  }
+}

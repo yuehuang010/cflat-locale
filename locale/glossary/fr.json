@@ -1,0 +1,136 @@
+{
+  "locale": "fr",
+  "language": "French",
+  "models": [
+    "qwen/qwen3.6-27b",
+    "google/gemma-4-26b-a4b-qat",
+    "meta/muse-glimmer"
+  ],
+  "locked": {
+    "heap": {
+      "term": "tas",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "stack": {
+      "term": "pile",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "caller": {
+      "term": "appelant",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "callee": {
+      "term": "appelé",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "borrow": {
+      "term": "emprunt",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "ownership": {
+      "term": "propriété",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "move": {
+      "term": "déplacement",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "sink": {
+      "term": "puits",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "closure": {
+      "term": "fermeture",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "lambda": {
+      "term": "lambda",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "scope": {
+      "term": "portée",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "allocation": {
+      "term": "allocation",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "pointer": {
+      "term": "pointeur",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "by-value": {
+      "term": "par valeur",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "overload": {
+      "term": "surcharge",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "destructor": {
+      "term": "destructeur",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "alignment": {
+      "term": "alignement",
+      "agreement": "unanimous",
+      "voters": 3
+    }
+  },
+  "forbidden": {
+    "heap": [
+      "pile"
+    ],
+    "stack": [
+      "tas"
+    ],
+    "caller": [
+      "appelé"
+    ],
+    "callee": [
+      "appelant"
+    ]
+  },
+  "unresolved": {
+    "decay": {
+      "reason": "models disagree",
+      "answers": {
+        "qwen/qwen3.6-27b": "dégénérescence",
+        "google/gemma-4-26b-a4b-qat": "dégradation",
+        "meta/muse-glimmer": "décomposition"
+      }
+    },
+    "pointee": {
+      "reason": "models disagree",
+      "answers": {
+        "qwen/qwen3.6-27b": "pointé",
+        "google/gemma-4-26b-a4b-qat": "pointé",
+        "meta/muse-glimmer": "pointe"
+      }
+    },
+    "slot": {
+      "reason": "models disagree",
+      "answers": {
+        "qwen/qwen3.6-27b": "emplacement",
+        "google/gemma-4-26b-a4b-qat": "champ",
+        "meta/muse-glimmer": "emplacement"
+      }
+    }
+  }
+}
