@@ -257,3 +257,88 @@ user asked what was still running. Check for orphans after killing a pipeline.
 **Beware A/B tests whose arms are identical.** One benchmark passed `max_tokens=None` for its
 "uncapped" arm, but the default had already been changed to apply a cap when `None` — so both
 arms were capped and the comparison was void.
+
+## 12. A locale that is not a language
+
+`en-simple` rewrites the English diagnostics in plain English for a reader who writes cflat
+but not compilers. It reuses every mechanical check unchanged, and two assumptions that were
+invisible while every locale was a foreign language surfaced immediately.
+
+**A locked term that renders as itself is not always a tautology.** `glossary_diff` skipped
+any term whose target rendering equals the English word — correct for `lambda` staying
+`lambda` in French, and exactly wrong here, where "does the word *heap* survive the rewrite,
+and does it come back as *stack*" is the whole question. The skip is now conditional on the
+glossary's `same_language` flag; that one flag is what makes `en-simple` a checked locale
+rather than one that reports clean because nothing was enforced. The same flag flips
+`glossary_prompt` from `"heap" -> heap` (noise) to `keep the word "heap"` (an instruction).
+
+**The glossary panel cannot be pointed at it.** "What is the established English term for
+heap" has no useful answer, and a run would overwrite the curated file that decides what the
+rewrite is allowed to drop. `glossary.py` refuses the locale outright rather than producing
+something plausible. Its `unresolved` block also carries meaning here that it does not
+elsewhere: it records the plain wording each unlocked term is *meant* to become, so the file
+states the intent instead of silently omitting the term.
+
+**The `untranslated` warning inverts.** For a translation it means the model gave up. Here
+five messages are already plain English (`duplicate named argument '{0}'`), and returning
+them unchanged is the correct answer — the warning is the report, not a defect.
+
+**One model quirk, one real fix.** qwen returned the id `"0"` as `".0"` on single-item repair
+batches. The reply was otherwise perfect, but the key mismatch dropped the message and
+reported `empty: no translation`, which points at the model's output rather than at the
+envelope. `translate_batch` now recovers an id whose key is merely decorated — never one that
+names a different id. Two messages were stuck behind this for three rounds.
+
+**The prompt is where a rewrite's quality lives.** The first run produced "freeing it causes
+anything to happen" (from a mapping of "undefined behavior" taken literally), dropped
+"by-value" instead of rewording it, and added quotes around a bare `{3}`. None of these are
+mechanically invalid, and none would be caught by a check — they were fixed by naming each
+one in the prompt and re-running the affected messages through `--feedback`. Scores went
+3.72 -> 4.40 with zero errors throughout, which is another reminder that the score was never
+the gate.
+
+## 13. What "unattended" actually required
+
+The first `en-simple` locale was finished by hand: read the output, notice the leftover
+jargon, write `{key: {note, prior}}` into a file, re-run `translate.py --feedback`, repeat
+four times. Every one of those steps was mechanical, and none of them needed a person — the
+check already knew what was wrong, and the model needed only to be told.
+
+**A check that produces a warning should also produce the sentence that fixes it.** The
+warning detail names the finding (`'callee' is jargon here`); the repair loop appends the
+advice (`reword that in plain English; keep every placeholder exactly as it is`) and sends
+both as `note`. Nothing else was needed to replace the hand-written feedback files.
+
+**The locale's decisions belong in the glossary file, not in the code.** The jargon list
+arrived first as a regex in a throwaway script, then as a constant in `translate.py`, and
+only then in `locale/glossary/en-simple.json` under `avoid`. The last version is the one that
+needed no new argument to `check_message` — every caller already passes the glossary — and
+the only one a reviewer can read alongside the terms it is enforcing.
+
+**Order the automatic phases by who writes last.** Style repair originally ran once, right
+after translation. Cross-repair then answered the reviewer's objections and cheerfully
+reintroduced the jargon that had just been removed: three of the five warnings left by the
+first unattended run were in text the style pass had already cleaned. Style is now checked
+again at the end, on whatever phase 4 finally wrote, by whichever model is already resident.
+
+**Every automatic loop needs a way to give up.** A warning that comes back word-for-word
+after a rewrite attempt is one the model cannot fix; re-sending it burns a round per locale
+forever. Comparing the new note against the one last sent is the whole convergence argument,
+and it is why the style phases cannot wedge a run: nothing they find blocks publishing, and
+anything they cannot fix is printed and shipped.
+
+**A style check must not report what it cannot allow you to fix.** The sentence-case check
+substituted quoted code with a lowercase word so a span before a full stop would still read
+as a sentence ending. Three of four remaining findings were then sentences that legitimately
+*begin* with a quoted identifier — and capitalizing one would corrupt the code. Substituting
+a word that is capitalized but ends lowercase satisfies both sides of the full stop.
+
+**Unattended means the failure modes have to be handled, not just the happy path.** A run
+nobody is watching needs the server checked before the first phase rather than discovered one
+failed batch at a time, a timeout on every step so a wedged model call cannot hang the run,
+and children in their own process group so a kill takes them with it (see §11 — that orphan
+was found only because someone happened to ask what was still running).
+
+Result: a from-scratch `en-simple` with no human input publishes 55/55 clean, averaging 1.08x
+the English length against 1.07x for the hand-fed version, with one style warning left and
+named.

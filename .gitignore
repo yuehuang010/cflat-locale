@@ -3,8 +3,10 @@
 
 # staging: partial files, reports, provenance, feedback
 locale/work/
-# shippable locale files, published only after validation
-locale/output/
+
+# locale/output/ is deliberately NOT ignored. The published files are what ships, and a run
+# only writes one after it passes validation - so the diff of a locale is the record of what
+# a pipeline change did to shipped text, which is the thing worth reviewing.
 
 # the same artefacts if a run is pointed elsewhere with --out-dir/--report
 *.build.json

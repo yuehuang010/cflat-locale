@@ -4,9 +4,18 @@
     python3 orchestrate.py --langs ja,zh-Hans,zh-Hant,fr,de,es,ru
 
 Phases:
+  0. preflight - the server answers and every model id is served, before any work starts
   1. glossary  - panel of models agrees on terminology (skipped if already built)
   2. translate - one model translates every language, repairing until checks pass
+  2b. style    - repairable warnings are fed back to the same model
   3. verify    - one reviewer model scores every language
+  4. cross     - each model rewrites what the other flagged, roles swapping every round
+  5. recover   - the other model is asked for any message still missing
+  6. style     - warnings again, on whatever the cross-repair finally wrote
+
+It is meant to run with nobody watching, so every step that used to mean "a human reads the
+output and re-runs one script by hand" is a phase here, each step is killed if it hangs, and
+children die with the parent rather than outliving it.
 
 Model swaps are the expensive operation (a load is tens of seconds and evicts the GPU),
 so the loop nesting is deliberate: MODEL is the outer loop and LANGUAGE the inner one
@@ -19,12 +28,35 @@ Finished locales land in locale/output/.
 import argparse
 import json
 import os
+import signal
 import subprocess
 import sys
 import shutil
 import time
+import urllib.request
 
-from translate import LOCALE_DIR, SOURCE, check_message, errors_of, describe, load_glossary
+from translate import (DEFAULT_BASE_URL, LOCALE_DIR, SOURCE, check_message, errors_of,
+                       describe, load_glossary)
+
+# Warnings a translator can actually act on if it is told about them, and that a human
+# otherwise has to find by eye and hand-write into a feedback file. Everything else stays a
+# report-only warning: 'untranslated' is often the correct answer for an already-plain
+# message, and 'length' is advisory rather than a defect.
+REPAIRABLE_WARNINGS = {"jargon", "sentencecase", "strayquote", "glossary", "quotes",
+                       "literal", "rendered", "confusable"}
+
+# How each repairable warning should be explained to the model. The check's own detail names
+# the finding; this adds what to do about it, which is the part a bare error code lacks.
+WARNING_ADVICE = {
+    "jargon": "reword that in plain English; keep every placeholder and quoted token exactly as it is",
+    "sentencecase": "capitalize the first letter of that sentence; change nothing else",
+    "strayquote": "remove the quotes you added around that placeholder - single quotes mean code",
+    "glossary": "use the required term",
+    "quotes": "restore the missing quote character",
+    "literal": "copy that code literal through character for character",
+    "rendered": "the code inside that span must survive unchanged",
+    "confusable": "use ASCII punctuation inside code",
+}
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUTPUT_DIR = os.path.join(LOCALE_DIR, "output")
@@ -35,24 +67,105 @@ WORK_DIR = os.path.join(LOCALE_DIR, "work")
 GLOSSARY_DIR = os.path.join(LOCALE_DIR, "glossary")
 
 
-def run(cmd, quiet_prefixes=("  ", "reviewed")):
-    """Run a subprocess, streaming a filtered view of its output."""
+# Every child this process has started, so a signal or a timeout can take the whole tree
+# down with it. A killed orchestrator has already once left a translate.py running for 19
+# minutes, reparented to launchd, still holding the output path it meant to overwrite - and
+# an unattended run is exactly where nobody is watching for that.
+CHILDREN = set()
+STEP_TIMEOUT = 1800
+
+
+def _kill_tree(proc):
+    """SIGTERM the child's whole process group, then SIGKILL what is left."""
+    try:
+        pgid = os.getpgid(proc.pid)
+    except OSError:
+        return
+    for sig, grace in ((signal.SIGTERM, 10), (signal.SIGKILL, 5)):
+        try:
+            os.killpg(pgid, sig)
+        except OSError:
+            return
+        try:
+            proc.wait(timeout=grace)
+            return
+        except subprocess.TimeoutExpired:
+            continue
+
+
+def _on_signal(signum, _frame):
+    print("\n!! received signal %d - killing %d child process(es)" % (signum, len(CHILDREN)),
+          file=sys.stderr, flush=True)
+    for proc in list(CHILDREN):
+        _kill_tree(proc)
+    sys.exit(130)
+
+
+def run(cmd, timeout=None):
+    """Run a subprocess to completion, printing a filtered view of its output.
+
+    The child gets its own process group so it can be killed as a unit, and a timeout so one
+    wedged model call cannot hang a run that nobody is watching. Timeout is reported as 124,
+    which is neither 0 nor 1, so callers treating those as "ran" cannot mistake it for one.
+    """
     print("$ %s" % " ".join(cmd[1:]), flush=True)
-    proc = subprocess.run(cmd, capture_output=True, text=True)
-    for line in (proc.stdout or "").splitlines():
+    proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                            start_new_session=True)
+    CHILDREN.add(proc)
+    timed_out = False
+    try:
+        out, err = proc.communicate(timeout=timeout or STEP_TIMEOUT)
+    except subprocess.TimeoutExpired:
+        timed_out = True
+        _kill_tree(proc)
+        out, err = proc.communicate()
+    finally:
+        CHILDREN.discard(proc)
+    for line in (out or "").splitlines():
         if line.startswith("  ") and not line.strip().startswith("!!"):
             continue
         if line.strip():
             print("   " + line, flush=True)
+    if timed_out:
+        print("   !! step exceeded %ds and was killed" % (timeout or STEP_TIMEOUT),
+              file=sys.stderr, flush=True)
+        return 124
     if proc.returncode not in (0, 1):
-        for line in (proc.stderr or "").splitlines()[-8:]:
+        for line in (err or "").splitlines()[-8:]:
             print("   !! " + line, file=sys.stderr, flush=True)
     return proc.returncode
+
+
+def preflight(models, base_url):
+    """Fail before the first phase if the server or a model is not there.
+
+    Unattended, the alternative is discovering it one failed request at a time: every batch
+    retries three times, falls back to single messages, retries those, and a run that was
+    never going to produce anything takes an hour to say so.
+    """
+    try:
+        with urllib.request.urlopen(base_url.rstrip("/") + "/models", timeout=15) as resp:
+            available = {m["id"] for m in json.load(resp).get("data", [])}
+    except Exception as exc:  # noqa: BLE001 - any failure here means "no usable server"
+        print("!! no LM Studio server at %s (%s)" % (base_url, exc), file=sys.stderr)
+        print("!! start it, or point LMSTUDIO_URL somewhere else.", file=sys.stderr)
+        return False
+    unknown = [m for m in models if m not in available]
+    if unknown:
+        print("!! model(s) not served at %s: %s" % (base_url, ", ".join(unknown)), file=sys.stderr)
+        print("!! available: %s" % ", ".join(sorted(available)), file=sys.stderr)
+        return False
+    return True
 
 
 def lms(*args):
     proc = subprocess.run(["lms"] + list(args), capture_output=True, text=True, timeout=900)
     return (proc.stdout + proc.stderr).strip()
+
+
+def have_lms():
+    """Is the `lms` CLI usable? Model swapping is the one step with no fallback."""
+    return shutil.which("lms") is not None
 
 
 def loaded_models():
@@ -105,6 +218,96 @@ def outstanding(lang, out_dir, glossary_dir):
     return bad
 
 
+def repairable(lang, out_dir, glossary_dir):
+    """Keys carrying a warning worth a second attempt, as a ready-to-use feedback dict.
+
+    This is the pass a human used to do by hand: read the report, notice the leftover jargon
+    or the lower-case sentence, write {key: {note, prior}} into a file, re-run with
+    --feedback. Nothing about it needed a person - the check already knows what is wrong and
+    the advice table knows what to ask for.
+    """
+    path = os.path.join(out_dir, "%s.json" % lang)
+    if not os.path.exists(path):
+        return {}
+    with open(SOURCE, encoding="utf-8") as f:
+        doc = json.load(f)
+    src, examples = doc["messages"], doc.get("argumentExamples") or {}
+    with open(path, encoding="utf-8") as f:
+        tr = json.load(f)["messages"]
+    glossary = load_glossary(lang, glossary_dir)
+    out = {}
+    for key, english in src.items():
+        if key not in tr:
+            continue
+        notes = []
+        for severity, kind, detail in check_message(english, tr[key], True, glossary,
+                                                    examples.get(key)):
+            if severity != "warn" or kind not in REPAIRABLE_WARNINGS:
+                continue
+            advice = WARNING_ADVICE.get(kind)
+            notes.append("%s - %s" % (detail, advice) if advice else detail)
+        if notes:
+            out[key] = {"note": "; ".join(notes), "prior": tr[key]}
+    return out
+
+
+def error_feedback(lang, out_dir, bad):
+    """Turn mechanical errors into feedback notes for the keys that failed.
+
+    A plain retry re-runs the same prompt and tends to reproduce the same defect; naming the
+    defect usually lands it first try. The failing text is deliberately NOT sent as `prior`
+    for a key that is missing - there is nothing to revise, only something to write.
+    """
+    path = os.path.join(out_dir, "%s.json" % lang)
+    tr = {}
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as f:
+            tr = json.load(f)["messages"]
+    out = {}
+    for key, reason in bad.items():
+        note = ("the previous attempt was rejected: %s. Fix exactly that." % reason
+                if reason != "missing" else
+                "an earlier attempt failed validation and was dropped; translate this one "
+                "carefully, keeping every placeholder and quoted literal exactly as given")
+        entry = {"note": note}
+        if key in tr:
+            entry["prior"] = tr[key]
+        out[key] = entry
+    return out
+
+
+def style_repair(py, lang, model, rounds, args, done):
+    """Feed a locale's repairable warnings back to `model` until they stop changing.
+
+    Returns the keys it rewrote. Nothing here can block publishing - every finding is a
+    warning and every rewrite is validated before it is written - so the loop is free to give
+    up quietly, which is what the note-comparison below does.
+    """
+    sent = {}
+    for rnd in range(1, rounds + 1):
+        found = repairable(lang, args.work_dir, args.glossary_dir)
+        # A warning that comes back word-for-word identical after a rewrite attempt is one
+        # this model cannot fix, and re-sending it burns a round per locale forever.
+        found = {k: v for k, v in found.items() if sent.get(k) != v["note"]}
+        if not found:
+            break
+        print("   %s round %d: %d message(s)" % (lang, rnd, len(found)))
+        fb = os.path.join(args.work_dir, "%s.style.json" % lang)
+        with open(fb, "w", encoding="utf-8") as f:
+            json.dump(found, f, ensure_ascii=False, indent=2)
+        run([py, os.path.join(HERE, "translate.py"), "--lang", lang,
+             "--batch", str(args.batch), "--concurrency", str(args.concurrency),
+             "--model", model, "--out-dir", args.work_dir,
+             "--glossary-dir", args.glossary_dir, "--feedback", fb])
+        sent.update({k: v["note"] for k, v in found.items()})
+        done.setdefault(lang, set()).update(found)
+    left = repairable(lang, args.work_dir, args.glossary_dir)
+    if left:
+        print("   %s: %d message(s) still carry a style warning (not blocking)"
+              % (lang, len(left)))
+    return left
+
+
 def drop_failing(lang, out_dir, bad):
     """Remove failing messages so the resumable translator regenerates exactly those."""
     path = os.path.join(out_dir, "%s.json" % lang)
@@ -155,6 +358,7 @@ def flagged_keys(report_path):
 
 
 def main():
+    global STEP_TIMEOUT
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--langs", required=True)
     ap.add_argument("--translator", default="qwen/qwen3.6-27b")
@@ -169,6 +373,11 @@ def main():
     ap.add_argument("--batch", type=int, default=6)
     ap.add_argument("--concurrency", type=int, default=4)
     ap.add_argument("--repair-rounds", type=int, default=3)
+    ap.add_argument("--style-rounds", type=int, default=2,
+                    help="rounds of automatic repair for warnings (jargon, sentence case, "
+                         "stray quotes, glossary drift)")
+    ap.add_argument("--skip-style", action="store_true",
+                    help="report style warnings instead of feeding them back")
     ap.add_argument("--skip-glossary", action="store_true")
     ap.add_argument("--skip-verify", action="store_true")
     ap.add_argument("--skip-cross", action="store_true",
@@ -177,6 +386,11 @@ def main():
                     help="cross-model repair rounds; roles swap each round, so 2 gives each "
                          "model one turn to rewrite and one turn to judge")
     ap.add_argument("--no-swap", action="store_true", help="never load/unload models")
+    ap.add_argument("--base-url", default=DEFAULT_BASE_URL)
+    ap.add_argument("--step-timeout", type=int, default=STEP_TIMEOUT,
+                    help="seconds one translate/verify step may take before it is killed")
+    ap.add_argument("--skip-preflight", action="store_true",
+                    help="do not check the server and models before starting")
     args = ap.parse_args()
 
     langs = [x.strip() for x in args.langs.split(",") if x.strip()]
@@ -186,6 +400,12 @@ def main():
     py = sys.executable
     t0 = time.time()
 
+    STEP_TIMEOUT = args.step_timeout
+    # Unattended runs get killed - by a laptop sleeping, a CI timeout, a user's ^C. Take the
+    # children with us rather than leaving one writing to an output file after we are gone.
+    for sig in (signal.SIGINT, signal.SIGTERM):
+        signal.signal(sig, _on_signal)
+
     print("=" * 68)
     print("languages:  %s" % ", ".join(langs))
     print("translator: %s" % args.translator)
@@ -194,13 +414,33 @@ def main():
     print("output:     %s" % args.out_dir)
     print("=" * 68)
 
+    # ---- phase 0: preflight -------------------------------------------------
+    if not args.skip_preflight:
+        needed = [args.translator, args.reviewer]
+        if not args.skip_glossary and any(
+                not os.path.exists(os.path.join(args.glossary_dir, "%s.json" % L)) for L in langs):
+            needed += [m.strip() for m in args.glossary_panel.split(",") if m.strip()]
+        if not preflight(sorted(set(needed)), args.base_url):
+            return 1
+        # Without `lms` every ensure_only() raises FileNotFoundError somewhere in the middle
+        # of the run. Say so now, and name the flag that makes the run legal without it.
+        if swap and not have_lms():
+            print("!! the `lms` CLI is not on PATH, so models cannot be loaded or unloaded.",
+                  file=sys.stderr)
+            print("!! install it, or pass --no-swap if every model is already resident.",
+                  file=sys.stderr)
+            return 1
+
     # ---- phase 1: glossary -------------------------------------------------
     missing = [L for L in langs if not os.path.exists(os.path.join(args.glossary_dir, "%s.json" % L))]
     if missing and not args.skip_glossary:
         print("\n### phase 1: glossary panel for %s" % ", ".join(missing))
         # glossary.py does its own model-outer loop internally.
+        # One call covers every model and every language, including its own model loads, so it
+        # is legitimately the longest step in the run - the per-step timeout would misfire.
         rc = run([py, os.path.join(HERE, "glossary.py"), "--langs", ",".join(missing),
-                  "--models", args.glossary_panel, "--out-dir", args.glossary_dir])
+                  "--models", args.glossary_panel, "--out-dir", args.glossary_dir],
+                 timeout=args.step_timeout * 4)
         # Stop if the panel produced nothing. Translating without a locked glossary is not a
         # degraded run, it is an UNCHECKED one: check_message silently skips the glossary
         # checks when it has no terms, so the strict heap/stack check - the only one that
@@ -230,11 +470,12 @@ def main():
     summary = {}
     for lang in langs:
         print("\n-- %s" % lang)
+        extra = []
         for attempt in range(1, args.repair_rounds + 1):
             run([py, os.path.join(HERE, "translate.py"), "--lang", lang,
                  "--batch", str(args.batch), "--concurrency", str(args.concurrency),
                  "--model", args.translator, "--out-dir", args.work_dir,
-                 "--glossary-dir", args.glossary_dir])
+                 "--glossary-dir", args.glossary_dir] + extra)
             bad = outstanding(lang, args.work_dir, args.glossary_dir) or {}
             if not bad:
                 print("   %s clean after round %d" % (lang, attempt))
@@ -243,8 +484,31 @@ def main():
             for key, reason in list(bad.items())[:5]:
                 print("     - %s: %s" % (key[:40], reason))
             if attempt < args.repair_rounds:
+                # Retrying blind re-runs the same prompt and reproduces the same defect, which
+                # is why recovering a stuck message used to mean a human writing the error text
+                # into a feedback file. The error text is already here; send it.
+                fb = os.path.join(args.work_dir, "%s.errors.json" % lang)
+                with open(fb, "w", encoding="utf-8") as f:
+                    json.dump(error_feedback(lang, args.work_dir, bad), f,
+                              ensure_ascii=False, indent=2)
+                extra = ["--feedback", fb]
                 drop_failing(lang, args.work_dir, bad)
         summary[lang] = outstanding(lang, args.work_dir, args.glossary_dir) or {}
+
+    # ---- phase 2b: style repair --------------------------------------------
+    # Mechanical ERRORS are handled above; this loop answers the repairable WARNINGS - leftover
+    # jargon, a lower-case sentence start, quotes invented around a placeholder, a glossary term
+    # that drifted. None of them block publishing, so nothing here can wedge the pipeline; they
+    # are simply the defects a person used to find by reading the output and feed back by hand.
+    # Runs while the translator is still resident, so it costs no model swap.
+    style = {}
+    if not args.skip_style:
+        print("\n### phase 2b: style repair (%s)" % args.translator)
+        for lang in langs:
+            style_repair(py, lang, args.translator, args.style_rounds, args, style)
+            # A rewrite is validated before it is written, so this cannot introduce a
+            # mechanical error - but it can leave a key missing if every attempt was rejected.
+            summary[lang] = outstanding(lang, args.work_dir, args.glossary_dir) or {}
 
     # ---- phase 3: verify ---------------------------------------------------
     # verify.py's exit code carries a distinction worth keeping: 0 clean, 1 issues found,
@@ -281,6 +545,7 @@ def main():
     # from the translator and land on text the reviewer wrote, which the self-authorship guard
     # below correctly refuses to hand back to the reviewer.
     repaired = {}
+    last_model = args.reviewer  # resident after phase 3, and after phase 4 if it never runs
     if not args.skip_verify and not args.skip_cross:
         for rnd in range(1, args.cross_rounds + 1):
             # Round 1 acts on the reviewer's phase-3 verdict. Later rounds MUST act on the
@@ -344,6 +609,45 @@ def main():
             # worse than the wording it fixed, so re-run the same check phase 2 used.
             for lang in work:
                 summary[lang] = outstanding(lang, args.work_dir, args.glossary_dir) or {}
+            last_model = checker
+
+    # ---- phase 5: recover messages the translator could not produce ---------
+    # A message that fails every phase-2 attempt is dropped rather than written broken, and
+    # used to be recovered only by accident: phase 4 runs the OTHER model, whose todo list
+    # picks up any missing key - but only for a locale that had something flagged. A locale
+    # with a dropped message and a clean review never reached phase 4 at all and was simply
+    # blocked from publishing until someone re-ran it by hand. Ask the other model directly.
+    recovered = {}
+    for lang in langs:
+        bad = summary.get(lang) or {}
+        if not bad:
+            continue
+        print("\n### phase 5: recover %d message(s) for %s with %s"
+              % (len(bad), lang, last_model))
+        ensure_only(last_model, swap)
+        fb = os.path.join(args.work_dir, "%s.errors.json" % lang)
+        with open(fb, "w", encoding="utf-8") as f:
+            json.dump(error_feedback(lang, args.work_dir, bad), f, ensure_ascii=False, indent=2)
+        run([py, os.path.join(HERE, "translate.py"), "--lang", lang,
+             "--batch", "1", "--concurrency", str(args.concurrency),
+             "--model", last_model, "--out-dir", args.work_dir,
+             "--glossary-dir", args.glossary_dir, "--feedback", fb])
+        still = outstanding(lang, args.work_dir, args.glossary_dir) or {}
+        recovered[lang] = len(bad) - len(still)
+        summary[lang] = still
+        print("   %s: recovered %d, %d still unresolved" % (lang, recovered[lang], len(still)))
+
+    # ---- phase 6: style repair on the cross-repaired text -------------------
+    # Phase 4 answers a reviewer's objection, and a rewrite aimed at meaning happily
+    # reintroduces the jargon phase 2b removed - three of the five warnings left by the first
+    # unattended run came in this way, all of them from text phase 2b had already cleaned.
+    # Style is therefore checked LAST, on whatever phase 4 finally wrote. The resident model
+    # does the work: the alternative is a model swap to fix a lower-case letter.
+    if not args.skip_style and (repaired or recovered):
+        print("\n### phase 6: style repair after cross-repair (%s)" % last_model)
+        for lang in sorted(set(repaired) | set(recovered)):
+            style_repair(py, lang, last_model, args.style_rounds, args, style)
+            summary[lang] = outstanding(lang, args.work_dir, args.glossary_dir) or {}
 
     # ---- publish -----------------------------------------------------------
     # A locale is copied out only once it passes validation, so a failed run leaves the
@@ -370,20 +674,26 @@ def main():
         # Which model wrote which message is no longer a single answer once roles alternate,
         # so point at the file that actually records it per key rather than guessing.
         print("  (per-message authorship: %s/<lang>.provenance.json)" % args.work_dir)
-    print("%-9s %-8s %-12s %-9s %s"
-          % ("locale", "status", "review", "repaired", "unresolved"))
+    if style:
+        print("style repair: %s"
+              % ", ".join("%s=%d" % (l, len(k)) for l, k in sorted(style.items())))
+    print("%-9s %-8s %-12s %-7s %-9s %s"
+          % ("locale", "status", "review", "style", "repaired", "unresolved"))
     ok = True
     REVIEW = {0: "clean", 1: "issues", 2: "DID NOT RUN"}
     for lang in langs:
         bad = summary.get(lang) or {}
         rc = review.get(lang)
+        left = repairable(lang, args.work_dir, args.glossary_dir)
         # Mechanical failures block; a broken review does not block publishing (the
         # translation may be perfectly good and the reviewer simply died) but it must never
         # be reported as a pass, so it still fails the run.
         ok = ok and not bad and rc != 2
         state = "skipped" if rc is None else REVIEW.get(rc, "rc=%s" % rc)
-        print("%-9s %-8s %-12s %-9s %s"
-              % (lang, "CLEAN" if not bad else "FAILED", state,
+        # The style column is what is LEFT, not what was fixed: a number here is the count a
+        # human would otherwise have had to find by reading the file.
+        print("%-9s %-8s %-12s %-7s %-9s %s"
+              % (lang, "CLEAN" if not bad else "FAILED", state, len(left) or "",
                  len(repaired.get(lang, ())) or "", len(bad) or ""))
         for key, reason in list(bad.items())[:3]:
             print("            %s: %s" % (key[:40], reason))

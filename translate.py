@@ -410,6 +410,12 @@ def glossary_diff(english, translated, glossary):
     # those as errors would reject good translations and churn the repair loop forever.
     strict = set(glossary.get("strict") or STRICT_TERMS)
 
+    # In a same-language locale (en-simple rewrites English as plain English) a term that
+    # renders as itself is NOT a tautology: the failure mode there is a rewrite that drops
+    # "heap" or paraphrases it into "stack", which is exactly what this check catches. Skip
+    # the identity case only when the locale is actually a different language.
+    same_language = bool(glossary.get("same_language"))
+
     vocabulary = {info["term"] for info in locked.values()}
     problems = []
     for term, info in sorted(locked.items()):
@@ -418,7 +424,7 @@ def glossary_diff(english, translated, glossary):
         want = info["term"]
         # An English word that is itself the accepted rendering (e.g. 'lambda' kept as-is)
         # gives no signal, so skip it rather than assert on a tautology.
-        if want.lower() == term.lower():
+        if want.lower() == term.lower() and not same_language:
             continue
 
         severity = "error" if term in strict else "warn"
@@ -438,6 +444,88 @@ def glossary_diff(english, translated, glossary):
                 )
 
     return problems or None
+
+
+# Words that end a sentence without starting a new one, so a following lowercase letter is
+# correct rather than a missing capital.
+ABBREVIATIONS = {"e.g", "i.e", "etc", "vs", "cf", "approx"}
+
+
+def _prose_only(text):
+    """Strip the spans a style check must not read: quoted code, flags, identifiers.
+
+    'borrow' as a quoted keyword is the language's own spelling and has to survive; the word
+    borrow in a sentence is jargon this locale is meant to have removed. Only the second is a
+    finding, and the difference between them is exactly this substitution.
+    """
+    text = QUOTED_RE.sub(" ", text)
+    text = CLI_FLAG_RE.sub(" ", text)
+    return CAMEL_RE.sub(" ", text)
+
+
+def avoid_diff(translated, glossary):
+    """Jargon the locale set out to remove, still present in the finished prose.
+
+    Driven by the glossary's "avoid" map ({term: plain wording}) rather than a list in the
+    code, for the same reason the locked terms live there: which words a locale refuses is a
+    property of that locale, and belongs in the file a human reviews. Warnings only - the
+    message is understandable, just not simple, and dropping it would be a worse outcome than
+    shipping it. The repair loop feeds these back with the suggested wording attached.
+    """
+    if not glossary:
+        return None
+    avoid = glossary.get("avoid") or {}
+    if not avoid:
+        return None
+    prose = _prose_only(translated)
+    problems = []
+    for term, plain in sorted(avoid.items()):
+        if re.search(r"\b%s\b" % re.escape(term), prose, re.I):
+            problems.append("'%s' is jargon here%s" % (term, " - say %s" % plain if plain else ""))
+    return "; ".join(problems) if problems else None
+
+
+def sentence_case_diff(translated):
+    """A second sentence that starts in lower case.
+
+    A diagnostic starts lowercase by convention, and the rewrite prompt says so - which the
+    model over-applied to every sentence after the first once it started splitting long
+    clauses into short ones. Only meaningful where the locale's capitalization rules are
+    English, so the caller gates this on a same-language glossary.
+    """
+    # Quoted code stands in as a word that is capitalized but ends lowercase, because it has
+    # to behave correctly on BOTH sides of a full stop. It is often the last thing before one
+    # ("... is declared '{2}'. writing through ..."), which a non-word marker would hide - and
+    # just as often the first thing after one ("... declares it '{5}'. '{6}' is part of the
+    # promise ..."), which is correct English that a lowercase marker reports as a missing
+    # capital. Capitalizing a code span would corrupt the code, so it can never be the finding.
+    prose = QUOTED_RE.sub("Code", translated)
+    bad = []
+    for m in re.finditer(r"(\S*[a-z0-9])\.\s+([a-z]\w*)", prose):
+        word = m.group(1).lower()
+        if word in ABBREVIATIONS or len(word) == 1 or "." in word:
+            continue  # "e.g. {1}" and "a. b" end no sentence
+        # Report the offending WORD, not the span: the text searched has had quoted code
+        # substituted out, so a span quoted from it would name text the file does not contain.
+        bad.append("'%s'" % m.group(2))
+    return "sentence starts lower case: %s" % ", ".join(bad) if bad else None
+
+
+def stray_quote_diff(english, translated):
+    """Quotes invented around a placeholder the English left bare.
+
+    Single quotes mean CODE in this corpus, so adding them changes what the message claims:
+    '{3}' tells the reader to type {3} literally. The rendered check cannot see it - the
+    substituted text is identical either way apart from the quotes it is comparing without.
+    """
+    added = sorted({m.group(0) for m in re.finditer(r"'\{\d+\}'", translated)}
+                   - {m.group(0) for m in re.finditer(r"'\{\d+\}'", english)})
+    if not added:
+        return None
+    # Only a finding when the English really did leave that placeholder bare somewhere.
+    bare = {p for p in PLACEHOLDER_RE.findall(english) if "'%s'" % p not in english}
+    added = [q for q in added if q.strip("'") in bare]
+    return "quotes added around %s" % " ".join(added) if added else None
 
 
 def check_message(english, translated, strict_literals=True, glossary=None, args=None):
@@ -484,6 +572,21 @@ def check_message(english, translated, strict_literals=True, glossary=None, args
     for severity, detail in glossary_diff(english, translated, glossary) or []:
         problems.append((severity, "glossary", detail))
 
+    jargon = avoid_diff(translated, glossary)
+    if jargon:
+        problems.append(("warn", "jargon", jargon))
+
+    # Style checks that assume English capitalization and English quoting conventions. They
+    # are correct only for a locale that rewrites English as English; asserting them on a
+    # translation would fail locales that legitimately quote or capitalize differently.
+    if (glossary or {}).get("same_language"):
+        case = sentence_case_diff(translated)
+        if case:
+            problems.append(("warn", "sentencecase", case))
+        stray = stray_quote_diff(english, translated)
+        if stray:
+            problems.append(("warn", "strayquote", stray))
+
     if translated.strip() == english.strip() and PLACEHOLDER_RE.sub("", english).strip():
         problems.append(("warn", "untranslated", "identical to English"))
 
@@ -505,6 +608,9 @@ def describe(problems):
 LANG_NAMES = {
     "ar": "Arabic",
     "de": "German",
+    # Not a language: a register. en-simple restates the English diagnostics in the plain
+    # English of a student who writes cflat but does not write compilers. See SIMPLIFY_LANGS.
+    "en-simple": "Simple English",
     "es": "Spanish",
     "fr": "French",
     "hi": "Hindi",
@@ -581,6 +687,108 @@ already correct, return it unchanged.
 
 Reply with ONLY a compact JSON object mapping the SAME ids to the translated strings. No \
 markdown fences, no commentary, no reasoning. /no_think"""
+
+# Locales that rewrite English into another register of English rather than translating it.
+# Everything downstream (validation, review, glossary) is unchanged; only the two prompts
+# differ, because "is this a faithful translation" is the wrong question to ask about them.
+SIMPLIFY_LANGS = {"en-simple"}
+
+# Versioned separately from PROMPT_VERSION: revising the rewrite rules says nothing about the
+# translation prompt, and bumping the shared number would mark seven untouched locales stale.
+SIMPLIFY_PROMPT_VERSION = 2
+
+SIMPLIFY_SYSTEM_PROMPT = """You are rewriting compiler diagnostic messages for a C-like \
+programming language toolchain into SIMPLE ENGLISH.
+
+The reader is a high-school or undergraduate student who writes programs in this language \
+but has never written a compiler or a library. They know variables, functions, types, \
+arrays, pointers, the stack and the heap. They do NOT know compiler jargon, standards \
+wording, or library-author vocabulary.
+
+Your output is still an English compiler message. Rewrite it; do not explain it, do not \
+address the reader as "you should note that", and do not add a tutorial.
+
+Rules:
+1. Rewrite ONLY the natural-language prose.
+2. Keep every placeholder ({{0}}, {{1}}, {{2}}, ...) exactly as-is, same count, same \
+spelling. Reorder them only if the new sentence needs it. NEVER double the braces: write \
+{{0}}, never {{{{0}}}}. Where the English has doubled braces, e.g. a "{{{{ptr,len}}}} \
+value", keep them doubled exactly as given.
+3. Anything inside single quotes is CODE. Copy it through character for character. \
+'(function<...>)value' stays '(function<...>)value' - do NOT reword 'value' there. Same for \
+'auto', 'return;', 'move', 'unique', 'sink', 'new T[n]', '.copy()', 'alignas', '--asan', \
+'clang_rt.asan_dynamic', and type syntax like '{{0}}<...>'. If a quoted token appears twice, \
+it must appear twice in your output. Never invent new quoted code, and never add quotes \
+around a placeholder the English left bare: if the English says "({{3}} it in the body)", \
+write {{3}} unquoted there too.
+4. Use common words and ordinary spoken grammar. Short sentences. Active voice. Say "you" \
+for the programmer and "the compiler" for the tool. Prefer:
+   - "cannot" over "is ill-formed" / "is not permitted"
+   - "make a copy of" over "copy-construct"
+   - "the value is destroyed when the block ends" over "the object is destroyed at scope exit"
+   - "the compiler works out the type for you" over "the type is deduced"
+   - "must line up in memory at" over "requires an alignment of"
+   Split a long sentence into two short ones instead of stacking clauses with dashes and \
+semicolons.
+5. KEEP these words - they are the terms the reader already knows and the terms our \
+documentation uses: heap, stack, pointer, function, parameter, argument, type, array, \
+variable, scope, copy, move, allocate, free. Never swap "heap" and "stack": "heap" is \
+memory you get with 'new', "stack" is the local variables in the current block.
+6. REPLACE this jargon with plain wording, keeping the meaning exact:
+   - "callee" -> "the function you are calling"; "caller" -> "the calling code" (or "where \
+the call is made")
+   - "sink parameter" -> "a parameter that takes over the value"
+   - "takes ownership" -> "takes over the value and frees it later"
+   - "borrows" -> "only uses it, and does not free it"
+   - "decay" -> "an array turns into a pointer"
+   - "pointee" -> "the value the pointer points at"
+   - "by-value parameter" -> "a parameter that takes a copy". Reword it; do not simply \
+delete the words, or the message stops saying what kind of parameter it is.
+   - "dereference" -> "read through the pointer" (keep the '*' code as written)
+   - "lvalue"/"rvalue"/"ill-formed"/"instantiate"/"elide"/"well-defined" -> plain wording
+   - "is undefined" / "undefined behavior" -> say what the student sees: "is not safe and \
+can crash or corrupt memory". Rewrite the whole clause so it reads as English; never write \
+"causes anything to happen".
+   - "contract" (of a method or interface) -> "the promise the interface makes"
+   - "slot" -> "position" / "field"
+   - "variadic" -> "takes any number of arguments"
+   - "non-capturing lambda" -> "a lambda that does not use any outside variables"
+   - "converts to" -> "can be used as"
+7. Rewrite the WHOLE message. Each one states a problem AND how to fix it; dropping the \
+trailing fix makes it useless. Keep it about the same length or shorter - simple does not \
+mean longer.
+8. Keep the terse register of a compiler message: no greetings, no apologies, no \
+exclamation marks. Keep the original's leading lowercase - a diagnostic starts in lower case \
+- but any LATER sentence you write starts with a capital letter, as normal English does.
+9. Use one consistent wording per concept across all messages.
+
+You will receive a compact JSON object mapping numeric ids to objects with:
+  "t" - the English string to rewrite
+  "a" - example values for its placeholders, where a[0] is a sample {{0}}, a[1] a sample \
+{{1}}, and so on. These show what each placeholder actually holds at runtime, so you can \
+tell whether {{0}} is a type, a variable, a function or a whole phrase, and word the \
+sentence around it correctly.
+
+The examples are CONTEXT ONLY. Never copy an example value into your output and never \
+substitute it for a placeholder - the output must still contain {{0}}, {{1}}, ... exactly as \
+the English does. Some entries may have no "a"; rewrite those the same way.
+
+Some entries are REVISIONS of an earlier attempt and carry:
+  "prev" - the previous rewrite, which a reviewer judged inadequate
+  "why"  - the reviewer's objection
+  "hint" - the reviewer's suggested wording, which may itself be wrong
+Treat "why" as the thing to fix and "hint" as one option, not an instruction: the reviewer \
+did not see these rules and its suggestion may break a placeholder or reword a code \
+literal. Produce your own best rewrite obeying every rule above. If you judge "prev" was \
+already correct, return it unchanged.
+
+Reply with ONLY a compact JSON object mapping the SAME ids to the rewritten strings. No \
+markdown fences, no commentary, no reasoning. /no_think"""
+
+
+def system_prompt_for(lang):
+    """The prompt template for a locale: translate, or rewrite in the same language."""
+    return SIMPLIFY_SYSTEM_PROMPT if lang in SIMPLIFY_LANGS else SYSTEM_PROMPT
 
 
 def compact(obj):
@@ -825,11 +1033,15 @@ def glossary_prompt(glossary):
     """Render locked terms as an instruction block, so the model is told the answer up front."""
     if not glossary or not glossary.get("locked"):
         return ""
+    same_language = bool(glossary.get("same_language"))
     lines = ["", "REQUIRED TERMINOLOGY - use exactly these renderings:"]
     for term, info in sorted(glossary["locked"].items()):
-        if info["term"].lower() == term.lower():
+        identity = info["term"].lower() == term.lower()
+        if identity and not same_language:
             continue
-        line = '  "%s" -> %s' % (term, info["term"])
+        # In a same-language locale the instruction is to KEEP the word, which is a real
+        # instruction rather than the tautology it would be for a translation.
+        line = ('  keep the word "%s"' % term) if identity else ('  "%s" -> %s' % (term, info["term"]))
         opposites = glossary.get("forbidden", {}).get(term)
         if opposites:
             line += "   (never %s - that means something else)" % ", ".join(opposites)
@@ -850,7 +1062,7 @@ def max_tokens_for(batch_size):
 
 def translate_batch(items, language, base_url, model, temperature, timeout, json_mode=True, stats=None,
                     reasoning_effort=REASONING_EFFORT, seed=None, glossary=None, max_tokens=None,
-                    examples=None, feedback=None):
+                    examples=None, feedback=None, system_prompt=None):
     """items: list of (key, english). Returns dict key -> translation.
 
     The real message keys are ~60 chars of hashed slug each and carry no meaning for
@@ -884,7 +1096,8 @@ def translate_batch(items, language, base_url, model, temperature, timeout, json
         [
             {
                 "role": "system",
-                "content": SYSTEM_PROMPT.format(language=language) + glossary_prompt(glossary),
+                "content": (system_prompt or SYSTEM_PROMPT).format(language=language)
+                + glossary_prompt(glossary),
             },
             {"role": "user", "content": compact(payload)},
         ],
@@ -899,7 +1112,20 @@ def translate_batch(items, language, base_url, model, temperature, timeout, json
     out = extract_json_object(reply)
     if not isinstance(out, dict):
         raise ValueError("reply was not a JSON object")
-    return {ids[n]: v for n, v in out.items() if n in ids}
+    got = {}
+    for n, v in out.items():
+        if n not in ids:
+            # Observed: qwen returned the id "0" as ".0" on a single-item repair batch. The
+            # whole reply was otherwise correct, but the key mismatch dropped the message and
+            # reported it as "empty: no translation", which points at the wrong problem.
+            # Recover the id when the key is only decorated - never when it names another id.
+            stripped = re.sub(r"\D", "", n)
+            if stripped in ids and stripped not in out:
+                n = stripped
+            else:
+                continue
+        got[ids[n]] = v
+    return got
 
 
 def main():
@@ -1001,7 +1227,8 @@ def main():
         todo = todo[: args.limit]
 
     print("source:   %s (%d messages)" % (args.source, len(src_messages)))
-    print("target:   %s -> %s" % (args.lang, language))
+    print("target:   %s -> %s%s" % (
+        args.lang, language, " (rewrite, not translation)" if args.lang in SIMPLIFY_LANGS else ""))
     print("model:    %s @ %s" % (args.model, args.base_url))
     if glossary:
         print("glossary: %d locked term(s)" % len(glossary.get("locked") or {}))
@@ -1050,6 +1277,7 @@ def main():
             max_tokens=max_tokens_for(len(items)),
             examples=examples,
             feedback=feedback,
+            system_prompt=system_prompt_for(args.lang),
         )
 
     def run_batch(index_and_batch):
@@ -1188,7 +1416,10 @@ def main():
                 "locale": args.lang,
                 "language": language,
                 "model": args.model,
-                "prompt_version": PROMPT_VERSION,
+                "prompt_version": (
+                    SIMPLIFY_PROMPT_VERSION if args.lang in SIMPLIFY_LANGS else PROMPT_VERSION
+                ),
+                "prompt": "simplify" if args.lang in SIMPLIFY_LANGS else "translate",
                 "glossary_locked": sorted((glossary or {}).get("locked", {})),
                 "seed": None if args.seed < 0 else args.seed,
                 "temperature": args.temperature,

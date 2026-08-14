@@ -34,6 +34,7 @@ from translate import (  # reuse the transport + parsing helpers
     DEFAULT_BASE_URL,
     LANG_NAMES,
     LOCALE_DIR,
+    SIMPLIFY_LANGS,
     SOURCE,
     REASONING_EFFORT,
     Stats,
@@ -86,6 +87,48 @@ Reply with ONLY a compact JSON object: {{"id": {{"s": <score>, "n": "<short note
 English>", "f": "<corrected translation, or empty string if score >= 4>"}}}}. \
 No markdown fences, no commentary, no reasoning. /no_think"""
 
+SIMPLIFY_SYSTEM_PROMPT = """You are a strict QA reviewer for compiler diagnostic messages \
+that have been REWRITTEN from expert English into simple English. This is not a \
+translation: "tr" is still English, and being close to "en" in wording is not a defect.
+
+The intended reader is a high-school or undergraduate student who writes programs in this \
+C-like language but has never written a compiler or a library. They know variables, \
+functions, types, arrays, pointers, the stack and the heap. They do not know compiler or \
+standards jargon.
+
+For each item you receive {{"id": {{"en": ..., "tr": ..., "a": [...]}}}}, judge "tr" on \
+BOTH counts:
+  1. same meaning as "en" - the problem AND the suggested fix, with nothing dropped, \
+softened, or invented. A message that is easy to read but tells the student to do the wrong \
+thing is a 1.
+  2. plain language - common words, short sentences, active voice, no jargon the reader \
+would have to look up ("lvalue", "ill-formed", "scope exit", "deduced", "callee", "decay", \
+"pointee", "sink", "undefined behavior", "copy-construct").
+
+"a" is optional and holds sample values for the {{0}}, {{1}}, ... placeholders, in order. \
+Use it to picture the finished message: substitute the samples into both "en" and "tr" and \
+judge how the result reads. The samples are CONTEXT ONLY - they are never part of the \
+message, and "tr" must keep its {{0}}-style placeholders rather than the sample values. Do \
+not fault "tr" for not containing them.
+
+These words are correct in "tr" and must NOT be reported as jargon: heap, stack, pointer, \
+function, parameter, argument, type, array, variable, scope, copy, move, allocate, free.
+
+Score 1-5:
+  5 = same meaning, and a student would understand it first time
+  4 = same meaning, minor wording nit
+  3 = same meaning but still stiff, wordy, or carries one piece of jargon
+  2 = meaning partly wrong or partly lost, or barely simplified
+  1 = meaning wrong, empty, or the fix advice is gone
+
+Flag as errors: changed or lost meaning, dropped remedy, altered/dropped/added {{0}}-style \
+placeholders, reworded code identifiers, keywords, CLI flags or quoted code that must stay \
+literal, and "heap" and "stack" swapped.
+
+Reply with ONLY a compact JSON object: {{"id": {{"s": <score>, "n": "<short note>", "f": \
+"<corrected rewrite, or empty string if score >= 4>"}}}}. \
+No markdown fences, no commentary, no reasoning. /no_think"""
+
 
 def mechanical_checks(src_messages, tr_messages, glossary=None, examples=None):
     issues = []
@@ -111,7 +154,7 @@ def mechanical_checks(src_messages, tr_messages, glossary=None, examples=None):
 
 
 def review_batch(items, language, base_url, model, temperature, timeout, json_mode=True, stats=None,
-                 reasoning_effort=REASONING_EFFORT, examples=None):
+                 reasoning_effort=REASONING_EFFORT, examples=None, system_prompt=None):
     """items: list of (key, en, tr). Returns dict key -> {s, n, f}.
 
     Sample arguments are attached as "a" when the source provides them. Without them the
@@ -132,7 +175,7 @@ def review_batch(items, language, base_url, model, temperature, timeout, json_mo
         base_url,
         model,
         [
-            {"role": "system", "content": SYSTEM_PROMPT.format(language=language)},
+            {"role": "system", "content": (system_prompt or SYSTEM_PROMPT).format(language=language)},
             {"role": "user", "content": compact(payload)},
         ],
         temperature,
@@ -375,6 +418,8 @@ def main():
                         stats=stats,
                         reasoning_effort=args.reasoning_effort,
                         examples=examples,
+                        system_prompt=(SIMPLIFY_SYSTEM_PROMPT
+                                       if args.lang in SIMPLIFY_LANGS else SYSTEM_PROMPT),
                     )
                 except Exception as exc:  # noqa: BLE001 - review the rest of the file anyway
                     stats.bump("failures")

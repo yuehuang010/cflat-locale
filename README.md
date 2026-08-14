@@ -14,8 +14,11 @@ read it before changing the validation logic or the repair loop.
 ## Quick start
 
 ```bash
-python3 orchestrate.py --langs ja,zh-Hans,zh-Hant,fr,de,es,ru
+python3 orchestrate.py --langs ja,zh-Hans,zh-Hant,fr,de,es,ru,en-simple
 ```
+
+(`en-simple` is not a language — it is the same English in plain words, for readers who are
+not compiler authors. See [en-simple](#en-simple-a-locale-that-is-not-a-language).)
 
 Runs the whole pipeline and leaves shippable files in `locale/output/`. Re-running is cheap:
 only messages that are new or retired cost anything, so a no-op run makes zero model calls.
@@ -28,8 +31,8 @@ Requires LM Studio serving on `http://localhost:1234` (override with `LMSTUDIO_U
 ## Pipeline
 
 ```
-en-pseudo.json ──> glossary panel ──> translate + repair ──> verify ──> cross-repair ──> output/
-                   (3 models vote)    (validate, retry)     (score)    (models swap)
+en-pseudo.json ─> glossary ─> translate ─> style ─> verify ─> cross-repair ─> recover ─> style ─> output/
+                  (3 vote)    (+ repair)   (warns)  (score)   (models swap)   (other)   (again)
 ```
 
 `orchestrate.py` runs all of it, one model resident at a time. The individual scripts below
@@ -49,8 +52,11 @@ python3 orchestrate.py --langs ja,fr \
 | `--out-dir` | `locale/output` | publish dir, final locale JSON only |
 | `--work-dir` | `locale/work` | staging dir for intermediates |
 | `--repair-rounds` | 3 | retry rounds for mechanically-invalid messages |
+| `--style-rounds` | 2 | rounds of automatic repair for warnings (jargon, sentence case, stray quotes, glossary drift) |
 | `--cross-rounds` | 2 | cross-model repair rounds (see below) |
-| `--skip-glossary` / `--skip-verify` / `--skip-cross` | off | skip a phase |
+| `--step-timeout` | 1800 | seconds one translate/verify step may take before it is killed |
+| `--skip-glossary` / `--skip-verify` / `--skip-cross` / `--skip-style` | off | skip a phase |
+| `--skip-preflight` | off | do not check the server and models before starting |
 | `--no-swap` | off | never load/unload models |
 
 A locale is copied to `--out-dir` **only after it passes validation**, so a failed run leaves
@@ -59,6 +65,21 @@ mechanical errors, or its review did not run.
 
 Model is the outer loop and language the inner one, so seven languages cost 2 model swaps
 rather than 14.
+
+**It is meant to run unattended**, so the paths a human used to walk are wired in:
+
+| what used to need a person | what runs instead |
+|---|---|
+| notice a wedged message, write the error into a feedback file, re-run | phase 2 feeds each rejection's own error text back on the next round |
+| read the output, spot leftover jargon or a lower-case sentence, hand-write feedback | phase 2b/6 turn every repairable warning into feedback automatically |
+| re-run `translate.py --feedback` by hand for a message dropped with nothing flagged | phase 5 asks the *other* model for exactly those keys |
+| discover mid-run that LM Studio is down or a model name is wrong | preflight checks the server and every model id before phase 1 |
+| find a `translate.py` still running after the orchestrator was killed | children run in their own process group and are killed with it, and each step has `--step-timeout` |
+
+Nothing in the automatic paths can wedge the pipeline: every rewrite is validated before it
+is written, and a warning that comes back word-for-word after an attempt is dropped rather
+than retried forever. What is left over is printed and published, not hidden — the `style`
+column in the summary is the count of warnings **still there**.
 
 ### glossary.py
 
@@ -195,17 +216,72 @@ recorded in the report.
 | newline parity | error | invented or dropped line breaks |
 | glossary (heap/stack) | error | terms whose confusion inverts the diagnostic |
 | glossary (other terms) | warn | terminology drift |
+| jargon (needs glossary `avoid`) | warn | a word the locale set out to remove, still in the prose |
+| sentence case (same-language only) | warn | a second sentence starting in lower case |
+| stray quotes (same-language only) | warn | `'{3}'` where the English had a bare `{3}` — quotes mean code |
 | untranslated | warn | output identical to English |
 | length ratio | warn | dropped trailing remedy clause |
 
 Model review scores are **not** a quality gate — a meaning-inverting term swap scores 4/5 and
 a dropped quote scored 5/5. The mechanical checks are what makes a locale shippable.
 
+The last three are **driven by the glossary file, not by a list in the code** — `avoid`
+supplies the jargon and its plain replacement, `same_language` enables the two English-only
+style checks. That keeps a locale's decisions in the file a human reviews, and it means
+`check_message` needed no new argument: every caller already passes the glossary. Warnings in
+`REPAIRABLE_WARNINGS` (orchestrate.py) are fed back to the model automatically, with the
+check's own detail as the objection; the rest are reported only.
+
 `check_message(english, translated, strict_literals, glossary, args)` — **every caller must
 pass `glossary` and `args`**, or the glossary and rendered checks are silently skipped.
 
 Before changing any of these, read [LESSONS.md](LESSONS.md): each check encodes a specific
 failure, and several obvious-looking simplifications have already been tried and reverted.
+
+---
+
+## en-simple: a locale that is not a language
+
+```bash
+python3 orchestrate.py --langs en-simple
+```
+
+`en-simple` restates the English diagnostics in plain English, for someone who writes cflat
+but has never written a compiler or a library — a high-school or undergraduate reader. It
+runs through the same pipeline, the same `check_message`, the same review and cross-repair.
+Only the two **prompts** differ, because "is this a faithful translation" is the wrong
+question to ask about a rewrite. `SIMPLIFY_LANGS` in `translate.py` is the switch; add a
+locale code there and both prompts follow.
+
+What the rewrite keeps and what it drops:
+
+| kept verbatim | replaced with plain wording |
+|---|---|
+| heap, stack, pointer, function, parameter, argument, type, array, variable, copy, move, allocate, free | callee → "the function you are calling", caller → "the calling code", sink → "a parameter that takes over the value", borrow → "only uses it, and does not free it", decay → "an array turns into a pointer", pointee → "the value the pointer points at", by-value → "a parameter that takes a copy", scope exit → "when the block ends", "undefined" → "is not safe and can crash or corrupt memory" |
+
+Everything a translated locale must not lose, this locale must not lose either: placeholders,
+quoted code, and the trailing remedy clause. The register stays terse — it is still a
+compiler message, not a tutorial.
+
+**Its glossary is hand-written and committed, not polled.** `glossary.py` refuses
+`--langs en-simple` (exit 2): asking a panel for "the established English term for heap"
+answers a question nobody asked. `locale/glossary/en-simple.json` carries
+`"same_language": true`, which turns a locked term that renders as itself from a tautology
+into the check that matters here — `heap` must still say **heap** after the rewrite, and must
+not come back as "stack". Only `heap`, `stack` and `pointer` are locked; every other term is
+listed under `unresolved` with the plain wording it is *meant* to become, so the file records
+the intent rather than silently omitting them.
+
+Two checks read differently for this locale:
+
+- **`untranslated` (warn)** — for a translation it means the model gave up. Here it means the
+  English was already plain (`duplicate named argument '{0}'`), and leaving it alone is the
+  correct answer. The last run had 5, all of them genuinely already simple.
+- **length ratio** — a simplification that runs long is a failure of the brief, not a
+  translation artifact. The published file averages 1.07× the English.
+
+Reviewer scores are still not a quality gate (see [LESSONS.md](LESSONS.md)); the reviewer
+here flags leftover jargon usefully but also objects to words the brief deliberately keeps.
 
 ---
 
@@ -231,11 +307,19 @@ Keys are never rewritten — they are the compiler's lookup handle.
 locale/
   en-pseudo.json          source of truth (messages + argumentExamples)
   glossary/<lang>.json    locked terminology - commit this
-  work/                   staging: partial files, reports, provenance
-  output/<lang>.json      shippable locale files ONLY
+  work/                   staging: partial files, reports, provenance - gitignored
+  output/<lang>.json      shippable locale files ONLY - commit this
 ```
 
-`work/` and `output/` are gitignored; they are regenerated from `en-pseudo.json`.
+`work/` is gitignored and regenerated from `en-pseudo.json`. **`output/` is committed**: it is
+what ships, a file only lands there after it passes validation, and the diff of a locale is
+how a change to a prompt or a check is reviewed — otherwise a pipeline edit that rewrites
+every message in seven languages shows up in review as a one-line change to a prompt string.
+
+That makes re-running the pipeline a step whose diff has to be read, not a no-op. Sampling is
+not pinned, so re-translating from an empty `work/` produces different prose for messages that
+were already fine; a run meant to change one thing should start from the existing `work/`,
+where unchanged keys cost nothing and are reused verbatim.
 
 ---
 
@@ -252,10 +336,13 @@ regression; the measurements behind each are in [LESSONS.md](LESSONS.md#9-throug
 - Model-based review scores are **not** a reliable quality gate; treat them as a hint.
 - Roughly half of glossary terms go unresolved when models disagree (`decay`, `sink`,
   `pointee`). Those are simply not enforced.
-- A message that fails on every phase-2 retry is dropped, and it is only recovered
-  incidentally: phase 4 runs `translate.py` under the *other* model, whose todo picks up any
-  missing key. That works whenever the locale has at least one flagged message, but a locale
-  with a dropped message and nothing flagged never reaches phase 4. It is then blocked from
-  publishing rather than shipped short; recover it by hand with `translate.py --feedback`.
+- A message that fails on every phase-2 retry is now recovered by phase 5, which asks the
+  other model for exactly the missing keys — it no longer depends on the locale happening to
+  have a flagged message for phase 4 to pick it up. If *both* models fail on the same
+  message the locale is still blocked from publishing rather than shipped short, which is the
+  intended outcome; the summary names the key.
+- Style warnings the model cannot fix are published, not blocked — the `style` column counts
+  them. On the last run of `en-simple` one survived: a message that uses "variadic" twice and
+  came back with only the first occurrence reworded.
 - At least one model ignores `reasoning_effort: "none"` — the glossary panel showed 85%
   reasoning tokens. Check the `reasoning tokens` line in any throughput summary.

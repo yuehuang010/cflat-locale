@@ -1,0 +1,106 @@
+{
+  "locale": "en-simple",
+  "language": "Simple English",
+  "same_language": true,
+  "note": "Hand-written, NOT produced by glossary.py. A panel of models cannot settle this locale: the question 'what is the established English term for heap' has no useful answer when the target language is also English. What matters here is the opposite - which words a simplifying rewrite is allowed to REMOVE. Terms under 'locked' must survive the rewrite verbatim; everything under 'unresolved' is deliberately meant to be reworded in plain English, so it is recorded and not enforced.",
+  "models": [],
+  "locked": {
+    "heap": {
+      "term": "heap",
+      "agreement": "hand-written",
+      "voters": 0
+    },
+    "stack": {
+      "term": "stack",
+      "agreement": "hand-written",
+      "voters": 0
+    },
+    "pointer": {
+      "term": "pointer",
+      "agreement": "hand-written",
+      "voters": 0
+    }
+  },
+  "forbidden": {
+    "heap": [
+      "stack"
+    ],
+    "stack": [
+      "heap"
+    ]
+  },
+  "avoid": {
+    "callee": "the function you are calling",
+    "caller": "the calling code",
+    "borrow": "only uses it, and does not free it",
+    "borrows": "only uses it, and does not free it",
+    "sink": "a parameter that takes over the value",
+    "decay": "an array turns into a pointer",
+    "decays": "an array turns into a pointer",
+    "pointee": "the value the pointer points at",
+    "by-value": "a parameter that takes a copy",
+    "variadic": "takes any number of arguments",
+    "lvalue": "a value with a place in memory",
+    "rvalue": "a temporary value",
+    "ill-formed": "not allowed",
+    "memberwise": "field by field",
+    "deduced": "worked out by the compiler",
+    "instantiate": "create",
+    "scope exit": "when the block ends",
+    "undefined behavior": "not safe, and it can crash or corrupt memory",
+    "synthesized": "created by the compiler"
+  },
+  "unresolved": {
+    "caller": {
+      "reason": "reworded on purpose: 'the calling code' / 'where the call is made'"
+    },
+    "callee": {
+      "reason": "reworded on purpose: 'the function you are calling'"
+    },
+    "borrow": {
+      "reason": "reworded on purpose: 'only uses it, and does not free it'"
+    },
+    "ownership": {
+      "reason": "reworded on purpose: 'takes over the value and frees it later'"
+    },
+    "move": {
+      "reason": "kept where it names the 'move' operation, reworded as 'hand over' in prose"
+    },
+    "sink": {
+      "reason": "reworded on purpose: 'a parameter that takes over the value'"
+    },
+    "decay": {
+      "reason": "reworded on purpose: 'an array turns into a pointer'"
+    },
+    "pointee": {
+      "reason": "reworded on purpose: 'the value the pointer points at'"
+    },
+    "closure": {
+      "reason": "reworded on purpose: 'a function that remembers the variables around it'"
+    },
+    "lambda": {
+      "reason": "kept as a language keyword only; not enforced in prose"
+    },
+    "scope": {
+      "reason": "reworded on purpose: 'the block' / 'when the block ends'"
+    },
+    "allocation": {
+      "reason": "reworded on purpose: 'the memory you allocated'"
+    },
+    "by-value": {
+      "reason": "reworded on purpose: 'a parameter that takes a copy'"
+    },
+    "overload": {
+      "reason": "reworded on purpose: 'another function with the same name'"
+    },
+    "destructor": {
+      "reason": "reworded on purpose: 'the cleanup code that runs when the value is freed'"
+    },
+    "alignment": {
+      "reason": "reworded on purpose: 'must line up in memory at'"
+    },
+    "slot": {
+      "reason": "too generic to enforce; left to the rewrite"
+    }
+  }
+}
