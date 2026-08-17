@@ -36,7 +36,7 @@
     "calltoarg0arg1parame...itharg6atthecallsitedf072eae06a105ca": "调用 '{0}.{1}'：参数 {2} '{3}' 的类型为 '{4}'，而实参具有 {5}——没有隐式取地址。请在调用处使用 '{6}' 来获取其地址。",
     "calltoarg0argumentar...rg2hasnoresolvedtype1b9c663e45646797": "调用 '{0}'：参数 {1}（接口参数 '{2}'）没有已解析的类型",
     "calltoarg0cannotpass...evaluenotastackvalueade9718dd6fc01f3": "调用 '{0}'：无法将栈值传递给 {1} 接口参数 '{2}' ——该参数会获取所有权并在作用域退出时释放对象，因此源必须是一个堆 '{3}'（或一个拥有接口值的 '{4}'），而非栈值",
-    "calltoarg0cannotpass...thecalleeonlyborrows7fecc6bc7d235122": "调用 '{0}'：无法将栈值或全局值的地址传递给 {1} 参数 '{2}' ——该参数会获取所有权并在作用域退出时释放被指向对象，但两者均非在堆上分配，释放它们会导致未定义行为。请使用 {3} 在堆上分配，或者如果被调用方仅借用，则去掉 '{4}'。",
+    "calltoarg0cannotpass...thecalleeonlyborrows7fecc6bc7d235122": "调用 '{0}'：无法将栈值或全局值的地址传递给 {1} 参数 '{2}' ——该参数会获取所有权并在作用域退出时释放被指向对象，但两者均非在堆上分配，释放它们会导致未定义行为。请使用 '{3}' 在堆上分配，或者如果被调用方仅借用，则去掉 '{4}'。",
     "calltoarg0moveargume...eclearedafterthemovecb9e409370205fa4": "调用 '{0}': 'move' 参数 {1} 没有解析出的类型，因此无法在移动后清除其源存储",
     "calltoarg0parametera...theparameterarg5arg6cdcea6fb1f430195": "对 '{0}' 的调用：参数 '{1}' 借用其参数，因此 '{2} {3}' 未转移任何内容——被调用方从不获取所有权，该值将变为孤立状态。请移除 '{4}'，或将参数 '{5} {6}' 声明为获取所有权的参数。",
     "calltoarg0parametera...yorpassacopywitharg4f93457f5afd53b01": "对 '{0}' 的调用：参数 '{1}' 获取了本函数仅借用的值的所有权（'{2}' 是按值传递的参数，因此调用方保留所有权）。请将参数作为 sink 接收（在函数体中使用 {3}），或使用 '{4}' 传递副本。",

@@ -36,7 +36,7 @@
     "calltoarg0arg1parame...itharg6atthecallsitedf072eae06a105ca": "呼叫 '{0}.{1}'：參數 {2} '{3}' 的型別為 '{4}'，而引數具有 {5}——沒有隱含的取位址。請在呼叫處使用 '{6}' 取得其位址。",
     "calltoarg0argumentar...rg2hasnoresolvedtype1b9c663e45646797": "呼叫 '{0}'：引數 {1}（介面參數 '{2}'）沒有已解析的型別",
     "calltoarg0cannotpass...evaluenotastackvalueade9718dd6fc01f3": "呼叫 '{0}'：無法將堆疊值傳遞給 {1} 介面參數 '{2}'——它會取得所有權並在作用域結束時釋放物件，因此來源必須是堆 '{3}'（或擁有之介面值的 '{4}'），而非堆疊值",
-    "calltoarg0cannotpass...thecalleeonlyborrows7fecc6bc7d235122": "呼叫 '{0}'：無法將堆疊或全域值的位址傳遞給 {1} 參數 '{2}'——它會取得所有權並在作用域結束時釋放指標所指物件，但兩者皆非配置於堆，釋放它們的行為未定義。請使用 {3} 在堆上進行配置，或若被呼叫者僅借用，則移除 '{4}'。",
+    "calltoarg0cannotpass...thecalleeonlyborrows7fecc6bc7d235122": "呼叫 '{0}'：無法將堆疊或全域值的位址傳遞給 {1} 參數 '{2}'——它會取得所有權並在作用域結束時釋放指標所指物件，但兩者皆非配置於堆，釋放它們的行為未定義。請使用 '{3}' 在堆上進行配置，或若被呼叫者僅借用，則移除 '{4}'。",
     "calltoarg0moveargume...eclearedafterthemovecb9e409370205fa4": "呼叫 '{0}'：'move' 引數 {1} 沒有已解析的型別，因此無法在移動後清除其來源儲存空間",
     "calltoarg0parametera...theparameterarg5arg6cdcea6fb1f430195": "呼叫 '{0}'：參數 '{1}' 會借用其引數，因此 '{2} {3}' 不會轉移任何內容——被呼叫者不會取得擁有權，該值將成為孤兒。請移除 '{4}'，或將參數 '{5} {6}' 宣告為取得擁有權。",
     "calltoarg0parametera...yorpassacopywitharg4f93457f5afd53b01": "呼叫 '{0}'：參數 '{1}' 會取得此函數僅借用的值的擁有權（'{2}' 是傳值參數，因此呼叫者保留擁有權）。請將參數視為 sink（在函式主體中 '{3}' 它），或使用 '{4}' 傳遞副本。",
