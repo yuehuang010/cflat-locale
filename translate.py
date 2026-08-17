@@ -12,6 +12,7 @@ so an interrupted run can simply be re-run to fill in the rest.
 
 import argparse
 import collections
+import hashlib
 import json
 import os
 import re
@@ -317,19 +318,45 @@ def hidden_char_diff(english, translated):
 STRICT_TERMS = {"heap", "stack"}
 
 
-def plan_update(src_messages, existing):
+def source_digest(english):
+    """Fingerprint of the exact English a translation was made from."""
+    return hashlib.sha1(english.encode("utf-8")).hexdigest()[:16]
+
+
+def plan_update(src_messages, existing, digests=None):
     """Work out what an incremental run has to do. en-pseudo.json is the source of truth.
 
-    The key IS the identity of a message - it is what the compiler looks a string up by,
-    and it is derived from the English, so editing a message yields a new key and retires
-    the old one. That makes the key set the whole answer: present in the source means
-    current, absent means retired. Keys are never rewritten, only added or dropped.
-    Returns (new, removed, unchanged) lists of keys.
+    The key is the identity of a message - it is what the compiler looks a string up by, and
+    it is derived from the English, so an edit normally yields a new key and retires the old
+    one. Present in the source means current, absent means retired.
+
+    That is *nearly* the whole answer, and the gap is what `digests` closes. The key is built
+    from the English with punctuation normalized away, so an edit that only moves punctuation
+    keeps its key: changing `Use {3}` to `Use '{3}'` produced 0 new and 0 retired keys, every
+    locale reused prose written for the old wording, and nothing anywhere reported a problem.
+    The two locales added later translated the new text, so the corpus silently disagreed
+    with itself. Comparing the source text against the digest recorded when each translation
+    was made catches that without needing the key to change, and without depending on how the
+    compiler derives keys - which lives in another repo and can be normalized differently
+    again tomorrow.
+
+    A key with no recorded digest is left alone rather than retranslated: absent means "made
+    before this was tracked", not "changed". Those are backfilled after the run, so the drift
+    is only invisible once.
+
+    Returns (new, removed, changed, unchanged) lists of keys.
     """
+    digests = digests or {}
     new = [key for key in src_messages if key not in existing]
-    unchanged = [key for key in src_messages if key in existing]
+    changed = [
+        key for key in src_messages
+        if key in existing and key in digests
+        and digests[key] != source_digest(src_messages[key])
+    ]
+    stale = set(changed)
+    unchanged = [key for key in src_messages if key in existing and key not in stale]
     removed = [key for key in existing if key not in src_messages]
-    return new, removed, unchanged
+    return new, removed, changed, unchanged
 
 
 def load_glossary(lang, directory=None):
@@ -483,6 +510,62 @@ def avoid_diff(translated, glossary):
         if re.search(r"\b%s\b" % re.escape(term), prose, re.I):
             problems.append("'%s' is jargon here%s" % (term, " - say %s" % plain if plain else ""))
     return "; ".join(problems) if problems else None
+
+
+# A term used this many times or fewer has not established a habit, and a term echoed in more
+# than this share of its uses is the locale's settled choice rather than an outlier. Both are
+# calibrated against the corpus below, not guessed.
+CONSISTENCY_MIN_USES = 4
+CONSISTENCY_MINORITY = 0.25
+
+
+def term_consistency_diff(src_messages, tr_messages, glossary):
+    """One message keeping an English term the rest of the locale translates.
+
+    Every other check reads one message at a time, and that is exactly why the German
+    regression survived: `BORROWS`/`Callee` is not wrong in any way a single message reveals.
+    Keeping a term in English is legitimate - ja keeps `sink`, es keeps `heap` - so there is
+    no rule that reads one string and knows. What makes it a defect is disagreement with the
+    same locale's other 146 messages, and that is visible without reading the language.
+
+    This covers the case the glossary cannot: a term the panel left `unresolved` is enforced
+    by nothing at all, and `callee` and `borrow` are both unresolved in de with an empty
+    `avoid` map, so the rewrite that put English into German passed CLEAN and was re-scored
+    4.00. The reviewer's own note said 'leiht' would be more idiomatic - above the flag
+    threshold, so the score gate let it through. See LESSONS.md section 1.
+
+    Warnings, never errors. The evidence is statistical: a term genuinely split between two
+    renderings is a style wobble, not a broken build, and the repair loop is the right place
+    to settle it.
+
+    Measured over the whole corpus (9 translated locales x 147 messages): 3 findings, all
+    genuine - the de regression, ja leaving `callee` English mid-Japanese, es leaving
+    `pointee`. No false positives. Same-language locales are excluded, where English terms
+    are the expected output and the glossary's `avoid` map is the check that applies; leaving
+    them in added 3 findings, all of them noise.
+    """
+    if not glossary or glossary.get("same_language"):
+        return []
+    terms = set(glossary.get("locked") or {}) | set(glossary.get("unresolved") or {})
+    issues = []
+    for term in sorted(terms):
+        pattern = re.compile(r"\b%s\w{0,3}\b" % re.escape(term), re.I)
+        used = [k for k, en in src_messages.items()
+                if k in tr_messages and pattern.search(_prose_only(en))]
+        if len(used) <= CONSISTENCY_MIN_USES:
+            continue
+        echoed = [k for k in used if pattern.search(_prose_only(tr_messages[k]))]
+        if not echoed or len(echoed) > len(used) * CONSISTENCY_MINORITY:
+            continue
+        for key in echoed:
+            issues.append({
+                "key": key,
+                "kind": "inconsistent",
+                "severity": "warn",
+                "detail": "'%s' is left in English here but translated in %d of %d uses"
+                          % (term, len(used) - len(echoed), len(used)),
+            })
+    return issues
 
 
 def sentence_case_diff(translated):
@@ -1213,15 +1296,17 @@ def main():
 
     # Incremental plan against the source of truth. Retired keys are dropped up front so a
     # stale translation of a message that no longer exists cannot survive in the output.
-    new_keys, removed_keys, unchanged = plan_update(src_messages, existing)
+    new_keys, removed_keys, changed_keys, unchanged = plan_update(
+        src_messages, existing, load_source_digests(out_path))
     if removed_keys and not args.keep_removed:
         for key in removed_keys:
             existing.pop(key, None)
 
-    new_set = set(new_keys)
     # A message with reviewer feedback is re-translated even though it is already present:
-    # the point of the pass is to improve it, not to fill a gap.
-    new_set = new_set | set(feedback)
+    # the point of the pass is to improve it, not to fill a gap. A message whose English moved
+    # under a stable key is redone for a blunter reason - what is on disk translates text the
+    # source no longer contains.
+    new_set = set(new_keys) | set(changed_keys) | set(feedback)
     todo = [(k, src_messages[k]) for k in src_messages if k in new_set]
     if args.limit:
         todo = todo[: args.limit]
@@ -1233,9 +1318,14 @@ def main():
     if glossary:
         print("glossary: %d locked term(s)" % len(glossary.get("locked") or {}))
     print(
-        "plan:     %d new, %d retired, %d unchanged (reused)"
-        % (len(new_keys), len(removed_keys), len(unchanged))
+        "plan:     %d new, %d retired, %d edited in place, %d unchanged (reused)"
+        % (len(new_keys), len(removed_keys), len(changed_keys), len(unchanged))
     )
+    if changed_keys:
+        print("          English changed under a stable key: %s%s" % (
+            ", ".join(k[:34] for k in changed_keys[:3]),
+            " ..." if len(changed_keys) > 3 else "",
+        ))
     if removed_keys:
         print("          retired keys %s: %s%s" % (
             "dropped" if not args.keep_removed else "kept (--keep-removed)",
@@ -1389,6 +1479,7 @@ def main():
     # prose. Reused keys that already have an author keep it.
     record_provenance(out_path, args.model,
                       [k for k, _ in todo if k in result], result, src_messages)
+    record_source_digests(out_path, [k for k, _ in todo if k in result], result, src_messages)
     print("\nwrote %s (%d/%d messages)" % (out_path, len(result), len(src_messages)))
 
     # Final placeholder audit over everything on disk, including keys carried over from
@@ -1407,6 +1498,14 @@ def main():
     )
     for key, diff in bad:
         print("  BAD %s: %s" % (key, diff))
+
+    # Cross-message consistency, which the per-message audit above cannot see. Reported, not
+    # rejected: the finding is about the corpus, so dropping one message would not fix it.
+    inconsistent = term_consistency_diff(src_messages, result, glossary)
+    if inconsistent:
+        print("consistency: %d message(s) disagree with the rest of this locale" % len(inconsistent))
+        for issue in inconsistent:
+            print("  ODD %s: %s" % (issue["key"], issue["detail"]))
 
     # Provenance sidecar: what produced this file, so a run can be repeated or a stale file
     # spotted. Kept out of the locale JSON itself so consumers see only locale + messages.
@@ -1430,9 +1529,11 @@ def main():
                 "incremental": {
                     "new": len(new_keys),
                     "retired": len(removed_keys),
+                    "edited_in_place": len(changed_keys),
                     "reused": len(unchanged),
                 },
                 "retired_keys": removed_keys,
+                "edited_in_place_keys": changed_keys,
                 "rejected": [{"key": k, "reason": d} for k, d in rejected],
                 "validator_errors_on_disk": [{"key": k, "reason": d} for k, d in bad],
             },
@@ -1479,6 +1580,49 @@ def record_provenance(out_path, model, keys, all_keys, src_messages):
         data.setdefault(k, model)   # unwritten, and the repair loop needs an author for each
     data.update({k: model for k in keys})   # this run's own work always wins
     data = {k: v for k, v in data.items() if k in src_messages}  # drop retired keys
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2, sort_keys=True)
+        f.write("\n")
+
+
+def source_digest_path(out_path):
+    return out_path[:-5] + ".source.json" if out_path.endswith(".json") else out_path + ".source"
+
+
+def load_source_digests(out_path):
+    path = source_digest_path(out_path)
+    if not os.path.exists(path):
+        return {}
+    try:
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+    except (ValueError, OSError):
+        return {}
+
+
+def record_source_digests(out_path, keys, all_keys, src_messages):
+    """Remember which English each message was translated from.
+
+    Backfill semantics match provenance for the same reason: a missing entry means the
+    translation predates this record, not that the source changed, so `setdefault` records
+    today's English without claiming the message was rechecked. Keys this run produced always
+    get today's digest, since they were translated from exactly it.
+    """
+    path = source_digest_path(out_path)
+    data = {}
+    if os.path.exists(path):
+        try:
+            with open(path, encoding="utf-8") as f:
+                data = json.load(f)
+        except (ValueError, OSError):
+            data = {}
+    for k in all_keys:
+        if k in src_messages:
+            data.setdefault(k, source_digest(src_messages[k]))
+    for k in keys:
+        if k in src_messages:
+            data[k] = source_digest(src_messages[k])
+    data = {k: v for k, v in data.items() if k in src_messages}   # drop retired keys
     with open(path, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2, sort_keys=True)
         f.write("\n")

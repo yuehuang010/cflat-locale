@@ -43,7 +43,7 @@ from translate import (DEFAULT_BASE_URL, LOCALE_DIR, SOURCE, check_message, erro
 # report-only warning: 'untranslated' is often the correct answer for an already-plain
 # message, and 'length' is advisory rather than a defect.
 REPAIRABLE_WARNINGS = {"jargon", "sentencecase", "strayquote", "glossary", "quotes",
-                       "literal", "rendered", "confusable"}
+                       "literal", "rendered", "confusable", "inconsistent"}
 
 # How each repairable warning should be explained to the model. The check's own detail names
 # the finding; this adds what to do about it, which is the part a bare error code lacks.
@@ -56,6 +56,7 @@ WARNING_ADVICE = {
     "literal": "copy that code literal through character for character",
     "rendered": "the code inside that span must survive unchanged",
     "confusable": "use ASCII punctuation inside code",
+    "inconsistent": "translate that term here the way the rest of this locale already does",
 }
 
 HERE = os.path.dirname(os.path.abspath(__file__))

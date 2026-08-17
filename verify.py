@@ -44,6 +44,7 @@ from translate import (  # reuse the transport + parsing helpers
     extract_json_object,
     json_schema_format,
     load_glossary,
+    term_consistency_diff,
 )
 
 # Reviewers return an object per message, not a string, so the response schema must say so.
@@ -150,6 +151,9 @@ def mechanical_checks(src_messages, tr_messages, glossary=None, examples=None):
             src_messages[key], translated, True, glossary, (examples or {}).get(key)
         ):
             issues.append({"key": key, "kind": kind, "severity": severity, "detail": detail})
+    # Corpus-level, so it cannot live in check_message: the finding is that this message
+    # disagrees with the locale's other messages, which one string never shows.
+    issues.extend(term_consistency_diff(src_messages, tr_messages, glossary))
     return issues
 
 

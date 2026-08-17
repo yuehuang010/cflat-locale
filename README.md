@@ -31,7 +31,10 @@ from VS Code's spelling in three places — map them at the consumer, not in thi
 | `fr` `de` `it` `ja` `ko` `ru` `es` | unchanged |
 
 Runs the whole pipeline and leaves shippable files in `locale/output/`. Re-running is cheap:
-only messages that are new or retired cost anything, so a no-op run makes zero model calls.
+only messages that are new, retired, or edited cost anything, so a no-op run makes zero model
+calls. "Edited" is not the same as "new": a punctuation-only edit keeps its key, so each
+locale also records the English it was translated from and redoes anything that moved
+underneath it ([LESSONS §14](LESSONS.md#14-the-key-is-not-the-whole-change-signal)).
 
 Requires LM Studio serving on `http://localhost:1234` (override with `LMSTUDIO_URL`), the
 `lms` CLI on `PATH` for model load/unload, and Python 3.9+ (standard library only).
@@ -236,9 +239,17 @@ recorded in the report.
 | stray quotes (same-language only) | warn | `'{3}'` where the English had a bare `{3}` — quotes mean code |
 | untranslated | warn | output identical to English |
 | length ratio | warn | dropped trailing remedy clause |
+| term consistency (corpus-level) | warn | a term left in English here that this locale translates elsewhere |
 
 Model review scores are **not** a quality gate — a meaning-inverting term swap scores 4/5 and
 a dropped quote scored 5/5. The mechanical checks are what makes a locale shippable.
+
+Term consistency is the one check that is not part of `check_message`, because its finding is
+that a message disagrees with the locale's *other* messages — which no single English/
+translation pair can show. `term_consistency_diff()` therefore runs beside `check_message`,
+over the whole file, in both the generator and the verifier. Keeping a term in English is
+legitimate (ja keeps `sink`, es keeps `heap`), so only the minority rendering is reported.
+See [LESSONS §15](LESSONS.md#15-some-defects-are-only-visible-across-messages).
 
 The last three are **driven by the glossary file, not by a list in the code** — `avoid`
 supplies the jargon and its plain replacement, `same_language` enables the two English-only

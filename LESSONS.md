@@ -361,3 +361,62 @@ was found only because someone happened to ask what was still running).
 Result: a from-scratch `en-simple` with no human input publishes 55/55 clean, averaging 1.08x
 the English length against 1.07x for the hand-fed version, with one style warning left and
 named.
+
+---
+
+## 14. The key is not the whole change signal
+
+`plan_update` rested on one sentence: the key is derived from the English, so editing a
+message mints a new key and retires the old one. The key set is therefore the entire diff,
+and a message present under the same key needs no work.
+
+That is true for almost every edit and false for the one that happened. The key normalizes
+punctuation away, so changing `Use {3}` to `Use '{3}'` produced **0 new and 0 retired keys**.
+Eight locales reused prose written for the old English. The two locales added in the same
+session translated the new English. Nothing reported anything, because from every check's
+point of view each locale was internally fine — the corpus disagreed with itself, and no
+check looked at more than one locale at a time.
+
+Key derivation lives in the compiler repo, so this repo cannot fix the normalization and
+should not depend on its exact rules — they can change again. What it can do is stop taking
+the key's word for it: `<lang>.source.json` records a digest of the English each translation
+was actually made from, and a key whose source text moved is retranslated even though the key
+did not. A key with no recorded digest is left alone rather than retranslated, so adopting
+the record does not re-run the whole corpus; those are backfilled after the run, which means
+the drift is invisible at most once.
+
+**An assumption that the whole incremental model rests on deserves a check, not a comment.**
+The old docstring stated the premise clearly and confidently. Being written down is not the
+same as being true, and nothing was comparing it against the data.
+
+---
+
+## 15. Some defects are only visible across messages
+
+Every check in `check_message` reads one English/translation pair. The German regression
+proves that is not enough: cross-repair rewrote `LEIHT` to `BORROWS` and `die aufgerufene
+Funktion` to `der Callee`, and the result passed CLEAN.
+
+Each layer that should have caught it had a reason not to:
+
+- **The glossary.** `callee` and `borrow` are both `unresolved` in de — the panel did not
+  agree — and an unresolved term is enforced by nothing at all. de's `avoid` map is empty,
+  since `avoid` is hand-written and only `en-simple` has one.
+- **Any single-message rule.** Keeping a term in English is legitimate: ja keeps `sink`, es
+  keeps `heap`. No rule that reads one string can tell the difference.
+- **The score.** qwen re-scored it 4.00, and its note said `'leiht' might be more idiomatic`.
+  It saw the defect and scored above the flag threshold anyway — §1, again, exactly.
+
+What makes it a defect is that de translates `borrow` in eight of its other messages. That
+comparison needs the corpus, not the message, so `term_consistency_diff` runs alongside the
+per-message checks rather than inside them.
+
+Measured over 9 translated locales x 147 messages before adding it: **3 findings, all
+genuine** — the German regression, ja leaving `callee` in English mid-Japanese, es leaving
+`pointee`. No false positives. Same-language locales are excluded, where English terms are
+the expected output and `avoid` is the check that applies; including them added 3 findings,
+all noise.
+
+It warns rather than errors, and is repairable. A term split between two renderings is a
+style wobble, not a broken build, and dropping the message would not fix a disagreement whose
+other half is in a different message.
