@@ -14,11 +14,21 @@ read it before changing the validation logic or the repair loop.
 ## Quick start
 
 ```bash
-python3 orchestrate.py --langs ja,zh-Hans,zh-Hant,fr,de,es,ru,en-simple
+python3 orchestrate.py --langs ja,ko,zh-Hans,zh-Hant,fr,de,it,es,ru,en-simple
 ```
 
 (`en-simple` is not a language — it is the same English in plain words, for readers who are
 not compiler authors. See [en-simple](#en-simple-a-locale-that-is-not-a-language).)
+
+These ten cover the same languages VS Code ships. Locale codes here are BCP-47, which differs
+from VS Code's spelling in three places — map them at the consumer, not in this repo:
+
+| VS Code | here |
+|---|---|
+| `en-US` | `en-simple` |
+| `zh-CN` | `zh-Hans` |
+| `zh-TW` | `zh-Hant` |
+| `fr` `de` `it` `ja` `ko` `ru` `es` | unchanged |
 
 Runs the whole pipeline and leaves shippable files in `locale/output/`. Re-running is cheap:
 only messages that are new or retired cost anything, so a no-op run makes zero model calls.
@@ -48,7 +58,7 @@ python3 orchestrate.py --langs ja,fr \
 | flag | default | effect |
 |---|---|---|
 | `--langs` | — | comma-separated locale codes |
-| `--translator` / `--reviewer` | qwen / gemma | the two models; they must differ |
+| `--translator` / `--reviewer` | qwen3.6 / gemma | the two models; they must differ |
 | `--out-dir` | `locale/output` | publish dir, final locale JSON only |
 | `--work-dir` | `locale/work` | staging dir for intermediates |
 | `--repair-rounds` | 3 | retry rounds for mechanically-invalid messages |
@@ -63,8 +73,13 @@ A locale is copied to `--out-dir` **only after it passes validation**, so a fail
 the previously published file intact. Exit is non-zero if any locale is incomplete, has
 mechanical errors, or its review did not run.
 
-Model is the outer loop and language the inner one, so seven languages cost 2 model swaps
-rather than 14.
+Model is the outer loop and language the inner one, so ten languages cost 2 model swaps
+rather than 20.
+
+`qwen/qwen3.8-27b` is a **validated fallback translator** if `qwen3.6-27b` becomes
+unavailable — same size class, mechanically indistinguishable output (0 issues on a cold
+`it`/`ko` comparison), at roughly 1.6× the wall time. Measurements in
+[LESSONS.md](LESSONS.md#9-throughput-findings). Prefer 3.6 while it exists.
 
 **It is meant to run unattended**, so the paths a human used to walk are wired in:
 

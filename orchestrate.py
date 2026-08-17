@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Run the whole localization pipeline, loading one model at a time.
 
-    python3 orchestrate.py --langs ja,zh-Hans,zh-Hant,fr,de,es,ru
+    python3 orchestrate.py --langs ja,ko,zh-Hans,zh-Hant,fr,de,it,es,ru
 
 Phases:
   0. preflight - the server answers and every model id is served, before any work starts

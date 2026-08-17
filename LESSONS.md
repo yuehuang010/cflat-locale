@@ -224,6 +224,25 @@ produced these have been removed; the conclusions are baked into the defaults.
   (3.5×), against an 8s model swap. Hence model-outer, language-inner loops everywhere.
 - **Context length does not cost throughput when unused.** KV cache is allocated upfront at
   `context_length × parallel`, but attention compute scales with actual tokens.
+- **qwen3.8-27b works as a translator but costs ~1.6× the wall time.** Measured against
+  qwen3.6-27b on `it` and `ko` — the fairest comparison available, since both locales were
+  translated cold from the same 147-message source with the same locked glossaries and the
+  same gemma reviewer, so the translator was the only variable.
+
+  | | it 3.6 | it 3.8 | ko 3.6 | ko 3.8 |
+  |---|---|---|---|---|
+  | mechanical issues | 0 | 0 | 0 | 0 |
+  | avg review score | 4.58 | 4.55 | 4.69 | 4.81 |
+  | flagged (≤3) | 14 | 12 | 13 | 4 |
+  | translate wall | 206s | 362s | 189s | 395s |
+  | generation | 30.9 tok/s | 18.5 | 37.9 tok/s | 18.1 |
+
+  Mechanically the two are indistinguishable — 0 issues either way, which per §1 is the only
+  column that gates anything. The one number favouring 3.8 (`ko` flagged 13 → 4) sits entirely
+  on the metric §1 says not to trust. The speed difference is the only unambiguous result, and
+  it favours 3.6. **Keep 3.6 as the default; 3.8 is a validated fallback if 3.6 goes away.**
+  Roughly 80% of strings differ between the two runs (37/147 and 26/147 identical) — that is
+  unpinned sampling, not a quality signal.
 
 ---
 

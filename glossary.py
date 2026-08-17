@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build a locked terminology glossary per language by polling several models.
 
-    python3 glossary.py --langs ja,zh-Hans,zh-Hant,fr,de,es,ru
+    python3 glossary.py --langs ja,ko,zh-Hans,zh-Hant,fr,de,it,es,ru
 
 Every defect found in the first seven locales was a single wrong term, not bad prose:
 heap -> stack, sink -> bus, callee -> caller, decay -> rot. Terms are a closed set of

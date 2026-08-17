@@ -1,0 +1,148 @@
+{
+  "locale": "it",
+  "language": "Italian",
+  "models": [
+    "qwen/qwen3.6-27b",
+    "google/gemma-4-26b-a4b-qat",
+    "meta/muse-glimmer"
+  ],
+  "locked": {
+    "heap": {
+      "term": "heap",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "stack": {
+      "term": "stack",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "caller": {
+      "term": "chiamante",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "callee": {
+      "term": "chiamato",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "sink": {
+      "term": "sink",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "lambda": {
+      "term": "lambda",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "allocation": {
+      "term": "allocazione",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "pointer": {
+      "term": "puntatore",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "by-value": {
+      "term": "per valore",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "overload": {
+      "term": "sovraccarico",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "destructor": {
+      "term": "distruttore",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "alignment": {
+      "term": "allineamento",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "slot": {
+      "term": "slot",
+      "agreement": "unanimous",
+      "voters": 3
+    }
+  },
+  "forbidden": {
+    "heap": [
+      "stack"
+    ],
+    "stack": [
+      "heap"
+    ],
+    "caller": [
+      "chiamato"
+    ],
+    "callee": [
+      "chiamante"
+    ]
+  },
+  "unresolved": {
+    "borrow": {
+      "reason": "models disagree",
+      "answers": {
+        "qwen/qwen3.6-27b": "prestito",
+        "google/gemma-4-26b-a4b-qat": "borrow",
+        "meta/muse-glimmer": "prestito"
+      }
+    },
+    "ownership": {
+      "reason": "models disagree",
+      "answers": {
+        "qwen/qwen3.6-27b": "proprietà",
+        "google/gemma-4-26b-a4b-qat": "ownership",
+        "meta/muse-glimmer": "proprietà"
+      }
+    },
+    "move": {
+      "reason": "models disagree",
+      "answers": {
+        "qwen/qwen3.6-27b": "spostamento",
+        "google/gemma-4-26b-a4b-qat": "move",
+        "meta/muse-glimmer": "spostamento"
+      }
+    },
+    "decay": {
+      "reason": "models disagree",
+      "answers": {
+        "qwen/qwen3.6-27b": "decadimento",
+        "google/gemma-4-26b-a4b-qat": "decay",
+        "meta/muse-glimmer": "decadimento"
+      }
+    },
+    "pointee": {
+      "reason": "models disagree",
+      "answers": {
+        "qwen/qwen3.6-27b": "puntato",
+        "google/gemma-4-26b-a4b-qat": "pointee",
+        "meta/muse-glimmer": "puntato"
+      }
+    },
+    "closure": {
+      "reason": "models disagree",
+      "answers": {
+        "qwen/qwen3.6-27b": "chiusura",
+        "google/gemma-4-26b-a4b-qat": "closure",
+        "meta/muse-glimmer": "closure"
+      }
+    },
+    "scope": {
+      "reason": "models disagree",
+      "answers": {
+        "qwen/qwen3.6-27b": "ambito",
+        "google/gemma-4-26b-a4b-qat": "scope",
+        "meta/muse-glimmer": "ambito"
+      }
+    }
+  }
+}

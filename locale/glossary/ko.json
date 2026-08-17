@@ -1,0 +1,142 @@
+{
+  "locale": "ko",
+  "language": "Korean",
+  "models": [
+    "qwen/qwen3.6-27b",
+    "google/gemma-4-26b-a4b-qat",
+    "meta/muse-glimmer"
+  ],
+  "locked": {
+    "heap": {
+      "term": "힙",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "stack": {
+      "term": "스택",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "caller": {
+      "term": "호출자",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "callee": {
+      "term": "피호출자",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "ownership": {
+      "term": "소유권",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "move": {
+      "term": "이동",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "sink": {
+      "term": "싱크",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "closure": {
+      "term": "클로저",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "lambda": {
+      "term": "람다",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "allocation": {
+      "term": "할당",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "pointer": {
+      "term": "포인터",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "overload": {
+      "term": "오버로드",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "destructor": {
+      "term": "소멸자",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "alignment": {
+      "term": "정렬",
+      "agreement": "unanimous",
+      "voters": 3
+    },
+    "slot": {
+      "term": "슬롯",
+      "agreement": "unanimous",
+      "voters": 3
+    }
+  },
+  "forbidden": {
+    "heap": [
+      "스택"
+    ],
+    "stack": [
+      "힙"
+    ],
+    "caller": [
+      "피호출자"
+    ],
+    "callee": [
+      "호출자"
+    ]
+  },
+  "unresolved": {
+    "borrow": {
+      "reason": "models disagree",
+      "answers": {
+        "qwen/qwen3.6-27b": "빌리기",
+        "google/gemma-4-26b-a4b-qat": "대여",
+        "meta/muse-glimmer": "빌림"
+      }
+    },
+    "decay": {
+      "reason": "models disagree",
+      "answers": {
+        "qwen/qwen3.6-27b": "감쇠",
+        "google/gemma-4-26b-a4b-qat": "붕괴",
+        "meta/muse-glimmer": "붕괴"
+      }
+    },
+    "pointee": {
+      "reason": "models disagree",
+      "answers": {
+        "qwen/qwen3.6-27b": "가리키는 대상",
+        "google/gemma-4-26b-a4b-qat": "가리키는 대상",
+        "meta/muse-glimmer": "포인터 대상"
+      }
+    },
+    "scope": {
+      "reason": "models disagree",
+      "answers": {
+        "qwen/qwen3.6-27b": "스코프",
+        "google/gemma-4-26b-a4b-qat": "범위",
+        "meta/muse-glimmer": "범위"
+      }
+    },
+    "by-value": {
+      "reason": "models disagree",
+      "answers": {
+        "qwen/qwen3.6-27b": "값 전달",
+        "google/gemma-4-26b-a4b-qat": "값에 의한 전달",
+        "meta/muse-glimmer": "값 전달"
+      }
+    }
+  }
+}

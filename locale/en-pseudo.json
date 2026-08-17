@@ -1,5 +1,27 @@
 {
   "argumentExamples": {
+    "arg0arg1mustbearg2or...obeexecutedinprocess28e30d1abeb98a2b": [
+      "--run",
+      "main",
+      "int main()",
+      "int main(int argc, char** argv)"
+    ],
+    "arg0msvclibdirectory...componentisinstalled740fffb28d2f2687": [
+      "--asan"
+    ],
+    "arg0noarg1functiontoexecute": [
+      "--run",
+      "main"
+    ],
+    "arg0onmacosrequirest...itinstalloneandretrye35e64f15dcf4410": [
+      "--asan"
+    ],
+    "arg0programarguments...arearg3toreceivetheme5d8489038a4ceae": [
+      "--run",
+      "--",
+      "main",
+      "int main(int argc, char** argv)"
+    ],
     "arg0returntypeisonly...nericfunctionsegarg1a313355ae3c2250d": [
       "auto",
       "auto f<T>(T x)"
@@ -28,7 +50,7 @@
       "0",
       "c",
       "DpCircle*",
-      "DpCircle**",
+      "type 'DpCircle**'",
       "*"
     ],
     "calltoarg0cannotpass...evaluenotastackvalueade9718dd6fc01f3": [
@@ -62,20 +84,20 @@
       "copy()"
     ],
     "cannotarg0onlyanamed...thanexplicitcastarg28d664510c1990514": [
-      "ptr",
+      "pass a non-function pointer value to closure parameter 'f'",
       "function<>",
       "(function<...>)value"
     ],
     "cannotassignarg0toar...thanexplicitcastarg4fac024c4cf80f689": [
-      "void*",
+      "a 'void*' value",
       "function<>",
-      "f",
+      "'f'",
       "function<>",
       "(function<...>)value"
     ],
     "cannotassignarg0tocl...thanexplicitcastarg3b001825100666242": [
-      "void*",
-      "DpaqFatFieldDefault.f",
+      "a 'void*' value",
+      "'DpaqFatFieldDefault.f'",
       "function<>",
       "(function<...>)value"
     ],
@@ -91,13 +113,13 @@
     "cannotconverttointer...snottakeninthisbuild2453b841846c740d": [
       "IElseArm",
       "ElseOnly",
-      "if const (__WINDOWS__ || __LINUX__ || __MACOS__)"
+      "the else arm of an 'if const (__WINDOWS__ || __LINUX__ || __MACOS__)'"
     ],
     "cannotconverttointer...thernestedinsidearg3506794770e818c8b": [
       "IChain",
       "DeadElse",
-      "if const (__MACOS__ || __WINDOWS__ || __LINUX__)",
-      "if const (__WINDOWS__ && __MACOS__)"
+      "the else path of an 'if const (__MACOS__ || __WINDOWS__ || __LINUX__)'",
+      "the else arm of an 'if const (__WINDOWS__ && __MACOS__)'"
     ],
     "cannotcopyarg0itsfie...ipinsteadofcopyingit932eb09febf31c17": [
       "mutex",
@@ -129,24 +151,24 @@
       "T*"
     ],
     "cannotpassarg0toarg1...thanexplicitcastarg44f72ac88eeb8cb84": [
-      "ptr",
+      "a non-function pointer value",
       "function<>",
       "f",
       "function<>",
       "(function<...>)value"
     ],
     "cannotpassarg0toclos...hexpectsarg2arg3arg40481ee737758a21b": [
-      "closure",
+      "a closure value",
       "fp",
-      "function<>*",
-      "function<>*",
-      "&value"
+      "a 'function<>*' pointer",
+      "'function<>', 'function<>*' and 'function<>[]' are three distinct shapes and none converts to another implicitly.",
+      "Take the address with '&' to supply the shape it expects."
     ],
     "cannotpassarg0toclos...plytheshapeitexpects1c8eceeed89b1ffd": [
-      "closure[]",
+      "a closure array",
       "f",
-      "function<>",
-      "function<>*"
+      "a 'function<>' value",
+      "'function<>', 'function<>*' and 'function<>[]' are three distinct shapes and none converts to another implicitly."
     ],
     "cannotpassarg0tothea...binditfirstarg9arg1069e931e3bcfc1bb6": [
       "string",
@@ -194,13 +216,13 @@
       "2"
     ],
     "cannotreturnarg0asaa...thanexplicitcastarg3333d4a23a24e8453": [
-      "void*",
+      "a 'void*' value",
       "function<>",
       "function<...>",
       "(function<...>)value"
     ],
     "cannotreturnarg0asac...thanexplicitcastarg27058792fbe609be6": [
-      "void*",
+      "a 'void*' value",
       "function<>",
       "(function<...>)value"
     ],
@@ -395,19 +417,774 @@
       "bool",
       "Foo"
     ],
-    "switchexpressionmustbeanintegertype": [],
     "unknowntypearg0": [
       "GiDeadOnly__i32"
     ]
   },
+  "argumentNames": {
+    "alignmentmismatchmov...hthecorrectalignmenta5e59547dcfd5ec4": [
+      "functionName",
+      "std::to_string(params[i].AllocAlignValue)",
+      "std::to_string(args[i].AllocAlignment)"
+    ],
+    "arg0arg1mustbearg2or...obeexecutedinprocess28e30d1abeb98a2b": [
+      "--run",
+      "main",
+      "int main()",
+      "int main(int argc, char** argv)"
+    ],
+    "arg0asanruntimedllar...sssanitizercomponent4c29a1f95801007b": [
+      "--asan",
+      "dllName",
+      "verRoot.string()"
+    ],
+    "arg0asanruntimeimpor...ntforthismsvctoolsetc5e9e50ae7d9edfe": [
+      "--asan",
+      "lib",
+      "msvcLibDir"
+    ],
+    "arg0couldnotdetecthostmachinearg1": [
+      "--run",
+      "llvm::toString(jtmb.takeError())"
+    ],
+    "arg0couldnotfindarg1arg2": [
+      "--run",
+      "main",
+      "llvm::toString(mainSym.takeError())"
+    ],
+    "arg0couldnotloadimportedcobjectarg1arg2": [
+      "--run",
+      "cObj",
+      "llvm::toString(std::move(err))"
+    ],
+    "arg0couldnotreadimportedcobjectarg1arg2": [
+      "--run",
+      "cObj",
+      "objOrErr.getError().message()"
+    ],
+    "arg0expectsarg1typeargumentsgotarg2": [
+      "base",
+      "std::to_string(tpl.genericParams.size())",
+      "std::to_string(cflatArgs.size())"
+    ],
+    "arg0failedtoaddmoduletojitarg1": [
+      "--run",
+      "llvm::toString(std::move(err))"
+    ],
+    "arg0failedtocopyasan...llarg1nexttoarg2arg3ea3156f7991b47b3": [
+      "--asan",
+      "asanDllToCopy",
+      "exePath",
+      "ec.message()"
+    ],
+    "arg0failedtocreatejitarg1": [
+      "--run",
+      "llvm::toString(jitOrErr.takeError())"
+    ],
+    "arg0failedtodefinearg1arg2": [
+      "--run",
+      "__emutls_get_address",
+      "llvm::toString(std::move(err))"
+    ],
+    "arg0failedtoinstallp...sssymbolresolverarg1fc80b8f9f6712b7c": [
+      "--run",
+      "llvm::toString(gen.takeError())"
+    ],
+    "arg0msvclibdirectory...componentisinstalled740fffb28d2f2687": [
+      "--asan"
+    ],
+    "arg0noarg1functiontoexecute": [
+      "--run",
+      "main"
+    ],
+    "arg0onmacosrequirest...itinstalloneandretrye35e64f15dcf4410": [
+      "--asan"
+    ],
+    "arg0programarguments...arearg3toreceivetheme5d8489038a4ceae": [
+      "--run",
+      "--",
+      "main",
+      "int main(int argc, char** argv)"
+    ],
+    "arg0returncannotmixa...ndarg2infunctionarg3f056caa4cdfd26c2": [
+      "auto",
+      "return;",
+      "return <expr>;",
+      "functionName"
+    ],
+    "arg0returncannotunif...ntypesinfunctionarg1cee8e310e91ae8ae": [
+      "auto",
+      "functionName"
+    ],
+    "arg0returnfunctionar...iredfortypeinference0a009aac7b17b00f": [
+      "auto",
+      "functionName"
+    ],
+    "arg0returnrecursivec...returntypeexplicitlyc7029320f8dff132": [
+      "auto",
+      "functionName"
+    ],
+    "arg0returnrecursivec...rg1isnotyetsupportede5ac685786916a4a": [
+      "auto",
+      "functionName"
+    ],
+    "arg0returntypeisonly...nericfunctionsegarg1a313355ae3c2250d": [
+      "auto",
+      "auto f<T>(T x)"
+    ],
+    "arg0staticinitializerexecutionfailedarg1": [
+      "--run",
+      "llvm::toString(std::move(err))"
+    ],
+    "argumentforinterface...hasnoresolvedstorage7ebcdaffd59e5355": [
+      "ifaceName",
+      "calleeDesc"
+    ],
+    "builtinssourcenotfoundarg0": [
+      "srcPath.str().str()"
+    ],
+    "callthroughafunction...sitetopassthepointee5550b0e566872e76": [
+      "std::to_string(index + 1)"
+    ],
+    "calltoarg0arg1cannot...retheparameterasarg67031961b50e1c046": [
+      "ifaceName",
+      "methodName",
+      "params[i].VariableName",
+      "params[i].TypeName",
+      "std::format(\"{}*\", params[i].TypeName)",
+      "*",
+      "std::format(\"{}*\", params[i].TypeName)"
+    ],
+    "calltoarg0arg1cannot...retheparameterasarg6ee426562302ed0bf": [
+      "ifaceName",
+      "methodName",
+      "std::format(\"{}*\", shown)",
+      "params[i].VariableName",
+      "shown",
+      "*",
+      "std::format(\"{}*\", shown)"
+    ],
+    "calltoarg0arg1cannot...sitetopassthepointee20812a9d00c778b2": [
+      "ifaceName",
+      "methodName",
+      "std::format(\"{}*\", shown)",
+      "params[i].VariableName",
+      "shown",
+      "*"
+    ],
+    "calltoarg0arg1parame...itharg6atthecallsite7967178d07e90d77": [
+      "ifaceName",
+      "methodName",
+      "std::to_string(i)",
+      "params[i].VariableName",
+      "shown + \"*\"",
+      "argShown.empty() ? std::string(\"one more level of indirection\") : std::format(\"type '{}**'\", argShown)",
+      "*"
+    ],
+    "calltoarg0arg1parame...itharg6atthecallsitedf072eae06a105ca": [
+      "ifaceName",
+      "methodName",
+      "std::to_string(i)",
+      "params[i].VariableName",
+      "shown + \"**\"",
+      "argShown.empty() ? std::string(\"one fewer level of indirection\") : std::format(\"type '{}*'\", argShown)",
+      "&"
+    ],
+    "calltoarg0argumentar...rg2hasnoresolvedtype1b9c663e45646797": [
+      "functionName",
+      "std::to_string(argIndex)",
+      "candParamItr->VariableName"
+    ],
+    "calltoarg0cannotpass...evaluenotastackvalueade9718dd6fc01f3": [
+      "functionName",
+      "unique",
+      "candParamItr->VariableName",
+      "new",
+      "move"
+    ],
+    "calltoarg0cannotpass...thecalleeonlyborrows7fecc6bc7d235122": [
+      "functionName",
+      "qualifier",
+      "candParamItr->VariableName",
+      "new",
+      "new"
+    ],
+    "calltoarg0moveargume...eclearedafterthemovecb9e409370205fa4": [
+      "functionName",
+      "std::to_string(i)"
+    ],
+    "calltoarg0parametera...theparameterarg5arg6cdcea6fb1f430195": [
+      "functionName",
+      "paramName",
+      "move",
+      "arg.CallerName.empty() ? arg.TypeAndValue.TypeName : arg.CallerName",
+      "move",
+      "move",
+      "paramType"
+    ],
+    "calltoarg0parametera...yorpassacopywitharg4f93457f5afd53b01": [
+      "functionName",
+      "params[i].VariableName",
+      "args[i].CallerName",
+      "move",
+      "copy()"
+    ],
+    "cannotarg0onlyanamed...thanexplicitcastarg28d664510c1990514": [
+      "action",
+      "function<>",
+      "(function<...>)value"
+    ],
+    "cannotassignarg0toar...thanexplicitcastarg4fac024c4cf80f689": [
+      "DescribeNonFunctionArgument(arg)",
+      "function<>",
+      "destDesc",
+      "function<>",
+      "(function<...>)value"
+    ],
+    "cannotassignarg0tocl...thanexplicitcastarg3b001825100666242": [
+      "DescribeNonFunctionArgument(arg)",
+      "destDesc",
+      "function<>",
+      "(function<...>)value"
+    ],
+    "cannotconvertinterfa...ngarg2implementsarg3275f532c2c4f1baa": [
+      "srcIface",
+      "dstIface",
+      "srcIface",
+      "dstIface"
+    ],
+    "cannotconverttointer...0noclassimplementsit1e8c0aedb2889c6b": [
+      "site.DstInterface"
+    ],
+    "cannotconverttointer...g2declaredinsidearg380f17f1b4261ff04": [
+      "site.DstInterface",
+      "std::to_string(guardedCount)",
+      "guardedClass",
+      "guard"
+    ],
+    "cannotconverttointer...snottakeninthisbuild2453b841846c740d": [
+      "site.DstInterface",
+      "guardedClass",
+      "guard"
+    ],
+    "cannotconverttointer...thernestedinsidearg3506794770e818c8b": [
+      "site.DstInterface",
+      "guardedClass",
+      "guard",
+      "nest"
+    ],
+    "cannotconverttointer...thernestedinsidearg46fae2dfad80b2d3d": [
+      "site.DstInterface",
+      "std::to_string(guardedCount)",
+      "guardedClass",
+      "guard",
+      "nest"
+    ],
+    "cannotcopyarg0itsfie...ipinsteadofcopyingit932eb09febf31c17": [
+      "copyType",
+      "copyType",
+      "uniquePath",
+      "unique",
+      "copy()",
+      "copyType",
+      "move"
+    ],
+    "cannotmovetheoverali...heelementtypeinstead37678af4b62532f7": [
+      "args[i].CallerName.empty() ? args[i].TypeAndValue.TypeName : args[i].CallerName",
+      "std::format(\"new T[n] alignas(0, {})\", args[i].AllocAlignment)",
+      "move",
+      "functionName",
+      "std::format(\"alignas(0, {})\", args[i].AllocAlignment)"
+    ],
+    "cannotpassanowningva...evaluetoanownerfirste67cc584259d5eee": [
+      "...",
+      "functionName"
+    ],
+    "cannotpassarawpointe...rg5arg6decayisoneway9309c0c4984312aa": [
+      "T*",
+      "candParamItr->VariableName",
+      "T[]",
+      "new T[n]",
+      "T[]",
+      "T[]",
+      "T*"
+    ],
+    "cannotpassarg0asinte...doesnotimplementarg3abf6e4ddf846baae": [
+      "structName.empty() ? \"<unknown>\" : structName",
+      "ifaceName",
+      "calleeDesc",
+      "ifaceName"
+    ],
+    "cannotpassarg0toarg1...thanexplicitcastarg44f72ac88eeb8cb84": [
+      "DescribeNonFunctionArgument(arg)",
+      "function<>",
+      "paramName",
+      "function<>",
+      "(function<...>)value"
+    ],
+    "cannotpassarg0toclos...hexpectsarg2arg3arg40481ee737758a21b": [
+      "FuncPtrShapeWord(arg.TypeAndValue, &arg)",
+      "param.VariableName",
+      "FuncPtrShapeWord(param, nullptr)",
+      "shapesAre",
+      "advice"
+    ],
+    "cannotpassarg0toclos...plytheshapeitexpects1c8eceeed89b1ffd": [
+      "FuncPtrShapeWord(arg.TypeAndValue, &arg)",
+      "param.VariableName",
+      "FuncPtrShapeWord(param, nullptr)",
+      "shapesAre"
+    ],
+    "cannotpassarg0tothea...binditfirstarg9arg1069e931e3bcfc1bb6": [
+      "string",
+      "char*",
+      "candParamItr->VariableName",
+      "functionName",
+      "string",
+      "{ptr,len}",
+      "char*",
+      ".data()",
+      "string",
+      "string s = \"{{x}}\"",
+      "printf(\"%s\", s.data())"
+    ],
+    "cannotpassarg0tothea...erexplicitlywitharg685f9bb80ecf24438": [
+      "string",
+      "char*",
+      "std::to_string(index + 1)",
+      "string",
+      "{ptr,len}",
+      "char*",
+      ".data()"
+    ],
+    "cannotpassarg0tothev...icitlywitharg6egarg797ac9bd8fa8f5479": [
+      "string",
+      "...",
+      "functionName",
+      "string",
+      "{ptr,len}",
+      "char*",
+      ".data()",
+      "printf(\"%s\", s.data())"
+    ],
+    "cannotpasstocfunctio...mbdaoranamedfunction48dd5fe854279d60": [
+      "paramName",
+      "std::to_string(count)",
+      "count == 1 ? \"variable\" : \"variables\"",
+      "list"
+    ],
+    "cannotpasstocfunctio...mbdaoranamedfunction7fc3eb38b29ed908": [
+      "paramName",
+      "std::to_string(count)",
+      "count == 1 ? \"variable\" : \"variables\"",
+      "list",
+      "std::to_string(count - shown)"
+    ],
+    "cannotpasstocfunctio...mbdaoranamedfunctionf611c7976a8f6c79": [
+      "paramName"
+    ],
+    "cannotreturnarg0asaa...thanexplicitcastarg3333d4a23a24e8453": [
+      "DescribeNonFunctionArgument(returnNV)",
+      "function<>",
+      "function<...>",
+      "(function<...>)value"
+    ],
+    "cannotreturnarg0asac...thanexplicitcastarg27058792fbe609be6": [
+      "DescribeNonFunctionArgument(returnNV)",
+      "function<>",
+      "(function<...>)value"
+    ],
+    "clangclexenotfoundca...otcompilecsourcearg0a024a70aad3d9a4c": [
+      "cSourcePath"
+    ],
+    "classarg0doesnotimpl...arg2expectedtypearg3ebaf272f95f0b03d": [
+      "implName",
+      "ifaceName",
+      "f.VariableName",
+      "InterfaceFieldTypeText(f)"
+    ],
+    "classarg0doesnotimplementarg1arg2": [
+      "structName",
+      "interfaceName",
+      "method.Name"
+    ],
+    "classarg0fieldarg1ha...arg3declaresitasarg48a734db922a905ed": [
+      "implName",
+      "f.VariableName",
+      "InterfaceFieldTypeText(*impl)",
+      "ifaceName",
+      "InterfaceFieldTypeText(f)"
+    ],
+    "classarg0fieldarg1is...10frominterfacearg115f0bea281623e0f5": [
+      "implName",
+      "f.VariableName",
+      "unique",
+      "ifaceName",
+      "unique",
+      "implName",
+      "unique",
+      "InterfaceFieldTypeText(f)",
+      "f.VariableName",
+      "implName",
+      "unique",
+      "ifaceName"
+    ],
+    "classarg0fieldarg1is...oparg9fromclassarg1031a6c739ed8c752e": [
+      "implName",
+      "f.VariableName",
+      "unique",
+      "ifaceName",
+      "unique",
+      "unique",
+      "InterfaceFieldTypeText(f)",
+      "f.VariableName",
+      "ifaceName",
+      "unique",
+      "implName"
+    ],
+    "classarg0methodarg1p...arg9oninterfacearg10ec4b10b44959142b": [
+      "implName",
+      "method.Name",
+      "pname",
+      "move",
+      "ifaceName",
+      "move",
+      "implName",
+      "move",
+      "implName",
+      "InterfaceMethodTypeText(cp, pname)",
+      "ifaceName"
+    ],
+    "classarg0methodarg1p...g9frominterfacearg109b5bbab5ec4e2cc0": [
+      "implName",
+      "method.Name",
+      "pname",
+      "move",
+      "ifaceName",
+      "move",
+      "implName",
+      "InterfaceMethodTypeText(ip, pname)",
+      "implName",
+      "move",
+      "ifaceName"
+    ],
+    "classarg0methodarg1p...twodeclarationsagreeb2b3fc055988d232": [
+      "implName",
+      "method.Name",
+      "pname",
+      "InterfaceMethodTypeText(cp)",
+      "ifaceName",
+      "InterfaceMethodTypeText(ip)",
+      "bond"
+    ],
+    "classarg0methodarg1p...twodeclarationsagreec4f2b930e72f8da1": [
+      "implName",
+      "method.Name",
+      "pname",
+      "InterfaceMethodTypeText(cp)",
+      "ifaceName",
+      "InterfaceMethodTypeText(ip)",
+      "alias"
+    ],
+    "classarg0methodarg1t...narg8oninterfacearg9186992c085ab2c1b": [
+      "implName",
+      "method.Name",
+      "alias",
+      "ifaceName",
+      "InterfaceMethodTypeText(ir)",
+      "implName",
+      "alias",
+      "implName",
+      "InterfaceMethodTypeText(cr)",
+      "ifaceName"
+    ],
+    "classarg0methodarg1t...narg8oninterfacearg9c14b5c6a79fc450b": [
+      "implName",
+      "method.Name",
+      "move",
+      "ifaceName",
+      "InterfaceMethodTypeText(ir)",
+      "implName",
+      "move",
+      "implName",
+      "InterfaceMethodTypeText(cr)",
+      "ifaceName"
+    ],
+    "classarg0methodarg1t...rg8frominterfacearg96e84ec7e43b58386": [
+      "implName",
+      "method.Name",
+      "move",
+      "ifaceName",
+      "InterfaceMethodTypeText(ir)",
+      "implName",
+      "InterfaceMethodTypeText(ir)",
+      "implName",
+      "move",
+      "ifaceName"
+    ],
+    "classarg0methodarg1t...rg8frominterfacearg9a2c5150ebb3cca45": [
+      "implName",
+      "method.Name",
+      "alias",
+      "ifaceName",
+      "InterfaceMethodTypeText(ir)",
+      "implName",
+      "InterfaceMethodTypeText(ir)",
+      "implName",
+      "alias",
+      "ifaceName"
+    ],
+    "classarg0methodarg1t...twodeclarationsagree1cbfbd8143256040": [
+      "implName",
+      "method.Name",
+      "InterfaceMethodTypeText(cr)",
+      "ifaceName",
+      "InterfaceMethodTypeText(ir)",
+      "bond"
+    ],
+    "conditionmustbeascal...0compareitexplicitly2f08e69bff57b7fb": [
+      "DescribeConditionType(cond->getType())"
+    ],
+    "conflictingdeclarati...penfreadfwritefclose8541377e62fbb8dd": [
+      "functionName"
+    ],
+    "crashhandlersourcenotfoundarg0": [
+      "srcPath.str().str()"
+    ],
+    "duplicatenamedargumentarg0": [
+      "binding.FailedName"
+    ],
+    "emitwinrtslotcallbadslotarg0onarg1": [
+      "slotName",
+      "className"
+    ],
+    "emitwinrtthinslotcal...abuiltwinrtinterface0ca118b6d5089a98": [
+      "thinName"
+    ],
+    "emitwinrtthinslotcallnoslotarg0onarg1": [
+      "slotName",
+      "thinName"
+    ],
+    "failedtodeploypriarg0toarg1arg2": [
+      "deployPriPath_",
+      "dest.string()",
+      "ec.message()"
+    ],
+    "failedtodeployprisou...cearg0nolongerexistscc21702a8363e3dc": [
+      "deployPriPath_"
+    ],
+    "functionarg0hasnoove...efunctionpointertype8d562b0f9fbd458d": [
+      "arg.CallerName",
+      "move",
+      "candParamItr->VariableName",
+      "move"
+    ],
+    "getorcreateprogramvt...notimplementarg1arg27eb70aa4fbb83de6": [
+      "structName",
+      "ifaceName",
+      "method.Name"
+    ],
+    "getorcreateprogramvt...unknowninterfacearg0e4dc00542011e2b1": [
+      "ifaceName"
+    ],
+    "getorcreatevtablearg...notimplementarg1arg280f8d3de313016d6": [
+      "structName",
+      "ifaceName",
+      "method.Name"
+    ],
+    "getorcreatevtableunknowninterfacearg0": [
+      "ifaceName"
+    ],
+    "importframeworkarg0i...edwhentargetingmacos87b3cf4f78248b14": [
+      "name"
+    ],
+    "importpackagenugetar...ainonlyhhpphhheaders72f905a6637813d5": [
+      "f"
+    ],
+    "importpackagenugetar...ifconstwindowsimport789d452e554d7842": [
+      "file"
+    ],
+    "importpackagenugetar...mdimportonitsownlinece2e623666d2dd94": [
+      "f"
+    ],
+    "importpackagenugetar...metadataaresupported3370cb2239fb3868": [
+      "file"
+    ],
+    "importpackagenugetco...ybedeployedperoutputa7f56436a9b7721b": [
+      "deployPriPath_",
+      "abs"
+    ],
+    "importpackagenugethe...helayoutisunexpected4c1e71153de5c0d4": [
+      "file",
+      "packageSpec"
+    ],
+    "importpackagenugethe...inapackagenugetgroup9f9f2fa9ca53a44d": [
+      "f",
+      "packageSpec"
+    ],
+    "importpackagenugetme...nmddirsofpackagearg1c11a3139d60ff884": [
+      "file",
+      "packageSpec"
+    ],
+    "importpackagenugetpr...ecursivesearchofarg34ee84adfe70135be": [
+      "priName",
+      "packageSpec",
+      "primary.string()",
+      "packageFolder"
+    ],
+    "importpackagevcpkghe...einstallisincomplete15726db706d2e602": [
+      "header",
+      "res.includeDir"
+    ],
+    "importpackagevcpkgpo...ltoletcflatinstallitab4c62772d38fab4": [
+      "header",
+      "res.includeDir"
+    ],
+    "interfacearg0collide...facecannotshareanamedce86607c550ad90": [
+      "name",
+      "name",
+      "aliasedName"
+    ],
+    "interfacearg0hasnomethodarg1": [
+      "ifaceName",
+      "methodName"
+    ],
+    "namedargumentarg0doe...notmatchanyparameter54ee4c123914315f": [
+      "binding.FailedName"
+    ],
+    "noccompilerdrivercla...otcompilecsourcearg076e7e322a4cb5cfa": [
+      "cSourcePath"
+    ],
+    "nomethodofarg0arg1ma...hegivenargumentsarg2a415477190242074": [
+      "ifaceName",
+      "methodName",
+      "why.empty() ? \"\" : \" - \" + why"
+    ],
+    "nooverloadofinterfac...rgumentsexpectedarg3d19ec88ba7eb04a1": [
+      "ifaceName",
+      "methodName",
+      "std::to_string(args.size())",
+      "expected"
+    ],
+    "parameterarg0cannotp...toftheirsourcesscope0c92f2fcfe931fdb": [
+      "candidate.Parameters[i].VariableName",
+      "move"
+    ],
+    "redefinitionofarg0th...areoneoverloadnottwod3edf872df7d2d1d": [
+      "functionName",
+      "firstFile",
+      "std::to_string(firstLine)"
+    ],
+    "reflectfailedtocreatefunctionforarg0": [
+      "structName"
+    ],
+    "reflectisnotsupportedonuniontypearg0": [
+      "structName"
+    ],
+    "reflectstructarg0hasnollvmtype": [
+      "structName"
+    ],
+    "reflectunknownstructarg0": [
+      "structName"
+    ],
+    "simdelementtypemustb...rarg4foramaskgotarg580538da9e2d1ea22": [
+      "i8..i64",
+      "u8..u64",
+      "float",
+      "double",
+      "bool",
+      "resolvedTypeName"
+    ],
+    "unknownfunctionarg0": [
+      "functionName"
+    ],
+    "unknowngenericfunctionarg0": [
+      "displayName"
+    ],
+    "unknowninterfacearg0": [
+      "ifaceName"
+    ],
+    "unknowninterfacearg0arg1": [
+      ":",
+      "interfaceName"
+    ],
+    "unknownoperationarg0": [
+      "operationText"
+    ],
+    "unknownparentinterfacearg0": [
+      "parentName"
+    ],
+    "unknowntypearg0": [
+      "resolvedTypeName"
+    ],
+    "winrtarg0arg1returns...unkdoesnotsupportyet6980a2c1fe3cfc1f": [
+      "className",
+      "m.Name"
+    ],
+    "winrtarg0arg1sugarne...tantiatedimportcomcb9be3328c7b2b468d": [
+      "className",
+      "slotName",
+      "im->ReturnType.TypeName"
+    ],
+    "winrtclassarg0doesnotimplementarg1arg2": [
+      "className",
+      "ifaceName",
+      "m.Name"
+    ],
+    "winrtdelegatearg0exp...typeargumentsgotarg225f1481dcd182eed": [
+      "base",
+      "std::to_string(tpl->genericParams.size())",
+      "std::to_string(cflatArgs.size())"
+    ],
+    "winrtdelegatearg0has...oidreturninghandlers9964ae377587538b": [
+      "base"
+    ],
+    "winrtdelegatearg0isn...ewinmdthatdeclaresit24f3bb6689d9aae5": [
+      "base"
+    ],
+    "winrtdelegatedelegat...g0hasnoiidinmetadata9ddc8cff04a9b2fe": [
+      "base"
+    ]
+  },
   "locale": "en-pseudo",
   "messages": {
+    "alignmentmismatchmov...hthecorrectalignmenta5e59547dcfd5ec4": "alignment mismatch moving into the 'move' parameter of '{0}': the parameter is declared 'alignas(0, {1})' but the argument was allocated 'alignas(0, {2})'. The two must agree so the callee frees with the correct alignment.",
+    "arg0arg1mustbearg2or...obeexecutedinprocess28e30d1abeb98a2b": "{0}: '{1}' must be '{2}' or '{3}' to be executed in-process.",
+    "arg0asanruntimedllar...sssanitizercomponent4c29a1f95801007b": "{0}: asan runtime DLL '{1}' not found under '{2}\\bin'. The import library was present but the matching runtime DLL is missing; reinstall the 'C++ AddressSanitizer' component.",
+    "arg0asanruntimeimpor...ntforthismsvctoolsetc5e9e50ae7d9edfe": "{0}: asan runtime import library '{1}' not found in '{2}'. Install the 'C++ AddressSanitizer' component for this MSVC toolset.",
+    "arg0couldnotdetecthostmachinearg1": "{0}: could not detect host machine: {1}",
+    "arg0couldnotfindarg1arg2": "{0}: could not find '{1}': {2}",
+    "arg0couldnotloadimportedcobjectarg1arg2": "{0}: could not load imported C object '{1}': {2}",
+    "arg0couldnotreadimportedcobjectarg1arg2": "{0}: could not read imported C object '{1}': {2}",
+    "arg0expectsarg1typeargumentsgotarg2": "'{0}<...>' expects {1} type argument(s), got {2}",
+    "arg0failedtoaddmoduletojitarg1": "{0}: failed to add module to JIT: {1}",
+    "arg0failedtocopyasan...llarg1nexttoarg2arg3ea3156f7991b47b3": "{0}: failed to copy asan runtime DLL '{1}' next to '{2}': {3}",
+    "arg0failedtocreatejitarg1": "{0}: failed to create JIT: {1}",
+    "arg0failedtodefinearg1arg2": "{0}: failed to define {1}: {2}",
+    "arg0failedtoinstallp...sssymbolresolverarg1fc80b8f9f6712b7c": "{0}: failed to install process symbol resolver: {1}",
+    "arg0msvclibdirectory...componentisinstalled740fffb28d2f2687": "{0}: MSVC lib directory not found, cannot locate the asan runtime (clang_rt.asan_dynamic). Ensure Visual Studio with the C++ AddressSanitizer component is installed.",
+    "arg0noarg1functiontoexecute": "{0}: no '{1}' function to execute.",
+    "arg0onmacosrequirest...itinstalloneandretrye35e64f15dcf4410": "{0} on macOS requires the AddressSanitizer runtime from Xcode or the Command Line Tools (the SDK-free harvested-stub link cannot supply it); install one and retry.",
+    "arg0programarguments...arearg3toreceivetheme5d8489038a4ceae": "{0}: program arguments were supplied after '{1}', but '{2}' takes no parameters. Declare '{3}' to receive them.",
+    "arg0returncannotmixa...ndarg2infunctionarg3f056caa4cdfd26c2": "'{0}' return: cannot mix '{1}' and '{2}' in function '{3}'",
+    "arg0returncannotunif...ntypesinfunctionarg1cee8e310e91ae8ae": "'{0}' return: cannot unify return types in function '{1}'",
+    "arg0returnfunctionar...iredfortypeinference0a009aac7b17b00f": "'{0}' return: function '{1}' has no return statement; explicit return required for type inference",
+    "arg0returnrecursivec...returntypeexplicitlyc7029320f8dff132": "'{0}' return: recursive call in function '{1}' is not yet supported - declare the return type explicitly",
+    "arg0returnrecursivec...rg1isnotyetsupportede5ac685786916a4a": "'{0}' return: recursive call in function '{1}' is not yet supported",
     "arg0returntypeisonly...nericfunctionsegarg1a313355ae3c2250d": "'{0}' return type is only supported on generic functions (e.g. {1})",
+    "arg0staticinitializerexecutionfailedarg1": "{0}: static initializer execution failed: {1}",
+    "argumentforinterface...hasnoresolvedstorage7ebcdaffd59e5355": "argument for interface parameter '{0}' of {1} has no resolved storage",
+    "builtinssourcenotfoundarg0": "builtins source not found: '{0}'.",
+    "callthroughafunction...sitetopassthepointee5550b0e566872e76": "call through a function value: cannot pass a pointer as argument {0} - that parameter is a by-value slot and there is no implicit dereference. Write '*' at the call site to pass the pointee.",
     "calltoarg0arg1cannot...retheparameterasarg67031961b50e1c046": "call to '{0}.{1}': cannot pass a pointer to by-value parameter '{2}' of type '{3}' - an address is not of type '{4}'. Dereference it with '{5}' at the call site, or declare the parameter as '{6}'.",
     "calltoarg0arg1cannot...retheparameterasarg6ee426562302ed0bf": "call to '{0}.{1}': cannot pass a '{2}' to by-value parameter '{3}' of type '{4}' - there is no implicit dereference. Write '{5}' at the call site to pass the pointee, or declare the parameter as '{6}'.",
+    "calltoarg0arg1cannot...sitetopassthepointee20812a9d00c778b2": "call to '{0}.{1}': cannot pass a '{2}' to by-value parameter '{3}' of type '{4}' - there is no implicit dereference. Write '{5}' at the call site to pass the pointee.",
     "calltoarg0arg1parame...itharg6atthecallsite7967178d07e90d77": "call to '{0}.{1}': parameter {2} '{3}' has type '{4}' and the argument has {5} - there is no implicit dereference. Dereference it with '{6}' at the call site.",
+    "calltoarg0arg1parame...itharg6atthecallsitedf072eae06a105ca": "call to '{0}.{1}': parameter {2} '{3}' has type '{4}' and the argument has {5} - there is no implicit address-of. Take its address with '{6}' at the call site.",
+    "calltoarg0argumentar...rg2hasnoresolvedtype1b9c663e45646797": "call to '{0}': argument {1} (interface parameter '{2}') has no resolved type",
     "calltoarg0cannotpass...evaluenotastackvalueade9718dd6fc01f3": "call to '{0}': cannot pass a stack value to {1} interface parameter '{2}' - it takes ownership and frees the object at scope exit, so the source must be a heap '{3}' (or a '{4}' of an owned interface value), not a stack value",
-    "calltoarg0cannotpass...thecalleeonlyborrows7fecc6bc7d235122": "call to '{0}': cannot pass the address of a stack or global value to {1} parameter '{2}' - it takes ownership and frees the pointee at scope exit, but neither is heap-allocated and freeing it is undefined. Use {3} to allocate on the heap, or drop '{4}' if the callee only borrows.",
+    "calltoarg0cannotpass...thecalleeonlyborrows7fecc6bc7d235122": "call to '{0}': cannot pass the address of a stack or global value to {1} parameter '{2}' - it takes ownership and frees the pointee at scope exit, but neither is heap-allocated and freeing it is undefined. Use '{3}' to allocate on the heap, or drop '{4}' if the callee only borrows.",
+    "calltoarg0moveargume...eclearedafterthemovecb9e409370205fa4": "call to '{0}': 'move' argument {1} has no resolved type, so its source storage cannot be cleared after the move",
     "calltoarg0parametera...theparameterarg5arg6cdcea6fb1f430195": "call to '{0}': parameter '{1}' BORROWS its argument, so '{2} {3}' transfers nothing - the callee never takes ownership and the value would be orphaned. Drop the '{4}', or declare the parameter '{5} {6}'.",
     "calltoarg0parametera...yorpassacopywitharg4f93457f5afd53b01": "call to '{0}': parameter '{1}' takes ownership of a value this function only borrows ('{2}' is a by-value parameter, so the caller keeps ownership). Accept the parameter as a sink ({3} it in the body), or pass a copy with '{4}'.",
     "cannotarg0onlyanamed...thanexplicitcastarg28d664510c1990514": "cannot {0}: only a named function, a '{1}' value or a lambda converts to a closure - a data pointer would be called as code. If the value really holds a code address, assert it with an explicit cast: '{2}'.",
@@ -415,12 +1192,17 @@
     "cannotassignarg0tocl...thanexplicitcastarg3b001825100666242": "cannot assign {0} to closure destination {1}: only a named function, a '{2}' value or a lambda converts to a closure - a data pointer would be called as code. If the value really holds a code address, assert it with an explicit cast: '{3}'.",
     "cannotconvertinterfa...ngarg2implementsarg3275f532c2c4f1baa": "cannot convert interface '{0}' to interface '{1}' - no class implementing '{2}' implements '{3}'",
     "cannotconverttointer...0noclassimplementsit1e8c0aedb2889c6b": "cannot convert to interface '{0}' - no class implements it",
+    "cannotconverttointer...g2declaredinsidearg380f17f1b4261ff04": "cannot convert to interface '{0}' - all {1} classes implementing it are declared inside 'if const' arms that are not taken in this build (for example '{2}', declared inside {3})",
     "cannotconverttointer...snottakeninthisbuild2453b841846c740d": "cannot convert to interface '{0}' - the only class implementing it, '{1}', is declared inside {2} that is not taken in this build",
     "cannotconverttointer...thernestedinsidearg3506794770e818c8b": "cannot convert to interface '{0}' - the only class implementing it, '{1}', is declared inside {2} that is not taken in this build, further nested inside {3}",
+    "cannotconverttointer...thernestedinsidearg46fae2dfad80b2d3d": "cannot convert to interface '{0}' - all {1} classes implementing it are declared inside 'if const' arms that are not taken in this build (for example '{2}', declared inside {3}, further nested inside {4})",
     "cannotcopyarg0itsfie...ipinsteadofcopyingit932eb09febf31c17": "cannot copy '{0}': its field '{1}.{2}' is '{3}', so it owns a raw pointer that has no generic deep-clone. A memberwise copy would share the pointer between two owners and double-free at teardown. Write a '{4}' method for '{5}' that clones the pointee itself, or '{6}' the value to transfer ownership instead of copying it.",
+    "cannotlocatecflatbui...timedirectoryisunsetd6eb6b14f48bb579": "cannot locate cflat_builtins.c: runtime directory is unset.",
+    "cannotlocatecrashhan...timedirectoryisunsetef91181cafe6b040": "cannot locate crash handler source: runtime directory is unset.",
     "cannotmovetheoverali...heelementtypeinstead37678af4b62532f7": "cannot move the over-aligned buffer '{0}' ('{1}') into the '{2}' parameter of '{3}': that alignment is a property of the allocation, not of the type, so the callee cannot recover it. Declare the parameter '{4}' so the block alignment is recorded, or over-align the ELEMENT TYPE instead.",
     "cannotpassanowningva...evaluetoanownerfirste67cc584259d5eee": "cannot pass an owning value to the variadic '{0}' slot of '{1}'; bind the value to an owner first",
     "cannotpassarawpointe...rg5arg6decayisoneway9309c0c4984312aa": "cannot pass a raw pointer '{0}' as array-view parameter '{1}' ('{2}') - a view must span a whole allocation (it comes only from '{3}' or another '{4}'); the '{5} -> {6}' decay is one-way",
+    "cannotpassarg0asinte...doesnotimplementarg3abf6e4ddf846baae": "cannot pass '{0}' as interface parameter '{1}' of {2} - it does not implement '{3}'",
     "cannotpassarg0toarg1...thanexplicitcastarg44f72ac88eeb8cb84": "cannot pass {0} to '{1}' parameter '{2}': only a named function, a '{3}' value or a non-capturing lambda converts to a function pointer - a data pointer would be called as code. If the value really holds a code address, assert it with an explicit cast: '{4}'.",
     "cannotpassarg0toclos...hexpectsarg2arg3arg40481ee737758a21b": "cannot pass {0} to closure parameter '{1}', which expects {2}: {3} {4}",
     "cannotpassarg0toclos...plytheshapeitexpects1c8eceeed89b1ffd": "cannot pass {0} to closure parameter '{1}', which expects {2}: {3} Index an element to supply the shape it expects.",
@@ -429,8 +1211,13 @@
     "cannotpassarg0tothev...icitlywitharg6egarg797ac9bd8fa8f5479": "cannot pass '{0}' to the variadic '{1}' of '{2}': a variadic slot is untyped and a '{3}' is a {4} value, not a '{5}' - the length field would be read as the next argument. Pass the buffer explicitly with '{6}' (e.g. {7}).",
     "cannotpasstocfunctio...mbdaoranamedfunction48dd5fe854279d60": "cannot pass to C function-pointer parameter '{0}': this lambda captured {1} {2} [{3}]. A C callback is a bare code pointer and cannot carry captured state - pass a non-capturing lambda or a named function.",
     "cannotpasstocfunctio...mbdaoranamedfunction7fc3eb38b29ed908": "cannot pass to C function-pointer parameter '{0}': this lambda captured {1} {2} [{3}, ... (and {4} more)]. A C callback is a bare code pointer and cannot carry captured state - pass a non-capturing lambda or a named function.",
+    "cannotpasstocfunctio...mbdaoranamedfunctionf611c7976a8f6c79": "cannot pass to C function-pointer parameter '{0}': this 'function<>' value may store captured state. A C callback is a bare code pointer - pass a non-capturing lambda or a named function.",
     "cannotreturnarg0asaa...thanexplicitcastarg3333d4a23a24e8453": "cannot return {0} as a '{1}' value: only a named function, a '{2}' value or a non-capturing lambda converts to a function pointer - a data pointer would be called as code. If the value really holds a code address, assert it with an explicit cast: '{3}'.",
     "cannotreturnarg0asac...thanexplicitcastarg27058792fbe609be6": "cannot return {0} as a closure: only a named function, a '{1}' value or a lambda converts to a closure - a data pointer would be called as code. If the value really holds a code address, assert it with an explicit cast: '{2}'.",
+    "cheaderimporttargeti...nshowsdkpathresolves750eacee18ce6665": "C header import targeting macOS requires an SDK: set $SDKROOT or install Xcode / Command Line Tools so 'xcrun --show-sdk-path' resolves",
+    "clangclexenotfoundca...ompilecflatbuiltinscb4e744afbeaed5bb": "clang-cl.exe not found - cannot compile cflat_builtins.c.",
+    "clangclexenotfoundca...otcompilecsourcearg0a024a70aad3d9a4c": "clang-cl.exe not found - cannot compile C source '{0}'.",
+    "clangclexenotfoundca...tcompilecrashhandler9af9927d8e1fc5d9": "clang-cl.exe not found - cannot compile crash handler.",
     "classarg0doesnotimpl...arg2expectedtypearg3ebaf272f95f0b03d": "class '{0}' does not implement interface field '{1}::{2}' (expected type '{3}')",
     "classarg0doesnotimplementarg1arg2": "class '{0}' does not implement '{1}::{2}'",
     "classarg0fieldarg1ha...arg3declaresitasarg48a734db922a905ed": "class '{0}' field '{1}' has type '{2}' but interface '{3}' declares it as '{4}'",
@@ -446,16 +1233,511 @@
     "classarg0methodarg1t...rg8frominterfacearg9a2c5150ebb3cca45": "class '{0}' method '{1}': the return type is not declared '{2}' but interface '{3}' declares it '{4}' - a call through the interface treats the result as a borrow and suppresses its destructor, while class '{5}' returns a value the caller must destroy (the result leaks). Declare the return '{6}' on class '{7}', or drop '{8}' from interface '{9}'.",
     "classarg0methodarg1t...twodeclarationsagree1cbfbd8143256040": "class '{0}' method '{1}': the return type is declared '{2}' but interface '{3}' declares it '{4}' - '{5}' is part of the return contract, and a call through the interface reads the contract from the interface, so the borrow the two disagree about would go untracked. Make the two declarations agree.",
     "conditionmustbeascal...0compareitexplicitly2f08e69bff57b7fb": "condition must be a scalar (bool, integer, pointer or floating point), not '{0}' - compare it explicitly",
+    "conflictingdeclarati...penfreadfwritefclose8541377e62fbb8dd": "conflicting declaration of extern '{0}': a function with this linkage name already exists with a different signature (e.g. in a core library such as os.windows). Rename your extern, or call the existing one (for file I/O use os.windows.fopen/fread/fwrite/fclose).",
+    "crashhandlersourcenotfoundarg0": "crash handler source not found: '{0}'.",
     "duplicatenamedargumentarg0": "duplicate named argument '{0}'",
+    "emitwinmdnowinrtinte...orclassesfoundtoemit3093b6c411af1dd1": "--emit-winmd: no [winrt] interfaces or classes found to emit",
+    "emitwinrtslotcallbadslotarg0onarg1": "EmitWinrtSlotCall: bad slot '{0}' on '{1}'",
+    "emitwinrtthinslotcal...abuiltwinrtinterface0ca118b6d5089a98": "EmitWinrtThinSlotCall: '{0}' is not a built WinRT interface",
+    "emitwinrtthinslotcallnoslotarg0onarg1": "EmitWinrtThinSlotCall: no slot '{0}' on '{1}'",
+    "failedtodeploypriarg0toarg1arg2": "failed to deploy pri '{0}' to '{1}': {2}",
+    "failedtodeployprisou...cearg0nolongerexistscc21702a8363e3dc": "failed to deploy pri: source '{0}' no longer exists",
     "functionarg0hasnoove...efunctionpointertype8d562b0f9fbd458d": "function '{0}' has no overload matching the '{1}' modifiers required by parameter '{2}' - '{3}' is part of the function-pointer type",
+    "getorcreateprogramvt...notimplementarg1arg27eb70aa4fbb83de6": "GetOrCreateProgramVTable: '{0}' does not implement '{1}::{2}'",
+    "getorcreateprogramvt...unknowninterfacearg0e4dc00542011e2b1": "GetOrCreateProgramVTable: unknown interface '{0}'",
+    "getorcreatevtablearg...notimplementarg1arg280f8d3de313016d6": "GetOrCreateVTable: '{0}' does not implement '{1}::{2}'",
+    "getorcreatevtableunknowninterfacearg0": "GetOrCreateVTable: unknown interface '{0}'",
+    "gettypealignbytesnulltypepointer": "GetTypeAlignBytes: null type pointer",
+    "gettypesizebytesnulltypepointer": "GetTypeSizeBytes: null type pointer",
+    "heapauditheapauditen...cannotinstrumentmainfc56369fd43948ec": "--heap-audit: HeapAudit.enable/reportLeaks were not linked - diagnostic/heap_audit.cb failed to import; cannot instrument main.",
+    "implicitinttoboolcon...akenarrowingexplicite9917fc29c162ecc": "implicit int-to-bool conversion on return - use '!= 0' to make narrowing explicit",
+    "importframeworkarg0i...edwhentargetingmacos87b3cf4f78248b14": "import framework '{0}' is only supported when targeting macOS",
+    "importpackagenugetar...ainonlyhhpphhheaders72f905a6637813d5": "import package-nuget: '{0}' - a multi-entry group may contain only .h/.hpp/.hh headers.",
+    "importpackagenugetar...ifconstwindowsimport789d452e554d7842": "import package-nuget '{0}': WinRT metadata (.winmd) is only supported when targeting Windows; guard the import with 'if const (__WINDOWS__) { import ...; }'.",
     "importpackagenugetar...mdimportonitsownlinece2e623666d2dd94": "import package-nuget: '{0}' - a .winmd cannot appear in a multi-entry group; group a .winmd import on its own line.",
+    "importpackagenugetar...metadataaresupported3370cb2239fb3868": "import package-nuget: '{0}': only .h/.hpp/.hh headers and .winmd metadata are supported.",
+    "importpackagenugetco...ybedeployedperoutputa7f56436a9b7721b": "import package-nuget: conflicting pri deployment - both '{0}' and '{1}' were requested as <exe>.pri. Only one pri may be deployed per output.",
+    "importpackagenugethe...helayoutisunexpected4c1e71153de5c0d4": "import package-nuget: header '{0}' not found in the include dirs of package '{1}'.\n  The package may not own this header, or the layout is unexpected.",
+    "importpackagenugethe...inapackagenugetgroup9f9f2fa9ca53a44d": "import package-nuget: header '{0}' was not found in the include dirs of package '{1}'.\n  Only package-owned headers may appear in a package-nuget group; a system header (e.g. windows.h) may not ride in a package-nuget group.",
+    "importpackagenugetme...nmddirsofpackagearg1c11a3139d60ff884": "import package-nuget: metadata '{0}' not found in the winmd dirs of package '{1}'.",
+    "importpackagenugetpr...ecursivesearchofarg34ee84adfe70135be": "import package-nuget: pri file '{0}' was not found in package '{1}' (probed '{2}' and a recursive search of '{3}').",
+    "importpackagevcpkghe...einstallisincomplete15726db706d2e602": "import package-vcpkg: header '{0}' not found under '{1}'.\n  The port may not own this header, or the install is incomplete.",
+    "importpackagevcpkgpo...ltoletcflatinstallitab4c62772d38fab4": "import package-vcpkg: port for header '{0}' is not installed (no '{1}'), and 'vcpkg install' is disabled (--vcpkg-no-install).\n  Run 'vcpkg install' yourself, or drop --vcpkg-no-install to let cflat install it.",
+    "interfacearg0collide...facecannotshareanamedce86607c550ad90": "interface '{0}' collides with the WinMD alias 'using {1} = {2};' - rename one of them (a WinMD type and a CFlat interface cannot share a name)",
+    "interfacearg0hasnomethodarg1": "interface '{0}' has no method '{1}'",
     "namedargumentarg0doe...notmatchanyparameter54ee4c123914315f": "named argument '{0}' does not match any parameter",
+    "noccompilerdrivercla...otcompilecsourcearg076e7e322a4cb5cfa": "no C compiler driver (clang/cc/gcc) found - cannot compile C source '{0}'.",
     "nomethodofarg0arg1ma...hegivenargumentsarg2a415477190242074": "no method of '{0}.{1}' matches the given arguments{2}",
     "nooverloadofinterfac...rgumentsexpectedarg3d19ec88ba7eb04a1": "no overload of interface method '{0}.{1}' takes {2} argument(s); expected {3}",
     "parameterarg0cannotp...toftheirsourcesscope0c92f2fcfe931fdb": "parameter '{0}': cannot pass bonded value to '{1}' parameter - bonded values cannot be transferred out of their source's scope",
     "redefinitionofarg0th...areoneoverloadnottwod3edf872df7d2d1d": "redefinition of '{0}' - the same overload is already defined at {1}({2}). Two parameter lists that differ only in a SPELLING of one type ('int' and 'i32' name the same type) are one overload, not two.",
+    "reflectfailedtocreatefunctionforarg0": "reflect: failed to create function for '{0}'",
+    "reflectfailedtoretrievevisitoralloca": "reflect: failed to retrieve visitor alloca",
+    "reflectisnotsupportedonuniontypearg0": "reflect is not supported on union type '{0}'",
+    "reflectstructarg0hasnollvmtype": "reflect: struct '{0}' has no LLVM type",
+    "reflectunknownstructarg0": "reflect: unknown struct '{0}'",
+    "runcflatinitforthefi...imetofinishsettingup781292498c2143fa": "Run cflat --init for the first time to finish setting up.",
     "simdelementtypemustb...rarg4foramaskgotarg580538da9e2d1ea22": "simd element type must be a numeric scalar ({0}, {1}, {2}, {3}) or {4} for a mask, got '{5}'",
     "switchexpressionmustbeanintegertype": "switch expression must be an integer type",
-    "unknowntypearg0": "unknown type '{0}'"
+    "unknownfunctionarg0": "unknown function '{0}'",
+    "unknowngenericfunctionarg0": "unknown generic function '{0}'",
+    "unknowninterfacearg0": "unknown interface '{0}'",
+    "unknowninterfacearg0arg1": "unknown interface{0} '{1}'",
+    "unknownoperationarg0": "unknown operation '{0}'",
+    "unknownparentinterfacearg0": "unknown parent interface: '{0}'",
+    "unknowntypearg0": "unknown type '{0}'",
+    "windowssdkvisualstud...ationbutwerenotfound94074d79622a7b60": "Windows SDK / Visual Studio build tools are required for this build configuration but were not found.",
+    "winrtarg0arg1returns...unkdoesnotsupportyet6980a2c1fe3cfc1f": "[winrt] '{0}::{1}' returns a struct via the sret ABI, which the WinRT thunk does not support yet",
+    "winrtarg0arg1sugarne...tantiatedimportcomcb9be3328c7b2b468d": "[winrt] '{0}::{1}' sugar needs HResult<{2}> instantiated (import \"com.cb\")",
+    "winrtclassarg0doesnotimplementarg1arg2": "[winrt] class '{0}' does not implement '{1}::{2}'",
+    "winrtdelegatearg0exp...typeargumentsgotarg225f1481dcd182eed": "winrtDelegate: '{0}' expects {1} type argument(s), got {2}",
+    "winrtdelegatearg0has...oidreturninghandlers9964ae377587538b": "winrtDelegate: '{0}' has a non-void Invoke return, which the projection does not support yet (only void-returning handlers)",
+    "winrtdelegatearg0isn...ewinmdthatdeclaresit24f3bb6689d9aae5": "winrtDelegate: '{0}' is not an imported WinRT delegate type (import the .winmd that declares it)",
+    "winrtdelegatedelegat...g0hasnoiidinmetadata9ddc8cff04a9b2fe": "winrtDelegate: delegate '{0}' has no IID in metadata",
+    "winrtdelegateoperato...ortacorelibraryfirsta2491578d800681c": "winrtDelegate: 'operator new' unavailable (import a core library first)"
+  },
+  "sites": {
+    "alignmentmismatchmov...hthecorrectalignmenta5e59547dcfd5ec4": [
+      "LLVMBackend_WinRT.cpp:1662"
+    ],
+    "arg0arg1mustbearg2or...obeexecutedinprocess28e30d1abeb98a2b": [
+      "LLVMBackend_EmitAndLink.cpp:1108"
+    ],
+    "arg0asanruntimedllar...sssanitizercomponent4c29a1f95801007b": [
+      "LLVMBackend_EmitAndLink.cpp:1372"
+    ],
+    "arg0asanruntimeimpor...ntforthismsvctoolsetc5e9e50ae7d9edfe": [
+      "LLVMBackend_EmitAndLink.cpp:1344"
+    ],
+    "arg0couldnotdetecthostmachinearg1": [
+      "LLVMBackend_EmitAndLink.cpp:1131"
+    ],
+    "arg0couldnotfindarg1arg2": [
+      "LLVMBackend_EmitAndLink.cpp:1280"
+    ],
+    "arg0couldnotloadimportedcobjectarg1arg2": [
+      "LLVMBackend_EmitAndLink.cpp:1246"
+    ],
+    "arg0couldnotreadimportedcobjectarg1arg2": [
+      "LLVMBackend_EmitAndLink.cpp:1238"
+    ],
+    "arg0expectsarg1typeargumentsgotarg2": [
+      "LLVMBackend_WinRT.cpp:774"
+    ],
+    "arg0failedtoaddmoduletojitarg1": [
+      "LLVMBackend_EmitAndLink.cpp:1264"
+    ],
+    "arg0failedtocopyasan...llarg1nexttoarg2arg3ea3156f7991b47b3": [
+      "LLVMBackend_EmitAndLink.cpp:960"
+    ],
+    "arg0failedtocreatejitarg1": [
+      "LLVMBackend_EmitAndLink.cpp:1180"
+    ],
+    "arg0failedtodefinearg1arg2": [
+      "LLVMBackend_EmitAndLink.cpp:1224"
+    ],
+    "arg0failedtoinstallp...sssymbolresolverarg1fc80b8f9f6712b7c": [
+      "LLVMBackend_EmitAndLink.cpp:1208"
+    ],
+    "arg0msvclibdirectory...componentisinstalled740fffb28d2f2687": [
+      "LLVMBackend_EmitAndLink.cpp:1328"
+    ],
+    "arg0noarg1functiontoexecute": [
+      "LLVMBackend_EmitAndLink.cpp:1088"
+    ],
+    "arg0onmacosrequirest...itinstalloneandretrye35e64f15dcf4410": [
+      "LLVMBackend_EmitAndLink.cpp:428"
+    ],
+    "arg0programarguments...arearg3toreceivetheme5d8489038a4ceae": [
+      "LLVMBackend_EmitAndLink.cpp:1114"
+    ],
+    "arg0returncannotmixa...ndarg2infunctionarg3f056caa4cdfd26c2": [
+      "LLVMBackend_StateAndImports.cpp:119"
+    ],
+    "arg0returncannotunif...ntypesinfunctionarg1cee8e310e91ae8ae": [
+      "LLVMBackend_StateAndImports.cpp:129"
+    ],
+    "arg0returnfunctionar...iredfortypeinference0a009aac7b17b00f": [
+      "LLVMBackend_StateAndImports.cpp:102"
+    ],
+    "arg0returnrecursivec...returntypeexplicitlyc7029320f8dff132": [
+      "LLVMBackend_StateAndImports.cpp:231"
+    ],
+    "arg0returnrecursivec...rg1isnotyetsupportede5ac685786916a4a": [
+      "LLVMBackend_StateAndImports.cpp:149"
+    ],
+    "arg0returntypeisonly...nericfunctionsegarg1a313355ae3c2250d": [
+      "ForwardRefScanner.cpp:421",
+      "MainListener_Declarations.cpp:2326"
+    ],
+    "arg0staticinitializerexecutionfailedarg1": [
+      "LLVMBackend_EmitAndLink.cpp:1272"
+    ],
+    "argumentforinterface...hasnoresolvedstorage7ebcdaffd59e5355": [
+      "LLVMBackend_Interfaces.cpp:1219"
+    ],
+    "builtinssourcenotfoundarg0": [
+      "LLVMBackend_CInterop.cpp:401"
+    ],
+    "callthroughafunction...sitetopassthepointee5550b0e566872e76": [
+      "LLVMBackend_ControlFlowAndFunctions.cpp:434"
+    ],
+    "calltoarg0arg1cannot...retheparameterasarg67031961b50e1c046": [
+      "LLVMBackend_WinRT.cpp:2238"
+    ],
+    "calltoarg0arg1cannot...retheparameterasarg6ee426562302ed0bf": [
+      "LLVMBackend_WinRT.cpp:2218"
+    ],
+    "calltoarg0arg1cannot...sitetopassthepointee20812a9d00c778b2": [
+      "LLVMBackend_WinRT.cpp:2227"
+    ],
+    "calltoarg0arg1parame...itharg6atthecallsite7967178d07e90d77": [
+      "LLVMBackend_WinRT.cpp:2192"
+    ],
+    "calltoarg0arg1parame...itharg6atthecallsitedf072eae06a105ca": [
+      "LLVMBackend_WinRT.cpp:2201"
+    ],
+    "calltoarg0argumentar...rg2hasnoresolvedtype1b9c663e45646797": [
+      "LLVMBackend_Overloads.cpp:1089"
+    ],
+    "calltoarg0cannotpass...evaluenotastackvalueade9718dd6fc01f3": [
+      "LLVMBackend_Overloads.cpp:1044"
+    ],
+    "calltoarg0cannotpass...thecalleeonlyborrows7fecc6bc7d235122": [
+      "LLVMBackend_Overloads.cpp:1166"
+    ],
+    "calltoarg0moveargume...eclearedafterthemovecb9e409370205fa4": [
+      "LLVMBackend_WinRT.cpp:1774"
+    ],
+    "calltoarg0parametera...theparameterarg5arg6cdcea6fb1f430195": [
+      "LLVMBackend_WinRT.cpp:1522"
+    ],
+    "calltoarg0parametera...yorpassacopywitharg4f93457f5afd53b01": [
+      "LLVMBackend_WinRT.cpp:1630"
+    ],
+    "cannotarg0onlyanamed...thanexplicitcastarg28d664510c1990514": [
+      "LLVMBackend_WinRT.cpp:1836"
+    ],
+    "cannotassignarg0toar...thanexplicitcastarg4fac024c4cf80f689": [
+      "LLVMBackend_WinRT.cpp:1889"
+    ],
+    "cannotassignarg0tocl...thanexplicitcastarg3b001825100666242": [
+      "LLVMBackend_WinRT.cpp:1904"
+    ],
+    "cannotconvertinterfa...ngarg2implementsarg3275f532c2c4f1baa": [
+      "LLVMBackend_Interfaces.cpp:1558"
+    ],
+    "cannotconverttointer...0noclassimplementsit1e8c0aedb2889c6b": [
+      "LLVMBackend_Interfaces.cpp:1766"
+    ],
+    "cannotconverttointer...g2declaredinsidearg380f17f1b4261ff04": [
+      "LLVMBackend_Interfaces.cpp:1752"
+    ],
+    "cannotconverttointer...snottakeninthisbuild2453b841846c740d": [
+      "LLVMBackend_Interfaces.cpp:1739"
+    ],
+    "cannotconverttointer...thernestedinsidearg3506794770e818c8b": [
+      "LLVMBackend_Interfaces.cpp:1744"
+    ],
+    "cannotconverttointer...thernestedinsidearg46fae2dfad80b2d3d": [
+      "LLVMBackend_Interfaces.cpp:1758"
+    ],
+    "cannotcopyarg0itsfie...ipinsteadofcopyingit932eb09febf31c17": [
+      "LLVMBackend_Overloads.cpp:667"
+    ],
+    "cannotlocatecflatbui...timedirectoryisunsetd6eb6b14f48bb579": [
+      "LLVMBackend_CInterop.cpp:393"
+    ],
+    "cannotlocatecrashhan...timedirectoryisunsetef91181cafe6b040": [
+      "LLVMBackend_CInterop.cpp:323"
+    ],
+    "cannotmovetheoverali...heelementtypeinstead37678af4b62532f7": [
+      "LLVMBackend_WinRT.cpp:1653"
+    ],
+    "cannotpassanowningva...evaluetoanownerfirste67cc584259d5eee": [
+      "LLVMBackend_Overloads.cpp:1009"
+    ],
+    "cannotpassarawpointe...rg5arg6decayisoneway9309c0c4984312aa": [
+      "LLVMBackend_Overloads.cpp:1022"
+    ],
+    "cannotpassarg0asinte...doesnotimplementarg3abf6e4ddf846baae": [
+      "LLVMBackend_Interfaces.cpp:1202"
+    ],
+    "cannotpassarg0toarg1...thanexplicitcastarg44f72ac88eeb8cb84": [
+      "LLVMBackend_WinRT.cpp:1874"
+    ],
+    "cannotpassarg0toclos...hexpectsarg2arg3arg40481ee737758a21b": [
+      "LLVMBackend_Overloads.cpp:595"
+    ],
+    "cannotpassarg0toclos...plytheshapeitexpects1c8eceeed89b1ffd": [
+      "LLVMBackend_Overloads.cpp:603"
+    ],
+    "cannotpassarg0tothea...binditfirstarg9arg1069e931e3bcfc1bb6": [
+      "LLVMBackend_Overloads.cpp:1117"
+    ],
+    "cannotpassarg0tothea...erexplicitlywitharg685f9bb80ecf24438": [
+      "LLVMBackend_ControlFlowAndFunctions.cpp:419"
+    ],
+    "cannotpassarg0tothev...icitlywitharg6egarg797ac9bd8fa8f5479": [
+      "LLVMBackend_Overloads.cpp:1304"
+    ],
+    "cannotpasstocfunctio...mbdaoranamedfunction48dd5fe854279d60": [
+      "LLVMBackend_WinRT.cpp:1953"
+    ],
+    "cannotpasstocfunctio...mbdaoranamedfunction7fc3eb38b29ed908": [
+      "LLVMBackend_WinRT.cpp:1946"
+    ],
+    "cannotpasstocfunctio...mbdaoranamedfunctionf611c7976a8f6c79": [
+      "LLVMBackend_WinRT.cpp:1961"
+    ],
+    "cannotreturnarg0asaa...thanexplicitcastarg3333d4a23a24e8453": [
+      "LLVMBackend_WinRT.cpp:1851"
+    ],
+    "cannotreturnarg0asac...thanexplicitcastarg27058792fbe609be6": [
+      "LLVMBackend_WinRT.cpp:1859"
+    ],
+    "cheaderimporttargeti...nshowsdkpathresolves750eacee18ce6665": [
+      "LLVMBackend_CInterop.cpp:865"
+    ],
+    "clangclexenotfoundca...ompilecflatbuiltinscb4e744afbeaed5bb": [
+      "LLVMBackend_CInterop.cpp:408"
+    ],
+    "clangclexenotfoundca...otcompilecsourcearg0a024a70aad3d9a4c": [
+      "LLVMBackend_CInterop.cpp:243"
+    ],
+    "clangclexenotfoundca...tcompilecrashhandler9af9927d8e1fc5d9": [
+      "LLVMBackend_CInterop.cpp:338"
+    ],
+    "classarg0doesnotimpl...arg2expectedtypearg3ebaf272f95f0b03d": [
+      "LLVMBackend_Interfaces.cpp:830"
+    ],
+    "classarg0doesnotimplementarg1arg2": [
+      "LLVMBackend_WinRT.cpp:2746"
+    ],
+    "classarg0fieldarg1ha...arg3declaresitasarg48a734db922a905ed": [
+      "LLVMBackend_Interfaces.cpp:838"
+    ],
+    "classarg0fieldarg1is...10frominterfacearg115f0bea281623e0f5": [
+      "LLVMBackend_Interfaces.cpp:859"
+    ],
+    "classarg0fieldarg1is...oparg9fromclassarg1031a6c739ed8c752e": [
+      "LLVMBackend_Interfaces.cpp:850"
+    ],
+    "classarg0methodarg1p...arg9oninterfacearg10ec4b10b44959142b": [
+      "LLVMBackend_Interfaces.cpp:918"
+    ],
+    "classarg0methodarg1p...g9frominterfacearg109b5bbab5ec4e2cc0": [
+      "LLVMBackend_Interfaces.cpp:909"
+    ],
+    "classarg0methodarg1p...twodeclarationsagreeb2b3fc055988d232": [
+      "LLVMBackend_Interfaces.cpp:930"
+    ],
+    "classarg0methodarg1p...twodeclarationsagreec4f2b930e72f8da1": [
+      "LLVMBackend_Interfaces.cpp:940"
+    ],
+    "classarg0methodarg1t...narg8oninterfacearg9186992c085ab2c1b": [
+      "LLVMBackend_Interfaces.cpp:987"
+    ],
+    "classarg0methodarg1t...narg8oninterfacearg9c14b5c6a79fc450b": [
+      "LLVMBackend_Interfaces.cpp:967"
+    ],
+    "classarg0methodarg1t...rg8frominterfacearg96e84ec7e43b58386": [
+      "LLVMBackend_Interfaces.cpp:959"
+    ],
+    "classarg0methodarg1t...rg8frominterfacearg9a2c5150ebb3cca45": [
+      "LLVMBackend_Interfaces.cpp:978"
+    ],
+    "classarg0methodarg1t...twodeclarationsagree1cbfbd8143256040": [
+      "LLVMBackend_Interfaces.cpp:998"
+    ],
+    "conditionmustbeascal...0compareitexplicitly2f08e69bff57b7fb": [
+      "LLVMBackend_ControlFlowAndFunctions.cpp:634"
+    ],
+    "conflictingdeclarati...penfreadfwritefclose8541377e62fbb8dd": [
+      "LLVMBackend_ControlFlowAndFunctions.cpp:1056"
+    ],
+    "crashhandlersourcenotfoundarg0": [
+      "LLVMBackend_CInterop.cpp:331"
+    ],
+    "duplicatenamedargumentarg0": [
+      "LLVMBackend_Overloads.cpp:451"
+    ],
+    "emitwinmdnowinrtinte...orclassesfoundtoemit3093b6c411af1dd1": [
+      "LLVMBackend_WinRT.cpp:1294"
+    ],
+    "emitwinrtslotcallbadslotarg0onarg1": [
+      "LLVMBackend_WinRT.cpp:247"
+    ],
+    "emitwinrtthinslotcal...abuiltwinrtinterface0ca118b6d5089a98": [
+      "LLVMBackend_WinRT.cpp:676"
+    ],
+    "emitwinrtthinslotcallnoslotarg0onarg1": [
+      "LLVMBackend_WinRT.cpp:689"
+    ],
+    "failedtodeploypriarg0toarg1arg2": [
+      "LLVMBackend_EmitAndLink.cpp:1454"
+    ],
+    "failedtodeployprisou...cearg0nolongerexistscc21702a8363e3dc": [
+      "LLVMBackend_EmitAndLink.cpp:1449"
+    ],
+    "functionarg0hasnoove...efunctionpointertype8d562b0f9fbd458d": [
+      "LLVMBackend_Overloads.cpp:1203"
+    ],
+    "getorcreateprogramvt...notimplementarg1arg27eb70aa4fbb83de6": [
+      "LLVMBackend_Interfaces.cpp:1072"
+    ],
+    "getorcreateprogramvt...unknowninterfacearg0e4dc00542011e2b1": [
+      "LLVMBackend_Interfaces.cpp:1051"
+    ],
+    "getorcreatevtablearg...notimplementarg1arg280f8d3de313016d6": [
+      "LLVMBackend_Interfaces.cpp:1139"
+    ],
+    "getorcreatevtableunknowninterfacearg0": [
+      "LLVMBackend_Interfaces.cpp:1116"
+    ],
+    "gettypealignbytesnulltypepointer": [
+      "LLVMBackend_WinRT.cpp:2595"
+    ],
+    "gettypesizebytesnulltypepointer": [
+      "LLVMBackend_WinRT.cpp:2583"
+    ],
+    "heapauditheapauditen...cannotinstrumentmainfc56369fd43948ec": [
+      "LLVMBackend_EmitAndLink.cpp:1027"
+    ],
+    "implicitinttoboolcon...akenarrowingexplicite9917fc29c162ecc": [
+      "LLVMBackend_MoveDataflow.cpp:1342"
+    ],
+    "importframeworkarg0i...edwhentargetingmacos87b3cf4f78248b14": [
+      "LLVMBackend_EmitAndLink.cpp:281"
+    ],
+    "importpackagenugetar...ainonlyhhpphhheaders72f905a6637813d5": [
+      "LLVMBackend_StateAndImports.cpp:1554"
+    ],
+    "importpackagenugetar...ifconstwindowsimport789d452e554d7842": [
+      "LLVMBackend_StateAndImports.cpp:1690"
+    ],
+    "importpackagenugetar...mdimportonitsownlinece2e623666d2dd94": [
+      "LLVMBackend_StateAndImports.cpp:1546"
+    ],
+    "importpackagenugetar...metadataaresupported3370cb2239fb3868": [
+      "LLVMBackend_StateAndImports.cpp:1721"
+    ],
+    "importpackagenugetco...ybedeployedperoutputa7f56436a9b7721b": [
+      "LLVMBackend_StateAndImports.cpp:1507"
+    ],
+    "importpackagenugethe...helayoutisunexpected4c1e71153de5c0d4": [
+      "LLVMBackend_StateAndImports.cpp:1677"
+    ],
+    "importpackagenugethe...inapackagenugetgroup9f9f2fa9ca53a44d": [
+      "LLVMBackend_StateAndImports.cpp:1637"
+    ],
+    "importpackagenugetme...nmddirsofpackagearg1c11a3139d60ff884": [
+      "LLVMBackend_StateAndImports.cpp:1715"
+    ],
+    "importpackagenugetpr...ecursivesearchofarg34ee84adfe70135be": [
+      "LLVMBackend_StateAndImports.cpp:1497"
+    ],
+    "importpackagevcpkghe...einstallisincomplete15726db706d2e602": [
+      "LLVMBackend_StateAndImports.cpp:1394"
+    ],
+    "importpackagevcpkgpo...ltoletcflatinstallitab4c62772d38fab4": [
+      "LLVMBackend_StateAndImports.cpp:1387"
+    ],
+    "interfacearg0collide...facecannotshareanamedce86607c550ad90": [
+      "LLVMBackend_Interfaces.cpp:121"
+    ],
+    "interfacearg0hasnomethodarg1": [
+      "LLVMBackend_WinRT.cpp:2263"
+    ],
+    "namedargumentarg0doe...notmatchanyparameter54ee4c123914315f": [
+      "LLVMBackend_Overloads.cpp:449"
+    ],
+    "noccompilerdrivercla...otcompilecsourcearg076e7e322a4cb5cfa": [
+      "LLVMBackend_CInterop.cpp:167"
+    ],
+    "nomethodofarg0arg1ma...hegivenargumentsarg2a415477190242074": [
+      "LLVMBackend_WinRT.cpp:2180"
+    ],
+    "nooverloadofinterfac...rgumentsexpectedarg3d19ec88ba7eb04a1": [
+      "LLVMBackend_WinRT.cpp:2288"
+    ],
+    "parameterarg0cannotp...toftheirsourcesscope0c92f2fcfe931fdb": [
+      "LLVMBackend_Overloads.cpp:1337"
+    ],
+    "redefinitionofarg0th...areoneoverloadnottwod3edf872df7d2d1d": [
+      "LLVMBackend_ControlFlowAndFunctions.cpp:1232"
+    ],
+    "reflectfailedtocreatefunctionforarg0": [
+      "LLVMBackend_WinRT.cpp:2820"
+    ],
+    "reflectfailedtoretrievevisitoralloca": [
+      "LLVMBackend_WinRT.cpp:2840"
+    ],
+    "reflectisnotsupportedonuniontypearg0": [
+      "LLVMBackend_WinRT.cpp:2791"
+    ],
+    "reflectstructarg0hasnollvmtype": [
+      "LLVMBackend_WinRT.cpp:2786"
+    ],
+    "reflectunknownstructarg0": [
+      "LLVMBackend_WinRT.cpp:2780"
+    ],
+    "runcflatinitforthefi...imetofinishsettingup781292498c2143fa": [
+      "LLVMBackend_EmitAndLink.cpp:814"
+    ],
+    "simdelementtypemustb...rarg4foramaskgotarg580538da9e2d1ea22": [
+      "LLVMBackend_Lookup.cpp:272"
+    ],
+    "switchexpressionmustbeanintegertype": [
+      "LLVMBackend_ControlFlowAndFunctions.cpp:595"
+    ],
+    "unknownfunctionarg0": [
+      "LLVMBackend_Overloads.cpp:719"
+    ],
+    "unknowngenericfunctionarg0": [
+      "LLVMBackend_Overloads.cpp:721"
+    ],
+    "unknowninterfacearg0": [
+      "LLVMBackend_WinRT.cpp:2400"
+    ],
+    "unknowninterfacearg0arg1": [
+      "LLVMBackend_WinRT.cpp:2693"
+    ],
+    "unknownoperationarg0": [
+      "LLVMBackend_EmitAndLink.cpp:1491"
+    ],
+    "unknownparentinterfacearg0": [
+      "LLVMBackend_Interfaces.cpp:146"
+    ],
+    "unknowntypearg0": [
+      "LLVMBackend_Lookup.cpp:251"
+    ],
+    "windowssdkvisualstud...ationbutwerenotfound94074d79622a7b60": [
+      "LLVMBackend_EmitAndLink.cpp:816"
+    ],
+    "winrtarg0arg1returns...unkdoesnotsupportyet6980a2c1fe3cfc1f": [
+      "LLVMBackend_WinRT.cpp:455"
+    ],
+    "winrtarg0arg1sugarne...tantiatedimportcomcb9be3328c7b2b468d": [
+      "LLVMBackend_WinRT.cpp:265"
+    ],
+    "winrtclassarg0doesnotimplementarg1arg2": [
+      "LLVMBackend_WinRT.cpp:441"
+    ],
+    "winrtdelegatearg0exp...typeargumentsgotarg225f1481dcd182eed": [
+      "LLVMBackend_WinRT.cpp:998"
+    ],
+    "winrtdelegatearg0has...oidreturninghandlers9964ae377587538b": [
+      "LLVMBackend_WinRT.cpp:1004"
+    ],
+    "winrtdelegatearg0isn...ewinmdthatdeclaresit24f3bb6689d9aae5": [
+      "LLVMBackend_WinRT.cpp:992"
+    ],
+    "winrtdelegatedelegat...g0hasnoiidinmetadata9ddc8cff04a9b2fe": [
+      "LLVMBackend_WinRT.cpp:1029"
+    ],
+    "winrtdelegateoperato...ortacorelibraryfirsta2491578d800681c": [
+      "LLVMBackend_WinRT.cpp:1051"
+    ]
   }
 }
