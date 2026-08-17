@@ -1,96 +1,103 @@
 {
   "locale": "fr",
   "language": "French",
-  "models": [
-    "qwen/qwen3.6-27b",
-    "google/gemma-4-26b-a4b-qat",
-    "meta/muse-glimmer"
-  ],
+  "note": "Hand-written, NOT produced by glossary.py. A three-model panel was measured against the corpus and settled the common terms well, but on contested terms it agreed only 34-56% of the time with how the locale actually renders them, and the dominant failure was picking a different native synonym rather than choosing English over native. Since the 147 translated messages already answer which synonym this locale uses, the terms are chosen from that evidence instead of from a vote. Terms under 'unresolved' are deliberately not enforced: either the corpus renders them inconsistently, or they appear too few times to establish anything.",
+  "models": [],
   "locked": {
     "heap": {
       "term": "tas",
-      "agreement": "unanimous",
-      "voters": 3
+      "agreement": "hand-written",
+      "voters": 0
     },
     "stack": {
       "term": "pile",
-      "agreement": "unanimous",
-      "voters": 3
+      "agreement": "hand-written",
+      "voters": 0
     },
     "caller": {
       "term": "appelant",
-      "agreement": "unanimous",
-      "voters": 3
+      "agreement": "hand-written",
+      "voters": 0
     },
     "callee": {
       "term": "appelé",
-      "agreement": "unanimous",
-      "voters": 3
+      "agreement": "hand-written",
+      "voters": 0
     },
     "borrow": {
       "term": "emprunt",
-      "agreement": "unanimous",
-      "voters": 3
+      "agreement": "hand-written",
+      "voters": 0
     },
     "ownership": {
       "term": "propriété",
-      "agreement": "unanimous",
-      "voters": 3
+      "agreement": "hand-written",
+      "voters": 0
     },
     "move": {
       "term": "déplacement",
-      "agreement": "unanimous",
-      "voters": 3
+      "agreement": "hand-written",
+      "voters": 0
     },
     "sink": {
       "term": "puits",
-      "agreement": "unanimous",
-      "voters": 3
+      "agreement": "hand-written",
+      "voters": 0
+    },
+    "pointee": {
+      "term": "pointé",
+      "agreement": "hand-written",
+      "voters": 0
     },
     "closure": {
       "term": "fermeture",
-      "agreement": "unanimous",
-      "voters": 3
+      "agreement": "hand-written",
+      "voters": 0
     },
     "lambda": {
       "term": "lambda",
-      "agreement": "unanimous",
-      "voters": 3
+      "agreement": "hand-written",
+      "voters": 0
     },
     "scope": {
       "term": "portée",
-      "agreement": "unanimous",
-      "voters": 3
+      "agreement": "hand-written",
+      "voters": 0
     },
     "allocation": {
       "term": "allocation",
-      "agreement": "unanimous",
-      "voters": 3
+      "agreement": "hand-written",
+      "voters": 0
     },
     "pointer": {
       "term": "pointeur",
-      "agreement": "unanimous",
-      "voters": 3
+      "agreement": "hand-written",
+      "voters": 0
     },
     "by-value": {
       "term": "par valeur",
-      "agreement": "unanimous",
-      "voters": 3
+      "agreement": "hand-written",
+      "voters": 0
     },
     "overload": {
       "term": "surcharge",
-      "agreement": "unanimous",
-      "voters": 3
+      "agreement": "hand-written",
+      "voters": 0
     },
     "destructor": {
       "term": "destructeur",
-      "agreement": "unanimous",
-      "voters": 3
+      "agreement": "hand-written",
+      "voters": 0
     },
     "alignment": {
       "term": "alignement",
-      "agreement": "unanimous",
-      "voters": 3
+      "agreement": "hand-written",
+      "voters": 0
+    },
+    "slot": {
+      "term": "emplacement",
+      "agreement": "hand-written",
+      "voters": 0
     }
   },
   "forbidden": {
@@ -109,28 +116,8 @@
   },
   "unresolved": {
     "decay": {
-      "reason": "models disagree",
-      "answers": {
-        "qwen/qwen3.6-27b": "dégénérescence",
-        "google/gemma-4-26b-a4b-qat": "dégradation",
-        "meta/muse-glimmer": "décomposition"
-      }
-    },
-    "pointee": {
-      "reason": "models disagree",
-      "answers": {
-        "qwen/qwen3.6-27b": "pointé",
-        "google/gemma-4-26b-a4b-qat": "pointé",
-        "meta/muse-glimmer": "pointe"
-      }
-    },
-    "slot": {
-      "reason": "models disagree",
-      "answers": {
-        "qwen/qwen3.6-27b": "emplacement",
-        "google/gemma-4-26b-a4b-qat": "champ",
-        "meta/muse-glimmer": "emplacement"
-      }
+      "reason": "one use; no established French rendering to enforce",
+      "answers": {}
     }
   }
 }

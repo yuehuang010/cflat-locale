@@ -1,85 +1,96 @@
 {
   "locale": "it",
   "language": "Italian",
-  "models": [
-    "qwen/qwen3.6-27b",
-    "google/gemma-4-26b-a4b-qat",
-    "meta/muse-glimmer"
-  ],
+  "note": "Hand-written, NOT produced by glossary.py. A three-model panel was measured against the corpus and settled the common terms well, but on contested terms it agreed only 34-56% of the time with how the locale actually renders them, and the dominant failure was picking a different native synonym rather than choosing English over native. Since the 147 translated messages already answer which synonym this locale uses, the terms are chosen from that evidence instead of from a vote. Terms under 'unresolved' are deliberately not enforced: either the corpus renders them inconsistently, or they appear too few times to establish anything.",
+  "models": [],
   "locked": {
     "heap": {
       "term": "heap",
-      "agreement": "unanimous",
-      "voters": 3
+      "agreement": "hand-written",
+      "voters": 0
     },
     "stack": {
       "term": "stack",
-      "agreement": "unanimous",
-      "voters": 3
+      "agreement": "hand-written",
+      "voters": 0
     },
     "caller": {
       "term": "chiamante",
-      "agreement": "unanimous",
-      "voters": 3
+      "agreement": "hand-written",
+      "voters": 0
     },
     "callee": {
       "term": "chiamato",
-      "agreement": "unanimous",
-      "voters": 3
+      "agreement": "hand-written",
+      "voters": 0
+    },
+    "borrow": {
+      "term": "prestito",
+      "agreement": "hand-written",
+      "voters": 0
+    },
+    "ownership": {
+      "term": "proprietà",
+      "agreement": "hand-written",
+      "voters": 0
     },
     "sink": {
       "term": "sink",
-      "agreement": "unanimous",
-      "voters": 3
+      "agreement": "hand-written",
+      "voters": 0
+    },
+    "closure": {
+      "term": "chiusura",
+      "agreement": "hand-written",
+      "voters": 0
     },
     "lambda": {
       "term": "lambda",
-      "agreement": "unanimous",
-      "voters": 3
+      "agreement": "hand-written",
+      "voters": 0
+    },
+    "scope": {
+      "term": "scope",
+      "agreement": "hand-written",
+      "voters": 0
     },
     "allocation": {
       "term": "allocazione",
-      "agreement": "unanimous",
-      "voters": 3
+      "agreement": "hand-written",
+      "voters": 0
     },
     "pointer": {
       "term": "puntatore",
-      "agreement": "unanimous",
-      "voters": 3
+      "agreement": "hand-written",
+      "voters": 0
     },
     "by-value": {
       "term": "per valore",
-      "agreement": "unanimous",
-      "voters": 3
+      "agreement": "hand-written",
+      "voters": 0
     },
     "overload": {
       "term": "sovraccarico",
-      "agreement": "unanimous",
-      "voters": 3
+      "agreement": "hand-written",
+      "voters": 0
     },
     "destructor": {
       "term": "distruttore",
-      "agreement": "unanimous",
-      "voters": 3
+      "agreement": "hand-written",
+      "voters": 0
     },
     "alignment": {
       "term": "allineamento",
-      "agreement": "unanimous",
-      "voters": 3
+      "agreement": "hand-written",
+      "voters": 0
     },
     "slot": {
       "term": "slot",
-      "agreement": "unanimous",
-      "voters": 3
+      "agreement": "hand-written",
+      "voters": 0
     }
   },
   "forbidden": {
-    "heap": [
-      "stack"
-    ],
-    "stack": [
-      "heap"
-    ],
     "caller": [
       "chiamato"
     ],
@@ -88,61 +99,17 @@
     ]
   },
   "unresolved": {
-    "borrow": {
-      "reason": "models disagree",
-      "answers": {
-        "qwen/qwen3.6-27b": "prestito",
-        "google/gemma-4-26b-a4b-qat": "borrow",
-        "meta/muse-glimmer": "prestito"
-      }
-    },
-    "ownership": {
-      "reason": "models disagree",
-      "answers": {
-        "qwen/qwen3.6-27b": "proprietà",
-        "google/gemma-4-26b-a4b-qat": "ownership",
-        "meta/muse-glimmer": "proprietà"
-      }
-    },
     "move": {
-      "reason": "models disagree",
-      "answers": {
-        "qwen/qwen3.6-27b": "spostamento",
-        "google/gemma-4-26b-a4b-qat": "move",
-        "meta/muse-glimmer": "spostamento"
-      }
+      "reason": "two uses, rendered inconsistently",
+      "answers": {}
     },
     "decay": {
-      "reason": "models disagree",
-      "answers": {
-        "qwen/qwen3.6-27b": "decadimento",
-        "google/gemma-4-26b-a4b-qat": "decay",
-        "meta/muse-glimmer": "decadimento"
-      }
+      "reason": "one use; decadimento means decline, not array-to-pointer",
+      "answers": {}
     },
     "pointee": {
-      "reason": "models disagree",
-      "answers": {
-        "qwen/qwen3.6-27b": "puntato",
-        "google/gemma-4-26b-a4b-qat": "pointee",
-        "meta/muse-glimmer": "puntato"
-      }
-    },
-    "closure": {
-      "reason": "models disagree",
-      "answers": {
-        "qwen/qwen3.6-27b": "chiusura",
-        "google/gemma-4-26b-a4b-qat": "closure",
-        "meta/muse-glimmer": "closure"
-      }
-    },
-    "scope": {
-      "reason": "models disagree",
-      "answers": {
-        "qwen/qwen3.6-27b": "ambito",
-        "google/gemma-4-26b-a4b-qat": "scope",
-        "meta/muse-glimmer": "ambito"
-      }
+      "reason": "majority rendering is not puntato; corpus varies",
+      "answers": {}
     }
   }
 }

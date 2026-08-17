@@ -420,3 +420,55 @@ all noise.
 It warns rather than errors, and is repairable. A term split between two renderings is a
 style wobble, not a broken build, and dropping the message would not fix a disagreement whose
 other half is in a different message.
+
+---
+
+## 16. The glossary is hand-written, because a vote cannot pick a synonym
+
+The panel was measured against the corpus, which is the one judge that does not depend on the
+prompt: for each locale and term, the 147 translated messages already show what this locale
+renders it as.
+
+On the terms the models agreed on, the panel is good — 71 of 73 shipped locks matched the
+corpus. On contested terms it agreed with the corpus **34–56%** of the time, and the failure
+was not the one the design anticipated:
+
+| failure | how often |
+|---|---|
+| picked a different native synonym than the corpus uses | 10–23 per model |
+| kept English where the corpus translates (under-localized) | 2–10 |
+| translated where the corpus keeps English (over-localized) | 1–4 |
+
+Over-localization barely exists. The models were not reaching for English or inventing words;
+they were choosing among reasonable synonyms, and **unanimity over free-form text cannot
+resolve a synonym.** `de/callee` came back as *Aufgerufener* / *Aufgerufene Funktion* /
+*Aufgerufene* in two separate runs — three models saying one thing, locked as nothing.
+
+Two attempts to fix this from the prompt side both failed, and the measurements are worth
+keeping so nobody repeats them:
+
+- **Showing the panel real usage from the corpus, plus a paragraph explaining cflat's
+  ownership model, made it worse.** Gemma's English-word answers went 31 → 37 of 180: the
+  paragraph repeats *borrow*, *sink*, *ownership* in English, which primed the models to echo
+  them. It moved `de/borrow` from *Ausleihe* to *Borrow* — the exact term the change was
+  written to fix.
+- **A newer translator did not help.** qwen3.8 in place of qwen3.6 scored 41% on contested
+  picks against 3.6's 50%, and its better answers actively *cost* locks: where it alone moved
+  to a native term the other two kept in English, unanimity broke and the term went
+  unresolved. A single model improving alone loses you a lock.
+
+Writing the terms by hand against the corpus took enforceable locks from **99 to 137**, and
+`de` — which had 2 enforced terms out of 20 — from 2 to 11. The method is worth repeating:
+draft, run `glossary_diff` over every message, and treat a pick that fires on half or more of
+a term's uses as the author's error rather than the corpus's. That loop caught `zh-Hant` slot
+(槽位, not 插槽), destructor (解構子, not 解構函式), and `ja` caller (呼び出し側, not 呼び出し元).
+
+**A hand-written pick is a claim, and the corpus can check every one of it.** That is the
+part worth keeping regardless of who writes the next glossary.
+
+**Some pairs cannot be enforced, and saying so is better than a check that lies.** Japanese
+builds both sides of caller/callee from 呼び出し: the callee is 被呼び出し側, which *contains*
+呼び出し側, the caller. The opposed-pair rule reported correct Japanese as inverted, so `ja`
+records the pair as deliberately dropped. Likewise `de` and `it` keep *heap* and *stack* in
+English, and `glossary_diff` skips a term whose rendering equals the source — so those pairs
+were never live, and the old files claimed a protection that could not fire.

@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
 """Build a locked terminology glossary per language by polling several models.
 
-    python3 glossary.py --langs ja,ko,zh-Hans,zh-Hant,fr,de,it,es,ru
+    python3 glossary.py --langs ja,ko,zh-Hans,zh-Hant,fr,de,it,es,ru --out-dir /tmp/panel
+
+NOTE: the glossaries this repo ships are hand-written and this script does NOT produce them
+any more. It is kept as a research tool - a way to ask what a panel thinks - and it refuses
+to overwrite a hand-written file. Point --out-dir somewhere else and diff.
 
 Every defect found in the first seven locales was a single wrong term, not bad prose:
 heap -> stack, sink -> bus, callee -> caller, decay -> rot. Terms are a closed set of
@@ -12,7 +16,9 @@ Each model is asked independently for the established rendering of each term. Wh
 models agree unanimously the term is locked automatically; where they disagree it is
 recorded as unresolved and simply not enforced, so a disputed term never blocks a build.
 
-Models are loaded one at a time via the `lms` CLI, so only one ever occupies the GPU.
+Models are loaded one at a time via the `lms` CLI, so only one ever occupies the GPU. The
+languages are asked concurrently while a model is resident, since the swap is the expensive
+step, not the request. See LESSONS.md section 16 for why the output is no longer shipped.
 """
 
 import argparse
@@ -20,6 +26,7 @@ import json
 import os
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 
 from translate import (
     DEFAULT_BASE_URL,
@@ -211,7 +218,15 @@ def main():
     )
     ap.add_argument("--base-url", default=DEFAULT_BASE_URL)
     ap.add_argument("--timeout", type=float, default=600.0)
+    ap.add_argument(
+        "--concurrency",
+        type=int,
+        default=4,
+        help="locales asked at once per resident model (same default as translate.py)",
+    )
     ap.add_argument("--out-dir", default=GLOSSARY_DIR)
+    ap.add_argument("--force", action="store_true",
+                    help="overwrite hand-written glossaries (they are not reproducible)")
     ap.add_argument("--no-swap", action="store_true", help="do not load/unload models via lms")
     args = ap.parse_args()
 
@@ -225,6 +240,29 @@ def main():
               % ", ".join(refuse), file=sys.stderr)
         print("   edit locale/glossary/<lang>.json by hand instead.", file=sys.stderr)
         return 2
+    # A hand-written glossary is not reproducible: it was chosen against the corpus, term by
+    # term, and a panel run would silently replace it with something measurably worse. The
+    # panel is still useful as a second opinion, so the refusal points at --out-dir rather
+    # than just failing.
+    handwritten = []
+    for lang in langs:
+        path = os.path.join(args.out_dir, "%s.json" % lang)
+        if not os.path.exists(path):
+            continue
+        try:
+            with open(path, encoding="utf-8") as f:
+                if json.load(f).get("models") == []:
+                    handwritten.append(lang)
+        except (ValueError, OSError):
+            pass
+    if handwritten and not args.force:
+        print("!! %s in %s %s hand-written; a panel run would overwrite them."
+              % (", ".join(handwritten), args.out_dir,
+                 "is" if len(handwritten) == 1 else "are"), file=sys.stderr)
+        print("   write somewhere else with --out-dir and diff, or pass --force.",
+              file=sys.stderr)
+        return 2
+
     models = [x.strip() for x in args.models.split(",") if x.strip()]
     os.makedirs(args.out_dir, exist_ok=True)
 
@@ -243,14 +281,25 @@ def main():
             except Exception as exc:  # noqa: BLE001
                 print("  !! skipping: %s" % exc, file=sys.stderr)
                 continue
-        for lang in langs:
+        # The languages are independent questions to one resident model, so they pipeline the
+        # same way translate.py's batches do. Asking them one at a time left the GPU idle
+        # between prompts: 27 sequential requests took 35 minutes, and the model swap - the
+        # part that actually has to be serial - is only two of those minutes.
+        def ask_one(lang, model=model):
             try:
                 got = ask_terms(model, lang, args.base_url, args.timeout, stats)
-                votes[lang][model] = got
+                votes[lang][model] = got   # distinct key per thread; Stats has its own lock
                 print("  %-8s %d/%d terms" % (lang, len(got), len(TERMS)), flush=True)
             except Exception as exc:  # noqa: BLE001
                 stats.bump("failures")
                 print("  %-8s FAILED: %s" % (lang, exc), file=sys.stderr)
+
+        if args.concurrency > 1:
+            with ThreadPoolExecutor(max_workers=args.concurrency) as pool:
+                list(pool.map(ask_one, langs))
+        else:
+            for lang in langs:
+                ask_one(lang)
 
     print()
     total_locked = total_unresolved = 0

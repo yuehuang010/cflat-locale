@@ -102,12 +102,20 @@ column in the summary is the count of warnings **still there**.
 ### glossary.py
 
 ```bash
-python3 glossary.py --langs zh-Hant,fr
+python3 glossary.py --langs zh-Hant,fr --out-dir /tmp/panel
 ```
 
 Three models are independently asked for the established term for 20 concepts. Terms all
 three agree on are **locked** and enforced; disagreements are recorded and not enforced.
-Writes `locale/glossary/<lang>.json`.
+
+**The shipped glossaries are hand-written and this script no longer produces them.** It
+refuses to overwrite a hand-written file (`"models": []`) unless given `--force`, so use
+`--out-dir` and diff. The panel settles common terms well, but on contested ones it matched
+how the locale actually renders the term only 34–56% of the time, and its usual failure was
+choosing a different native synonym rather than choosing English over native — which is the
+one thing unanimity cannot filter. Writing the terms by hand against the corpus took the
+enforceable count from 99 to 137. See
+[LESSONS §16](LESSONS.md#16-the-glossary-is-hand-written-because-a-vote-cannot-pick-a-synonym).
 
 **`orchestrate.py` runs this automatically** for any locale that has no glossary file, so a
 fresh clone needs no separate step. If the panel produces nothing the pipeline **stops** —

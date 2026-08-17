@@ -1,71 +1,98 @@
 {
   "locale": "ja",
   "language": "Japanese",
-  "models": [
-    "qwen/qwen3.6-27b",
-    "google/gemma-4-26b-a4b-qat",
-    "meta/muse-glimmer"
-  ],
+  "note": "Hand-written, NOT produced by glossary.py. A three-model panel was measured against the corpus and settled the common terms well, but on contested terms it agreed only 34-56% of the time with how the locale actually renders them, and the dominant failure was picking a different native synonym rather than choosing English over native. Since the 147 translated messages already answer which synonym this locale uses, the terms are chosen from that evidence instead of from a vote. Terms under 'unresolved' are deliberately not enforced: either the corpus renders them inconsistently, or they appear too few times to establish anything.",
+  "models": [],
   "locked": {
     "heap": {
       "term": "ヒープ",
-      "agreement": "unanimous",
-      "voters": 3
+      "agreement": "hand-written",
+      "voters": 0
     },
     "stack": {
       "term": "スタック",
-      "agreement": "unanimous",
-      "voters": 3
+      "agreement": "hand-written",
+      "voters": 0
+    },
+    "caller": {
+      "term": "呼び出し側",
+      "agreement": "hand-written",
+      "voters": 0
+    },
+    "callee": {
+      "term": "被呼び出し",
+      "agreement": "hand-written",
+      "voters": 0
     },
     "borrow": {
       "term": "借用",
-      "agreement": "unanimous",
-      "voters": 3
+      "agreement": "hand-written",
+      "voters": 0
     },
     "ownership": {
       "term": "所有権",
-      "agreement": "unanimous",
-      "voters": 3
+      "agreement": "hand-written",
+      "voters": 0
     },
     "move": {
       "term": "ムーブ",
-      "agreement": "unanimous",
-      "voters": 3
+      "agreement": "hand-written",
+      "voters": 0
     },
     "sink": {
       "term": "シンク",
-      "agreement": "unanimous",
-      "voters": 3
+      "agreement": "hand-written",
+      "voters": 0
     },
     "closure": {
       "term": "クロージャ",
-      "agreement": "unanimous",
-      "voters": 3
+      "agreement": "hand-written",
+      "voters": 0
+    },
+    "lambda": {
+      "term": "ラムダ",
+      "agreement": "hand-written",
+      "voters": 0
+    },
+    "scope": {
+      "term": "スコープ",
+      "agreement": "hand-written",
+      "voters": 0
+    },
+    "allocation": {
+      "term": "割り当て",
+      "agreement": "hand-written",
+      "voters": 0
     },
     "pointer": {
       "term": "ポインタ",
-      "agreement": "unanimous",
-      "voters": 3
+      "agreement": "hand-written",
+      "voters": 0
     },
     "by-value": {
       "term": "値渡し",
-      "agreement": "unanimous",
-      "voters": 3
+      "agreement": "hand-written",
+      "voters": 0
     },
     "overload": {
       "term": "オーバーロード",
-      "agreement": "unanimous",
-      "voters": 3
+      "agreement": "hand-written",
+      "voters": 0
     },
     "destructor": {
       "term": "デストラクタ",
-      "agreement": "unanimous",
-      "voters": 3
+      "agreement": "hand-written",
+      "voters": 0
+    },
+    "alignment": {
+      "term": "アライメント",
+      "agreement": "hand-written",
+      "voters": 0
     },
     "slot": {
       "term": "スロット",
-      "agreement": "unanimous",
-      "voters": 3
+      "agreement": "hand-written",
+      "voters": 0
     }
   },
   "forbidden": {
@@ -77,69 +104,13 @@
     ]
   },
   "unresolved": {
-    "caller": {
-      "reason": "models disagree",
-      "answers": {
-        "qwen/qwen3.6-27b": "呼び出し元",
-        "google/gemma-4-26b-a4b-qat": "呼出し元",
-        "meta/muse-glimmer": "呼び出し元"
-      }
-    },
-    "callee": {
-      "reason": "models disagree",
-      "answers": {
-        "qwen/qwen3.6-27b": "呼び出し先",
-        "google/gemma-4-26b-a4b-qat": "呼出先",
-        "meta/muse-glimmer": "呼び出し先"
-      }
-    },
     "decay": {
-      "reason": "models disagree",
-      "answers": {
-        "qwen/qwen3.6-27b": "配列のポインタへの退化",
-        "google/gemma-4-26b-a4b-qat": "型崩壊",
-        "meta/muse-glimmer": "退化"
-      }
+      "reason": "one use; no established Japanese rendering to enforce",
+      "answers": {}
     },
     "pointee": {
-      "reason": "models disagree",
-      "answers": {
-        "qwen/qwen3.6-27b": "ポインタの指すオブジェクト",
-        "google/gemma-4-26b-a4b-qat": "指し示す先",
-        "meta/muse-glimmer": "ポインタ先"
-      }
-    },
-    "lambda": {
-      "reason": "models disagree",
-      "answers": {
-        "qwen/qwen3.6-27b": "ラムダ",
-        "google/gemma-4-26b-a4b-qat": "ラムダ式",
-        "meta/muse-glimmer": "ラムダ"
-      }
-    },
-    "scope": {
-      "reason": "models disagree",
-      "answers": {
-        "qwen/qwen3.6-27b": "スコープ",
-        "google/gemma-4-26b-a4b-qat": "スコープ",
-        "meta/muse-glimmer": "作用域"
-      }
-    },
-    "allocation": {
-      "reason": "models disagree",
-      "answers": {
-        "qwen/qwen3.6-27b": "メモリ割り当て",
-        "google/gemma-4-26b-a4b-qat": "割り当て",
-        "meta/muse-glimmer": "割り当て"
-      }
-    },
-    "alignment": {
-      "reason": "models disagree",
-      "answers": {
-        "qwen/qwen3.6-27b": "アライメント",
-        "google/gemma-4-26b-a4b-qat": "アライメント",
-        "meta/muse-glimmer": "アラインメント"
-      }
+      "reason": "rendered as a phrase that varies: ポインタの指すオブジェクト, 指す先",
+      "answers": {}
     }
   }
 }

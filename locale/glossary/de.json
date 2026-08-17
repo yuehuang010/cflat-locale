@@ -1,150 +1,115 @@
 {
   "locale": "de",
   "language": "German",
-  "models": [
-    "qwen/qwen3.6-27b",
-    "google/gemma-4-26b-a4b-qat",
-    "meta/muse-glimmer"
-  ],
+  "note": "Hand-written, NOT produced by glossary.py. A three-model panel was measured against the corpus and settled the common terms well, but on contested terms it agreed only 34-56% of the time with how the locale actually renders them, and the dominant failure was picking a different native synonym rather than choosing English over native. Since the 147 translated messages already answer which synonym this locale uses, the terms are chosen from that evidence instead of from a vote. Terms under 'unresolved' are deliberately not enforced: either the corpus renders them inconsistently, or they appear too few times to establish anything.",
+  "models": [],
   "locked": {
     "heap": {
       "term": "Heap",
-      "agreement": "unanimous",
-      "voters": 3
+      "agreement": "hand-written",
+      "voters": 0
+    },
+    "stack": {
+      "term": "Stack",
+      "agreement": "hand-written",
+      "voters": 0
     },
     "caller": {
       "term": "Aufrufer",
-      "agreement": "unanimous",
-      "voters": 3
+      "agreement": "hand-written",
+      "voters": 0
     },
-    "move": {
-      "term": "Move",
-      "agreement": "unanimous",
-      "voters": 3
+    "callee": {
+      "term": "Aufgerufene",
+      "agreement": "hand-written",
+      "voters": 0
+    },
+    "borrow": {
+      "term": "leihen",
+      "agreement": "hand-written",
+      "voters": 0
+    },
+    "ownership": {
+      "term": "Eigentum",
+      "agreement": "hand-written",
+      "voters": 0
     },
     "sink": {
       "term": "Sink",
-      "agreement": "unanimous",
-      "voters": 3
+      "agreement": "hand-written",
+      "voters": 0
     },
     "pointee": {
-      "term": "Pointee",
-      "agreement": "unanimous",
-      "voters": 3
+      "term": "Ziel",
+      "agreement": "hand-written",
+      "voters": 0
     },
     "closure": {
       "term": "Closure",
-      "agreement": "unanimous",
-      "voters": 3
+      "agreement": "hand-written",
+      "voters": 0
+    },
+    "lambda": {
+      "term": "Lambda",
+      "agreement": "hand-written",
+      "voters": 0
+    },
+    "scope": {
+      "term": "Gültigkeitsbereich",
+      "agreement": "hand-written",
+      "voters": 0
+    },
+    "allocation": {
+      "term": "Allokation",
+      "agreement": "hand-written",
+      "voters": 0
+    },
+    "pointer": {
+      "term": "Zeiger",
+      "agreement": "hand-written",
+      "voters": 0
+    },
+    "overload": {
+      "term": "Überladung",
+      "agreement": "hand-written",
+      "voters": 0
     },
     "destructor": {
       "term": "Destruktor",
-      "agreement": "unanimous",
-      "voters": 3
+      "agreement": "hand-written",
+      "voters": 0
+    },
+    "alignment": {
+      "term": "Ausrichtung",
+      "agreement": "hand-written",
+      "voters": 0
     },
     "slot": {
       "term": "Slot",
-      "agreement": "unanimous",
-      "voters": 3
+      "agreement": "hand-written",
+      "voters": 0
     }
   },
-  "forbidden": {},
+  "forbidden": {
+    "caller": [
+      "Aufgerufene"
+    ],
+    "callee": [
+      "Aufrufer"
+    ]
+  },
   "unresolved": {
-    "stack": {
-      "reason": "models disagree",
-      "answers": {
-        "qwen/qwen3.6-27b": "Stack",
-        "google/gemma-4-26b-a4b-qat": "Stack",
-        "meta/muse-glimmer": "Stapel"
-      }
-    },
-    "callee": {
-      "reason": "models disagree",
-      "answers": {
-        "qwen/qwen3.6-27b": "Aufgerufener",
-        "google/gemma-4-26b-a4b-qat": "Aufgerufene Funktion",
-        "meta/muse-glimmer": "Aufgerufene"
-      }
-    },
-    "borrow": {
-      "reason": "models disagree",
-      "answers": {
-        "qwen/qwen3.6-27b": "Borrow",
-        "google/gemma-4-26b-a4b-qat": "Borrowing",
-        "meta/muse-glimmer": "Ausleihe"
-      }
-    },
-    "ownership": {
-      "reason": "models disagree",
-      "answers": {
-        "qwen/qwen3.6-27b": "Ownership",
-        "google/gemma-4-26b-a4b-qat": "Ownership",
-        "meta/muse-glimmer": "Eigentum"
-      }
+    "move": {
+      "reason": "the corpus quotes the keyword rather than rendering it",
+      "answers": {}
     },
     "decay": {
-      "reason": "models disagree",
-      "answers": {
-        "qwen/qwen3.6-27b": "Decay",
-        "google/gemma-4-26b-a4b-qat": "Decay",
-        "meta/muse-glimmer": "Zerfall"
-      }
-    },
-    "lambda": {
-      "reason": "models disagree",
-      "answers": {
-        "qwen/qwen3.6-27b": "Lambda",
-        "google/gemma-4-26b-a4b-qat": "Lambda-Ausdruck",
-        "meta/muse-glimmer": "Lambda"
-      }
-    },
-    "scope": {
-      "reason": "models disagree",
-      "answers": {
-        "qwen/qwen3.6-27b": "Scope",
-        "google/gemma-4-26b-a4b-qat": "Gültigkeitsbereich",
-        "meta/muse-glimmer": "Gültigkeitsbereich"
-      }
-    },
-    "allocation": {
-      "reason": "models disagree",
-      "answers": {
-        "qwen/qwen3.6-27b": "Speicherzuordnung",
-        "google/gemma-4-26b-a4b-qat": "Allokation",
-        "meta/muse-glimmer": "Allokation"
-      }
-    },
-    "pointer": {
-      "reason": "models disagree",
-      "answers": {
-        "qwen/qwen3.6-27b": "Zeiger",
-        "google/gemma-4-26b-a4b-qat": "Pointer",
-        "meta/muse-glimmer": "Zeiger"
-      }
+      "reason": "one use; no established German rendering to enforce",
+      "answers": {}
     },
     "by-value": {
-      "reason": "models disagree",
-      "answers": {
-        "qwen/qwen3.6-27b": "By-Value",
-        "google/gemma-4-26b-a4b-qat": "Call-by-Value",
-        "meta/muse-glimmer": "Wertübergabe"
-      }
-    },
-    "overload": {
-      "reason": "models disagree",
-      "answers": {
-        "qwen/qwen3.6-27b": "Überladung",
-        "google/gemma-4-26b-a4b-qat": "Überladen",
-        "meta/muse-glimmer": "Überladung"
-      }
-    },
-    "alignment": {
-      "reason": "models disagree",
-      "answers": {
-        "qwen/qwen3.6-27b": "Ausrichtung",
-        "google/gemma-4-26b-a4b-qat": "Alignment",
-        "meta/muse-glimmer": "Ausrichtung"
-      }
+      "reason": "rendered three ways: Wert-Parameter, Werteslot, per Wert",
+      "answers": {}
     }
   }
 }

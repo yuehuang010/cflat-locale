@@ -1,76 +1,93 @@
 {
   "locale": "ru",
   "language": "Russian",
-  "models": [
-    "qwen/qwen3.6-27b",
-    "google/gemma-4-26b-a4b-qat",
-    "meta/muse-glimmer"
-  ],
+  "note": "Hand-written, NOT produced by glossary.py. A three-model panel was measured against the corpus and settled the common terms well, but on contested terms it agreed only 34-56% of the time with how the locale actually renders them, and the dominant failure was picking a different native synonym rather than choosing English over native. Since the 147 translated messages already answer which synonym this locale uses, the terms are chosen from that evidence instead of from a vote. Terms under 'unresolved' are deliberately not enforced: either the corpus renders them inconsistently, or they appear too few times to establish anything.",
+  "models": [],
   "locked": {
     "heap": {
       "term": "куча",
-      "agreement": "unanimous",
-      "voters": 3
+      "agreement": "hand-written",
+      "voters": 0
     },
     "stack": {
       "term": "стек",
-      "agreement": "unanimous",
-      "voters": 3
+      "agreement": "hand-written",
+      "voters": 0
+    },
+    "caller": {
+      "term": "вызывающий",
+      "agreement": "hand-written",
+      "voters": 0
+    },
+    "callee": {
+      "term": "вызываемая функция",
+      "agreement": "hand-written",
+      "voters": 0
     },
     "borrow": {
       "term": "заимствование",
-      "agreement": "unanimous",
-      "voters": 3
+      "agreement": "hand-written",
+      "voters": 0
     },
     "ownership": {
       "term": "владение",
-      "agreement": "unanimous",
-      "voters": 3
+      "agreement": "hand-written",
+      "voters": 0
     },
     "move": {
       "term": "перемещение",
-      "agreement": "unanimous",
-      "voters": 3
+      "agreement": "hand-written",
+      "voters": 0
     },
     "closure": {
       "term": "замыкание",
-      "agreement": "unanimous",
-      "voters": 3
+      "agreement": "hand-written",
+      "voters": 0
+    },
+    "lambda": {
+      "term": "лямбда",
+      "agreement": "hand-written",
+      "voters": 0
     },
     "scope": {
       "term": "область видимости",
-      "agreement": "unanimous",
-      "voters": 3
+      "agreement": "hand-written",
+      "voters": 0
+    },
+    "allocation": {
+      "term": "выделение",
+      "agreement": "hand-written",
+      "voters": 0
     },
     "pointer": {
       "term": "указатель",
-      "agreement": "unanimous",
-      "voters": 3
+      "agreement": "hand-written",
+      "voters": 0
     },
     "by-value": {
       "term": "по значению",
-      "agreement": "unanimous",
-      "voters": 3
+      "agreement": "hand-written",
+      "voters": 0
     },
     "overload": {
       "term": "перегрузка",
-      "agreement": "unanimous",
-      "voters": 3
+      "agreement": "hand-written",
+      "voters": 0
     },
     "destructor": {
       "term": "деструктор",
-      "agreement": "unanimous",
-      "voters": 3
+      "agreement": "hand-written",
+      "voters": 0
     },
     "alignment": {
       "term": "выравнивание",
-      "agreement": "unanimous",
-      "voters": 3
+      "agreement": "hand-written",
+      "voters": 0
     },
     "slot": {
       "term": "слот",
-      "agreement": "unanimous",
-      "voters": 3
+      "agreement": "hand-written",
+      "voters": 0
     }
   },
   "forbidden": {
@@ -79,64 +96,26 @@
     ],
     "stack": [
       "куча"
+    ],
+    "caller": [
+      "вызываемая функция"
+    ],
+    "callee": [
+      "вызывающий"
     ]
   },
   "unresolved": {
-    "caller": {
-      "reason": "models disagree",
-      "answers": {
-        "qwen/qwen3.6-27b": "вызывающая сторона",
-        "google/gemma-4-26b-a4b-qat": "вызывающая сторона",
-        "meta/muse-glimmer": "вызывающий"
-      }
-    },
-    "callee": {
-      "reason": "models disagree",
-      "answers": {
-        "qwen/qwen3.6-27b": "вызываемая функция",
-        "google/gemma-4-26b-a4b-qat": "вызываемая сторона",
-        "meta/muse-glimmer": "вызываемый"
-      }
-    },
     "sink": {
-      "reason": "models disagree",
-      "answers": {
-        "qwen/qwen3.6-27b": "потребитель",
-        "google/gemma-4-26b-a4b-qat": "sink",
-        "meta/muse-glimmer": "поглотитель"
-      }
+      "reason": "one use; no established Russian rendering to enforce",
+      "answers": {}
     },
     "decay": {
-      "reason": "models disagree",
-      "answers": {
-        "qwen/qwen3.6-27b": "упадок",
-        "google/gemma-4-26b-a4b-qat": "decay",
-        "meta/muse-glimmer": "распад"
-      }
+      "reason": "one use; no established Russian rendering to enforce",
+      "answers": {}
     },
     "pointee": {
-      "reason": "models disagree",
-      "answers": {
-        "qwen/qwen3.6-27b": "указываемый объект",
-        "google/gemma-4-26b-a4b-qat": "разыменовываемый объект",
-        "meta/muse-glimmer": "pointee"
-      }
-    },
-    "lambda": {
-      "reason": "models disagree",
-      "answers": {
-        "qwen/qwen3.6-27b": "лямбда",
-        "google/gemma-4-26b-a4b-qat": "лямбда-выражение",
-        "meta/muse-glimmer": "лямбда"
-      }
-    },
-    "allocation": {
-      "reason": "models disagree",
-      "answers": {
-        "qwen/qwen3.6-27b": "выделение памяти",
-        "google/gemma-4-26b-a4b-qat": "выделение памяти",
-        "meta/muse-glimmer": "выделение"
-      }
+      "reason": "rendered as a phrase that varies",
+      "answers": {}
     }
   }
 }

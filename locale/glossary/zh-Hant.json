@@ -1,61 +1,83 @@
 {
   "locale": "zh-Hant",
   "language": "Traditional Chinese",
-  "models": [
-    "qwen/qwen3.6-27b",
-    "google/gemma-4-26b-a4b-qat",
-    "meta/muse-glimmer"
-  ],
+  "note": "Hand-written, NOT produced by glossary.py. A three-model panel was measured against the corpus and settled the common terms well, but on contested terms it agreed only 34-56% of the time with how the locale actually renders them, and the dominant failure was picking a different native synonym rather than choosing English over native. Since the 147 translated messages already answer which synonym this locale uses, the terms are chosen from that evidence instead of from a vote. Terms under 'unresolved' are deliberately not enforced: either the corpus renders them inconsistently, or they appear too few times to establish anything.",
+  "models": [],
   "locked": {
     "heap": {
       "term": "堆",
-      "agreement": "unanimous",
-      "voters": 3
+      "agreement": "hand-written",
+      "voters": 0
     },
     "stack": {
       "term": "堆疊",
-      "agreement": "unanimous",
-      "voters": 3
+      "agreement": "hand-written",
+      "voters": 0
     },
     "caller": {
       "term": "呼叫者",
-      "agreement": "unanimous",
-      "voters": 3
+      "agreement": "hand-written",
+      "voters": 0
     },
     "callee": {
       "term": "被呼叫者",
-      "agreement": "unanimous",
-      "voters": 3
+      "agreement": "hand-written",
+      "voters": 0
     },
     "borrow": {
       "term": "借用",
-      "agreement": "unanimous",
-      "voters": 3
+      "agreement": "hand-written",
+      "voters": 0
     },
     "move": {
       "term": "移動",
-      "agreement": "unanimous",
-      "voters": 3
+      "agreement": "hand-written",
+      "voters": 0
+    },
+    "pointee": {
+      "term": "所指",
+      "agreement": "hand-written",
+      "voters": 0
     },
     "closure": {
       "term": "閉包",
-      "agreement": "unanimous",
-      "voters": 3
+      "agreement": "hand-written",
+      "voters": 0
+    },
+    "lambda": {
+      "term": "lambda",
+      "agreement": "hand-written",
+      "voters": 0
+    },
+    "scope": {
+      "term": "作用域",
+      "agreement": "hand-written",
+      "voters": 0
     },
     "allocation": {
       "term": "配置",
-      "agreement": "unanimous",
-      "voters": 3
+      "agreement": "hand-written",
+      "voters": 0
     },
     "pointer": {
       "term": "指標",
-      "agreement": "unanimous",
-      "voters": 3
+      "agreement": "hand-written",
+      "voters": 0
+    },
+    "by-value": {
+      "term": "傳值",
+      "agreement": "hand-written",
+      "voters": 0
+    },
+    "destructor": {
+      "term": "解構子",
+      "agreement": "hand-written",
+      "voters": 0
     },
     "alignment": {
       "term": "對齊",
-      "agreement": "unanimous",
-      "voters": 3
+      "agreement": "hand-written",
+      "voters": 0
     }
   },
   "forbidden": {
@@ -74,84 +96,24 @@
   },
   "unresolved": {
     "ownership": {
-      "reason": "models disagree",
-      "answers": {
-        "qwen/qwen3.6-27b": "擁有權",
-        "google/gemma-4-26b-a4b-qat": "所有權",
-        "meta/muse-glimmer": "所有權"
-      }
+      "reason": "split between the noun 所有權 and the verb 擁有",
+      "answers": {}
     },
     "sink": {
-      "reason": "models disagree",
-      "answers": {
-        "qwen/qwen3.6-27b": "匯流",
-        "google/gemma-4-26b-a4b-qat": "接收端",
-        "meta/muse-glimmer": "接收者"
-      }
+      "reason": "one use; no established rendering to enforce",
+      "answers": {}
     },
     "decay": {
-      "reason": "models disagree",
-      "answers": {
-        "qwen/qwen3.6-27b": "衰變",
-        "google/gemma-4-26b-a4b-qat": "退化",
-        "meta/muse-glimmer": "退化"
-      }
-    },
-    "pointee": {
-      "reason": "models disagree",
-      "answers": {
-        "qwen/qwen3.6-27b": "指標所指物件",
-        "google/gemma-4-26b-a4b-qat": "指標所指對象",
-        "meta/muse-glimmer": "被指向物"
-      }
-    },
-    "lambda": {
-      "reason": "models disagree",
-      "answers": {
-        "qwen/qwen3.6-27b": "Lambda 運算式",
-        "google/gemma-4-26b-a4b-qat": "lambda",
-        "meta/muse-glimmer": "lambda"
-      }
-    },
-    "scope": {
-      "reason": "models disagree",
-      "answers": {
-        "qwen/qwen3.6-27b": "作用域",
-        "google/gemma-4-26b-a4b-qat": "範圍",
-        "meta/muse-glimmer": "作用域"
-      }
-    },
-    "by-value": {
-      "reason": "models disagree",
-      "answers": {
-        "qwen/qwen3.6-27b": "傳值",
-        "google/gemma-4-26b-a4b-qat": "傳值",
-        "meta/muse-glimmer": "按值傳遞"
-      }
+      "reason": "one use; 退化 means degenerate, not array-to-pointer",
+      "answers": {}
     },
     "overload": {
-      "reason": "models disagree",
-      "answers": {
-        "qwen/qwen3.6-27b": "多載",
-        "google/gemma-4-26b-a4b-qat": "多載",
-        "meta/muse-glimmer": "重載"
-      }
-    },
-    "destructor": {
-      "reason": "models disagree",
-      "answers": {
-        "qwen/qwen3.6-27b": "解構子",
-        "google/gemma-4-26b-a4b-qat": "解構子",
-        "meta/muse-glimmer": "析構子"
-      }
+      "reason": "split between 重載 and 過載 across the corpus",
+      "answers": {}
     },
     "slot": {
-      "reason": "models disagree",
-      "answers": {
-        "qwen/qwen3.6-27b": "欄位",
-        "google/gemma-4-26b-a4b-qat": "欄位",
-        "meta/muse-glimmer": "槽"
-      }
+      "reason": "split between 槽位 and 儲存格 across the corpus",
+      "answers": {}
     }
   }
 }
