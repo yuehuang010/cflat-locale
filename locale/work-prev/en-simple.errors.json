@@ -1,0 +1,29 @@
+{
+  "emitwinrtslotcallbadslotarg0onarg1": {
+    "note": "an earlier attempt failed validation and was dropped; translate this one carefully, keeping every placeholder and quoted literal exactly as given"
+  },
+  "emitwinrtthinslotcal...abuiltwinrtinterface0ca118b6d5089a98": {
+    "note": "an earlier attempt failed validation and was dropped; translate this one carefully, keeping every placeholder and quoted literal exactly as given"
+  },
+  "emitwinrtthinslotcallnoslotarg0onarg1": {
+    "note": "an earlier attempt failed validation and was dropped; translate this one carefully, keeping every placeholder and quoted literal exactly as given"
+  },
+  "getorcreateprogramvt...notimplementarg1arg27eb70aa4fbb83de6": {
+    "note": "an earlier attempt failed validation and was dropped; translate this one carefully, keeping every placeholder and quoted literal exactly as given"
+  },
+  "getorcreateprogramvt...unknowninterfacearg0e4dc00542011e2b1": {
+    "note": "an earlier attempt failed validation and was dropped; translate this one carefully, keeping every placeholder and quoted literal exactly as given"
+  },
+  "getorcreatevtablearg...notimplementarg1arg280f8d3de313016d6": {
+    "note": "an earlier attempt failed validation and was dropped; translate this one carefully, keeping every placeholder and quoted literal exactly as given"
+  },
+  "getorcreatevtableunknowninterfacearg0": {
+    "note": "an earlier attempt failed validation and was dropped; translate this one carefully, keeping every placeholder and quoted literal exactly as given"
+  },
+  "gettypealignbytesnulltypepointer": {
+    "note": "an earlier attempt failed validation and was dropped; translate this one carefully, keeping every placeholder and quoted literal exactly as given"
+  },
+  "gettypesizebytesnulltypepointer": {
+    "note": "an earlier attempt failed validation and was dropped; translate this one carefully, keeping every placeholder and quoted literal exactly as given"
+  }
+}

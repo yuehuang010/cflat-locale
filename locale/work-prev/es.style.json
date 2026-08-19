@@ -1,0 +1,10 @@
+{
+  "emitwinrtslotcallbadslotarg0onarg1": {
+    "note": "'slot' should render as 'ranura' - use the required term",
+    "prior": "EmitWinrtSlotCall: slot incorrecto '{0}' en '{1}'"
+  },
+  "emitwinrtthinslotcallnoslotarg0onarg1": {
+    "note": "'slot' should render as 'ranura' - use the required term",
+    "prior": "EmitWinrtThinSlotCall: no hay slot '{0}' en '{1}'"
+  }
+}

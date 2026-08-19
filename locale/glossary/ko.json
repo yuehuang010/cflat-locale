@@ -4,58 +4,8 @@
   "note": "Hand-written, NOT produced by glossary.py. A three-model panel was measured against the corpus and settled the common terms well, but on contested terms it agreed only 34-56% of the time with how the locale actually renders them, and the dominant failure was picking a different native synonym rather than choosing English over native. Since the 147 translated messages already answer which synonym this locale uses, the terms are chosen from that evidence instead of from a vote. Terms under 'unresolved' are deliberately not enforced: either the corpus renders them inconsistently, or they appear too few times to establish anything.",
   "models": [],
   "locked": {
-    "heap": {
-      "term": "힙",
-      "agreement": "hand-written",
-      "voters": 0
-    },
-    "stack": {
-      "term": "스택",
-      "agreement": "hand-written",
-      "voters": 0
-    },
-    "caller": {
-      "term": "호출자",
-      "agreement": "hand-written",
-      "voters": 0
-    },
-    "callee": {
-      "term": "피호출자",
-      "agreement": "hand-written",
-      "voters": 0
-    },
-    "ownership": {
-      "term": "소유권",
-      "agreement": "hand-written",
-      "voters": 0
-    },
-    "move": {
-      "term": "이동",
-      "agreement": "hand-written",
-      "voters": 0
-    },
-    "sink": {
-      "term": "싱크",
-      "agreement": "hand-written",
-      "voters": 0
-    },
-    "pointee": {
-      "term": "pointee",
-      "agreement": "hand-written",
-      "voters": 0
-    },
-    "closure": {
-      "term": "클로저",
-      "agreement": "hand-written",
-      "voters": 0
-    },
-    "lambda": {
-      "term": "람다",
-      "agreement": "hand-written",
-      "voters": 0
-    },
-    "scope": {
-      "term": "스코프",
+    "alignment": {
+      "term": "정렬",
       "agreement": "hand-written",
       "voters": 0
     },
@@ -64,18 +14,33 @@
       "agreement": "hand-written",
       "voters": 0
     },
-    "pointer": {
-      "term": "포인터",
+    "borrow": {
+      "term": "대여",
       "agreement": "hand-written",
-      "voters": 0
+      "voters": 0,
+      "variants": [
+        "빌리",
+        "빌린",
+        "빌려"
+      ]
     },
     "by-value": {
       "term": "값",
       "agreement": "hand-written",
       "voters": 0
     },
-    "overload": {
-      "term": "오버로드",
+    "callee": {
+      "term": "피호출자",
+      "agreement": "hand-written",
+      "voters": 0
+    },
+    "caller": {
+      "term": "호출자",
+      "agreement": "hand-written",
+      "voters": 0
+    },
+    "closure": {
+      "term": "클로저",
       "agreement": "hand-written",
       "voters": 0
     },
@@ -84,13 +49,58 @@
       "agreement": "hand-written",
       "voters": 0
     },
-    "alignment": {
-      "term": "정렬",
+    "heap": {
+      "term": "힙",
+      "agreement": "hand-written",
+      "voters": 0
+    },
+    "lambda": {
+      "term": "람다",
+      "agreement": "hand-written",
+      "voters": 0
+    },
+    "move": {
+      "term": "이동",
+      "agreement": "hand-written",
+      "voters": 0
+    },
+    "overload": {
+      "term": "오버로드",
+      "agreement": "hand-written",
+      "voters": 0
+    },
+    "ownership": {
+      "term": "소유권",
+      "agreement": "hand-written",
+      "voters": 0
+    },
+    "pointee": {
+      "term": "pointee",
+      "agreement": "hand-written",
+      "voters": 0
+    },
+    "pointer": {
+      "term": "포인터",
+      "agreement": "hand-written",
+      "voters": 0
+    },
+    "scope": {
+      "term": "스코프",
+      "agreement": "hand-written",
+      "voters": 0
+    },
+    "sink": {
+      "term": "싱크",
       "agreement": "hand-written",
       "voters": 0
     },
     "slot": {
       "term": "슬롯",
+      "agreement": "hand-written",
+      "voters": 0
+    },
+    "stack": {
+      "term": "스택",
       "agreement": "hand-written",
       "voters": 0
     }
@@ -110,10 +120,6 @@
     ]
   },
   "unresolved": {
-    "borrow": {
-      "reason": "verb inflects (빌려오기, 빌리므로) and Hangul is matched exactly",
-      "answers": {}
-    },
     "decay": {
       "reason": "one use; 붕괴 means collapse, not array-to-pointer",
       "answers": {}

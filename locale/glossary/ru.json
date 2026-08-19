@@ -27,7 +27,11 @@
     "borrow": {
       "term": "заимствование",
       "agreement": "hand-written",
-      "voters": 0
+      "voters": 0,
+      "variants": [
+        "заимствует",
+        "заимствуя"
+      ]
     },
     "ownership": {
       "term": "владение",

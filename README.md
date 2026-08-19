@@ -68,7 +68,8 @@ python3 orchestrate.py --langs ja,fr \
 | `--style-rounds` | 2 | rounds of automatic repair for warnings (jargon, sentence case, stray quotes, glossary drift) |
 | `--cross-rounds` | 2 | cross-model repair rounds (see below) |
 | `--step-timeout` | 1800 | seconds one translate/verify step may take before it is killed |
-| `--skip-glossary` / `--skip-verify` / `--skip-cross` / `--skip-style` | off | skip a phase |
+| `--skip-verify` / `--skip-cross` / `--skip-style` | off | skip a phase |
+| `--build-glossary` | off | run the glossary panel for locales that have none |
 | `--skip-preflight` | off | do not check the server and models before starting |
 | `--no-swap` | off | never load/unload models |
 
@@ -117,11 +118,14 @@ one thing unanimity cannot filter. Writing the terms by hand against the corpus 
 enforceable count from 99 to 137. See
 [LESSONS §16](LESSONS.md#16-the-glossary-is-hand-written-because-a-vote-cannot-pick-a-synonym).
 
-**`orchestrate.py` runs this automatically** for any locale that has no glossary file, so a
-fresh clone needs no separate step. If the panel produces nothing the pipeline **stops** —
-translating without a glossary is not a degraded run but an unchecked one, since the strict
-heap/stack check is skipped and the locale still reports clean. `--skip-glossary` proceeds
-anyway and says so.
+**`orchestrate.py` skips this phase by default.** The nine shipped glossaries are
+hand-written and committed, so the panel has nothing to add: running it unasked would spend
+three model loads to overwrite a reviewed file with a vote, which is how heap/stack came to be
+inverted in the first place. Pass `--build-glossary` for a locale that genuinely has none.
+When it does run and the panel produces nothing, the pipeline **stops** — translating without
+a glossary is not a degraded run but an unchecked one, since the strict heap/stack check is
+skipped and the locale still reports clean. A run without the flag says plainly which locales
+have no glossary and that their checks are off.
 
 Terminology is a closed set, so it can be settled once and then enforced forever. **Commit
 `locale/glossary/` rather than regenerating it**: which terms are locked decides which
@@ -134,6 +138,13 @@ to show for it in a diff.
 Terms that fail unanimity are recorded as `unresolved` and simply not enforced, with no
 retry — which is why `de` has no locked `stack` and `es` no locked `heap`, leaving each able
 to catch a heap/stack inversion in only one direction.
+
+A locked term may carry `variants`: extra accepted renderings for a stem the matcher cannot
+reach by trimming, since `term_present` matches a prefix rather than conjugating. German
+*leihen* becomes *geliehen*, Russian *заимствование* becomes *заимствует*, and Korean is
+matched exactly, so every inflected form has to be listed there. Without them the check
+reports correct translations as missing terms — and for `ko` it is what makes `borrow`
+lockable at all.
 
 ### translate.py
 

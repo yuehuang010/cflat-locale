@@ -1,0 +1,38 @@
+{
+  "callthroughafunction...sitetopassthepointee5550b0e566872e76": {
+    "note": "sentence starts lower case: 'write' - capitalize the first letter of that sentence; change nothing else",
+    "prior": "call through a function value: cannot pass a pointer as argument {0}. that parameter takes a copy, and the compiler does not read through the pointer for you. write '*' at the call site to pass the value the pointer points at."
+  },
+  "calltoarg0arg1cannot...sitetopassthepointee20812a9d00c778b2": {
+    "note": "sentence starts lower case: 'that', 'write' - capitalize the first letter of that sentence; change nothing else",
+    "prior": "call to '{0}.{1}': cannot pass a '{2}' to parameter '{3}' of type '{4}'. that parameter takes a copy, and the compiler does not read through the pointer for you. write '{5}' at the call site to pass the value the pointer points at."
+  },
+  "calltoarg0arg1parame...itharg6atthecallsitedf072eae06a105ca": {
+    "note": "sentence starts lower case: 'take' - capitalize the first letter of that sentence; change nothing else",
+    "prior": "call to '{0}.{1}': parameter {2} '{3}' has type '{4}' and the argument has {5}. the compiler does not take the address for you. take its address with '{6}' at the call site."
+  },
+  "heapauditheapauditen...cannotinstrumentmainfc56369fd43948ec": {
+    "note": "sentence starts lower case: 'the', 'the' - capitalize the first letter of that sentence; change nothing else",
+    "prior": "--heap-audit: the HeapAudit.enable and reportLeaks functions were not linked. the diagnostic/heap_audit.cb import failed. the compiler cannot instrument main."
+  },
+  "implicitinttoboolcon...akenarrowingexplicite9917fc29c162ecc": {
+    "note": "sentence starts lower case: 'use' - capitalize the first letter of that sentence; change nothing else",
+    "prior": "you are returning an int as a bool. use '!= 0' to make the conversion clear."
+  },
+  "importpackagenugetar...ainonlyhhpphhheaders72f905a6637813d5": {
+    "note": "sentence starts lower case: 'that' - capitalize the first letter of that sentence; change nothing else",
+    "prior": "the package '{0}' has a group with more than one file. that group can only contain .h, .hpp, or .hh headers."
+  },
+  "importpackagenugetar...ifconstwindowsimport789d452e554d7842": {
+    "note": "sentence starts lower case: 'wrap' - capitalize the first letter of that sentence; change nothing else",
+    "prior": "you can only import the WinRT metadata for '{0}' when targeting Windows. wrap the import in 'if const (__WINDOWS__) { import ...; }'."
+  },
+  "interfacearg0collide...facecannotshareanamedce86607c550ad90": {
+    "note": "sentence starts lower case: 'rename' - capitalize the first letter of that sentence; change nothing else",
+    "prior": "the interface '{0}' has the same name as the WinMD alias 'using {1} = {2};'. rename one of them, because a WinMD type and a CFlat interface cannot share a name"
+  },
+  "noccompilerdrivercla...otcompilecsourcearg076e7e322a4cb5cfa": {
+    "note": "sentence starts lower case: 'cannot' - capitalize the first letter of that sentence; change nothing else",
+    "prior": "no C compiler found. cannot compile the C source '{0}'."
+  }
+}

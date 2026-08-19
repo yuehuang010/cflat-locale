@@ -446,7 +446,11 @@ def glossary_diff(english, translated, glossary):
     vocabulary = {info["term"] for info in locked.values()}
     problems = []
     for term, info in sorted(locked.items()):
-        if not re.search(r"\b%s\b" % re.escape(term), prose, re.I):
+        # English inflects too, and 'if the callee only borrows' is as much a use of borrow
+        # as 'a borrow of storage' is. Matching the bare word missed those messages entirely,
+        # so a locale could leave the term untranslated there and no check would say so - the
+        # same \w{0,3} tolerance term_consistency_diff already uses on this side.
+        if not re.search(r"\b%s\w{0,3}\b" % re.escape(term), prose, re.I):
             continue
         want = info["term"]
         # An English word that is itself the accepted rendering (e.g. 'lambda' kept as-is)
@@ -455,8 +459,12 @@ def glossary_diff(english, translated, glossary):
             continue
 
         severity = "error" if term in strict else "warn"
-        masked = _mask_longer(translated, want, vocabulary)
-        if not term_present(masked, want):
+        # Stemming handles regular inflection, but not a stem that changes shape: German
+        # leihen becomes geliehen in the passive, and no prefix of 'leihen' matches that.
+        # A locked entry may therefore list extra accepted forms, so the check tests the
+        # rendering rather than the spelling of one principal part.
+        accepted = [want] + list(info.get("variants") or [])
+        if not any(term_present(_mask_longer(translated, w, vocabulary), w) for w in accepted):
             problems.append((severity, "'%s' should render as '%s'" % (term, want)))
 
         for bad in forbidden.get(term, []):

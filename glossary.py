@@ -161,6 +161,9 @@ def ask_terms(model, lang, base_url, timeout, stats):
         reasoning_effort=REASONING_EFFORT,
         seed=42,
         response_format=schema,
+        # One short word or phrase per term. Uncapped, a model that loops runs to the context
+        # limit; 48 tokens a term is far more than any answer needs, even in CJK.
+        max_tokens=48 * len(TERMS),
     )
     out = extract_json_object(reply)
     return {t: str(v).strip() for t, v in out.items() if t in TERMS and str(v).strip()}

@@ -37,7 +37,10 @@
     "move": {
       "term": "déplacement",
       "agreement": "hand-written",
-      "voters": 0
+      "voters": 0,
+      "variants": [
+        "déplacer"
+      ]
     },
     "sink": {
       "term": "puits",

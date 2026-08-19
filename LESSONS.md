@@ -472,3 +472,47 @@ builds both sides of caller/callee from 呼び出し: the callee is 被呼び出
 records the pair as deliberately dropped. Likewise `de` and `it` keep *heap* and *stack* in
 English, and `glossary_diff` skips a term whose rendering equals the source — so those pairs
 were never live, and the old files claimed a protection that could not fire.
+
+## 17. What a cold retranslation found that an incremental one could not
+
+Regenerating all ten locales from scratch, one at a time, surfaced four defects that had been
+sitting in the pipeline. None of them were translation mistakes.
+
+**An unbounded reply is a stall, not a slow answer.** `review_batch` was the one model call in
+the repo without a `max_tokens` ceiling. A verify pass costs ~230 completion tokens for a
+six-message batch; left uncapped, one gemma request generated 32K and turned a 54-second phase
+into eleven minutes. Every other call site had a cap and a comment explaining why. The reviewer
+was missed because it returns verdicts rather than text, and it never looked like a decoder.
+
+**A cap alone trades a hang for a hole.** With the ceiling in place the runaway reply came back
+as `unterminated JSON object`, and the batch — five healthy verdicts included — was dropped.
+The run reported `147 → 141 reviewed`, printed `INCOMPLETE REVIEW`, and published anyway. A
+batch fails as a unit even when one message provoked it, so failure now halves the batch and
+retries the pieces; only a message that fails alone is given up on.
+
+**Stemming is not inflection.** `term_present` trims a word to a prefix, which covers Russian
+case endings and German compounds but not a stem that changes shape: *leihen* → *geliehen*,
+*заимствование* → *заимствует*. Correct German and Russian were reported as missing terms,
+and the first instinct — that the cold run had regressed — was wrong twice before it was
+right once. A locked entry can now list `variants`, and the check tests the rendering rather
+than one principal part. That same mechanism then made `ko` *borrow* lockable at all, which it
+had not been: Hangul is matched exactly, so each inflected form had to be listed, and until
+they could be, nothing stopped a run from coining 빌로우 — a phonetic transliteration that is
+not a Korean word — in five messages.
+
+**A check that only reads one side reads half the evidence.** `glossary_diff` matched the
+English term as a bare word, so *"if the callee only borrows"* was not a use of *borrow* and no
+locale could be faulted for what it did there. `term_consistency_diff` had used `\w{0,3}` on
+that side all along. Widening it surfaced four findings across the corpus that no check had
+ever been able to see.
+
+**For a same-language locale, "identical to English" is the defect.** `untranslated` was
+report-only on the grounds that an already-plain message is often best left alone — true for a
+translation, wrong for `en-simple`, whose entire job is the rewrite. It shipped 25 untranslated
+messages, six more than the run before it, including *switch expression must be an integer
+type*, which an earlier run had simplified to *whole number type*. Making the warning
+repairable only where the glossary says `same_language` took it to 0.
+
+The regeneration itself cleared all 25 glossary findings across the nine translated locales.
+But the findings were the reason to run it, not the value of it: what the run actually bought
+was four checker defects that no amount of re-translating would have fixed.

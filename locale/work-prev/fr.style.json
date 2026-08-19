@@ -1,0 +1,6 @@
+{
+  "cannotmovetheoverali...heelementtypeinstead37678af4b62532f7": {
+    "note": "'move' should render as 'déplacement' - use the required term",
+    "prior": "impossible de déplacer le tampon sur-aligné '{0}' ('{1}') dans le paramètre '{2}' de '{3}' : cet alignement est une propriété de l'allocation, pas du type, donc l'appelé ne peut pas le récupérer. Déclarez le paramètre '{4}' afin que l'alignement du bloc soit enregistré, ou sur-alignez le TYPE D'ÉLÉMENT à la place."
+  }
+}

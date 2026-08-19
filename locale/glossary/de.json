@@ -27,7 +27,10 @@
     "borrow": {
       "term": "leihen",
       "agreement": "hand-written",
-      "voters": 0
+      "voters": 0,
+      "variants": [
+        "geliehen"
+      ]
     },
     "ownership": {
       "term": "Eigentum",

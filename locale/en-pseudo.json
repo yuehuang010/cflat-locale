@@ -6,6 +6,12 @@
       "int main()",
       "int main(int argc, char** argv)"
     ],
+    "arg0isagenerictypety...xpectsarg1arg2egarg3a467eacbee1a674c": [
+      "MyClass",
+      "1 type parameter",
+      "T",
+      "MyClass<int>"
+    ],
     "arg0msvclibdirectory...componentisinstalled740fffb28d2f2687": [
       "--asan"
     ],
@@ -489,6 +495,15 @@
     "arg0failedtoinstallp...sssymbolresolverarg1fc80b8f9f6712b7c": [
       "--run",
       "llvm::toString(gen.takeError())"
+    ],
+    "arg0isagenerictypety...xpectsarg1arg2egarg3a467eacbee1a674c": [
+      "resolvedTypeName",
+      "count",
+      "parameterNames",
+      "resolvedTypeName + \"<\" + exampleArgs + \">\""
+    ],
+    "arg0isneverused": [
+      "cand.name"
     ],
     "arg0msvclibdirectory...componentisinstalled740fffb28d2f2687": [
       "--asan"
@@ -979,6 +994,9 @@
       "candParamItr->VariableName",
       "move"
     ],
+    "functionarg0isneverused": [
+      "cand.name"
+    ],
     "getorcreateprogramvt...notimplementarg1arg27eb70aa4fbb83de6": [
       "structName",
       "ifaceName",
@@ -1117,6 +1135,9 @@
     "unknowntypearg0": [
       "resolvedTypeName"
     ],
+    "unusedimportarg0": [
+      "fname"
+    ],
     "winrtarg0arg1returns...unkdoesnotsupportyet6980a2c1fe3cfc1f": [
       "className",
       "m.Name"
@@ -1162,6 +1183,8 @@
     "arg0failedtocreatejitarg1": "{0}: failed to create JIT: {1}",
     "arg0failedtodefinearg1arg2": "{0}: failed to define {1}: {2}",
     "arg0failedtoinstallp...sssymbolresolverarg1fc80b8f9f6712b7c": "{0}: failed to install process symbol resolver: {1}",
+    "arg0isagenerictypety...xpectsarg1arg2egarg3a467eacbee1a674c": "'{0}' is a generic type; type arguments are required (expects {1}: {2}), e.g. {3}",
+    "arg0isneverused": "'{0}' is never used",
     "arg0msvclibdirectory...componentisinstalled740fffb28d2f2687": "{0}: MSVC lib directory not found, cannot locate the asan runtime (clang_rt.asan_dynamic). Ensure Visual Studio with the C++ AddressSanitizer component is installed.",
     "arg0noarg1functiontoexecute": "{0}: no '{1}' function to execute.",
     "arg0onmacosrequirest...itinstalloneandretrye35e64f15dcf4410": "{0} on macOS requires the AddressSanitizer runtime from Xcode or the Command Line Tools (the SDK-free harvested-stub link cannot supply it); install one and retry.",
@@ -1243,6 +1266,7 @@
     "failedtodeploypriarg0toarg1arg2": "failed to deploy pri '{0}' to '{1}': {2}",
     "failedtodeployprisou...cearg0nolongerexistscc21702a8363e3dc": "failed to deploy pri: source '{0}' no longer exists",
     "functionarg0hasnoove...efunctionpointertype8d562b0f9fbd458d": "function '{0}' has no overload matching the '{1}' modifiers required by parameter '{2}' - '{3}' is part of the function-pointer type",
+    "functionarg0isneverused": "function '{0}' is never used",
     "getorcreateprogramvt...notimplementarg1arg27eb70aa4fbb83de6": "GetOrCreateProgramVTable: '{0}' does not implement '{1}::{2}'",
     "getorcreateprogramvt...unknowninterfacearg0e4dc00542011e2b1": "GetOrCreateProgramVTable: unknown interface '{0}'",
     "getorcreatevtablearg...notimplementarg1arg280f8d3de313016d6": "GetOrCreateVTable: '{0}' does not implement '{1}::{2}'",
@@ -1286,6 +1310,7 @@
     "unknownoperationarg0": "unknown operation '{0}'",
     "unknownparentinterfacearg0": "unknown parent interface: '{0}'",
     "unknowntypearg0": "unknown type '{0}'",
+    "unusedimportarg0": "unused import '{0}'",
     "windowssdkvisualstud...ationbutwerenotfound94074d79622a7b60": "Windows SDK / Visual Studio build tools are required for this build configuration but were not found.",
     "winrtarg0arg1returns...unkdoesnotsupportyet6980a2c1fe3cfc1f": "[winrt] '{0}::{1}' returns a struct via the sret ABI, which the WinRT thunk does not support yet",
     "winrtarg0arg1sugarne...tantiatedimportcomcb9be3328c7b2b468d": "[winrt] '{0}::{1}' sugar needs HResult<{2}> instantiated (import \"com.cb\")",
@@ -1301,55 +1326,61 @@
       "LLVMBackend_WinRT.cpp:1662"
     ],
     "arg0arg1mustbearg2or...obeexecutedinprocess28e30d1abeb98a2b": [
-      "LLVMBackend_EmitAndLink.cpp:1108"
+      "LLVMBackend_EmitAndLink.cpp:1573"
     ],
     "arg0asanruntimedllar...sssanitizercomponent4c29a1f95801007b": [
-      "LLVMBackend_EmitAndLink.cpp:1372"
+      "LLVMBackend_EmitAndLink.cpp:1837"
     ],
     "arg0asanruntimeimpor...ntforthismsvctoolsetc5e9e50ae7d9edfe": [
-      "LLVMBackend_EmitAndLink.cpp:1344"
+      "LLVMBackend_EmitAndLink.cpp:1809"
     ],
     "arg0couldnotdetecthostmachinearg1": [
-      "LLVMBackend_EmitAndLink.cpp:1131"
+      "LLVMBackend_EmitAndLink.cpp:1596"
     ],
     "arg0couldnotfindarg1arg2": [
-      "LLVMBackend_EmitAndLink.cpp:1280"
+      "LLVMBackend_EmitAndLink.cpp:1745"
     ],
     "arg0couldnotloadimportedcobjectarg1arg2": [
-      "LLVMBackend_EmitAndLink.cpp:1246"
+      "LLVMBackend_EmitAndLink.cpp:1711"
     ],
     "arg0couldnotreadimportedcobjectarg1arg2": [
-      "LLVMBackend_EmitAndLink.cpp:1238"
+      "LLVMBackend_EmitAndLink.cpp:1703"
     ],
     "arg0expectsarg1typeargumentsgotarg2": [
       "LLVMBackend_WinRT.cpp:774"
     ],
     "arg0failedtoaddmoduletojitarg1": [
-      "LLVMBackend_EmitAndLink.cpp:1264"
+      "LLVMBackend_EmitAndLink.cpp:1729"
     ],
     "arg0failedtocopyasan...llarg1nexttoarg2arg3ea3156f7991b47b3": [
-      "LLVMBackend_EmitAndLink.cpp:960"
+      "LLVMBackend_EmitAndLink.cpp:1425"
     ],
     "arg0failedtocreatejitarg1": [
-      "LLVMBackend_EmitAndLink.cpp:1180"
+      "LLVMBackend_EmitAndLink.cpp:1645"
     ],
     "arg0failedtodefinearg1arg2": [
-      "LLVMBackend_EmitAndLink.cpp:1224"
+      "LLVMBackend_EmitAndLink.cpp:1689"
     ],
     "arg0failedtoinstallp...sssymbolresolverarg1fc80b8f9f6712b7c": [
-      "LLVMBackend_EmitAndLink.cpp:1208"
+      "LLVMBackend_EmitAndLink.cpp:1673"
+    ],
+    "arg0isagenerictypety...xpectsarg1arg2egarg3a467eacbee1a674c": [
+      "LLVMBackend_Lookup.cpp:285"
+    ],
+    "arg0isneverused": [
+      "LspServer.cpp:1943"
     ],
     "arg0msvclibdirectory...componentisinstalled740fffb28d2f2687": [
-      "LLVMBackend_EmitAndLink.cpp:1328"
+      "LLVMBackend_EmitAndLink.cpp:1793"
     ],
     "arg0noarg1functiontoexecute": [
-      "LLVMBackend_EmitAndLink.cpp:1088"
+      "LLVMBackend_EmitAndLink.cpp:1553"
     ],
     "arg0onmacosrequirest...itinstalloneandretrye35e64f15dcf4410": [
-      "LLVMBackend_EmitAndLink.cpp:428"
+      "LLVMBackend_EmitAndLink.cpp:893"
     ],
     "arg0programarguments...arearg3toreceivetheme5d8489038a4ceae": [
-      "LLVMBackend_EmitAndLink.cpp:1114"
+      "LLVMBackend_EmitAndLink.cpp:1579"
     ],
     "arg0returncannotmixa...ndarg2infunctionarg3f056caa4cdfd26c2": [
       "LLVMBackend_StateAndImports.cpp:119"
@@ -1371,7 +1402,7 @@
       "MainListener_Declarations.cpp:2326"
     ],
     "arg0staticinitializerexecutionfailedarg1": [
-      "LLVMBackend_EmitAndLink.cpp:1272"
+      "LLVMBackend_EmitAndLink.cpp:1737"
     ],
     "argumentforinterface...hasnoresolvedstorage7ebcdaffd59e5355": [
       "LLVMBackend_Interfaces.cpp:1219"
@@ -1380,7 +1411,7 @@
       "LLVMBackend_CInterop.cpp:401"
     ],
     "callthroughafunction...sitetopassthepointee5550b0e566872e76": [
-      "LLVMBackend_ControlFlowAndFunctions.cpp:434"
+      "LLVMBackend_ControlFlowAndFunctions.cpp:435"
     ],
     "calltoarg0arg1cannot...retheparameterasarg67031961b50e1c046": [
       "LLVMBackend_WinRT.cpp:2238"
@@ -1476,7 +1507,7 @@
       "LLVMBackend_Overloads.cpp:1117"
     ],
     "cannotpassarg0tothea...erexplicitlywitharg685f9bb80ecf24438": [
-      "LLVMBackend_ControlFlowAndFunctions.cpp:419"
+      "LLVMBackend_ControlFlowAndFunctions.cpp:420"
     ],
     "cannotpassarg0tothev...icitlywitharg6egarg797ac9bd8fa8f5479": [
       "LLVMBackend_Overloads.cpp:1304"
@@ -1551,10 +1582,10 @@
       "LLVMBackend_Interfaces.cpp:998"
     ],
     "conditionmustbeascal...0compareitexplicitly2f08e69bff57b7fb": [
-      "LLVMBackend_ControlFlowAndFunctions.cpp:634"
+      "LLVMBackend_ControlFlowAndFunctions.cpp:635"
     ],
     "conflictingdeclarati...penfreadfwritefclose8541377e62fbb8dd": [
-      "LLVMBackend_ControlFlowAndFunctions.cpp:1056"
+      "LLVMBackend_ControlFlowAndFunctions.cpp:1057"
     ],
     "crashhandlersourcenotfoundarg0": [
       "LLVMBackend_CInterop.cpp:331"
@@ -1575,13 +1606,16 @@
       "LLVMBackend_WinRT.cpp:689"
     ],
     "failedtodeploypriarg0toarg1arg2": [
-      "LLVMBackend_EmitAndLink.cpp:1454"
+      "LLVMBackend_EmitAndLink.cpp:1919"
     ],
     "failedtodeployprisou...cearg0nolongerexistscc21702a8363e3dc": [
-      "LLVMBackend_EmitAndLink.cpp:1449"
+      "LLVMBackend_EmitAndLink.cpp:1914"
     ],
     "functionarg0hasnoove...efunctionpointertype8d562b0f9fbd458d": [
       "LLVMBackend_Overloads.cpp:1203"
+    ],
+    "functionarg0isneverused": [
+      "LspServer.cpp:1942"
     ],
     "getorcreateprogramvt...notimplementarg1arg27eb70aa4fbb83de6": [
       "LLVMBackend_Interfaces.cpp:1072"
@@ -1602,46 +1636,46 @@
       "LLVMBackend_WinRT.cpp:2583"
     ],
     "heapauditheapauditen...cannotinstrumentmainfc56369fd43948ec": [
-      "LLVMBackend_EmitAndLink.cpp:1027"
+      "LLVMBackend_EmitAndLink.cpp:1492"
     ],
     "implicitinttoboolcon...akenarrowingexplicite9917fc29c162ecc": [
       "LLVMBackend_MoveDataflow.cpp:1342"
     ],
     "importframeworkarg0i...edwhentargetingmacos87b3cf4f78248b14": [
-      "LLVMBackend_EmitAndLink.cpp:281"
+      "LLVMBackend_EmitAndLink.cpp:746"
     ],
     "importpackagenugetar...ainonlyhhpphhheaders72f905a6637813d5": [
-      "LLVMBackend_StateAndImports.cpp:1554"
+      "LLVMBackend_StateAndImports.cpp:1561"
     ],
     "importpackagenugetar...ifconstwindowsimport789d452e554d7842": [
-      "LLVMBackend_StateAndImports.cpp:1690"
+      "LLVMBackend_StateAndImports.cpp:1697"
     ],
     "importpackagenugetar...mdimportonitsownlinece2e623666d2dd94": [
-      "LLVMBackend_StateAndImports.cpp:1546"
+      "LLVMBackend_StateAndImports.cpp:1553"
     ],
     "importpackagenugetar...metadataaresupported3370cb2239fb3868": [
-      "LLVMBackend_StateAndImports.cpp:1721"
+      "LLVMBackend_StateAndImports.cpp:1728"
     ],
     "importpackagenugetco...ybedeployedperoutputa7f56436a9b7721b": [
-      "LLVMBackend_StateAndImports.cpp:1507"
+      "LLVMBackend_StateAndImports.cpp:1514"
     ],
     "importpackagenugethe...helayoutisunexpected4c1e71153de5c0d4": [
-      "LLVMBackend_StateAndImports.cpp:1677"
+      "LLVMBackend_StateAndImports.cpp:1684"
     ],
     "importpackagenugethe...inapackagenugetgroup9f9f2fa9ca53a44d": [
-      "LLVMBackend_StateAndImports.cpp:1637"
+      "LLVMBackend_StateAndImports.cpp:1644"
     ],
     "importpackagenugetme...nmddirsofpackagearg1c11a3139d60ff884": [
-      "LLVMBackend_StateAndImports.cpp:1715"
+      "LLVMBackend_StateAndImports.cpp:1722"
     ],
     "importpackagenugetpr...ecursivesearchofarg34ee84adfe70135be": [
-      "LLVMBackend_StateAndImports.cpp:1497"
+      "LLVMBackend_StateAndImports.cpp:1504"
     ],
     "importpackagevcpkghe...einstallisincomplete15726db706d2e602": [
-      "LLVMBackend_StateAndImports.cpp:1394"
+      "LLVMBackend_StateAndImports.cpp:1401"
     ],
     "importpackagevcpkgpo...ltoletcflatinstallitab4c62772d38fab4": [
-      "LLVMBackend_StateAndImports.cpp:1387"
+      "LLVMBackend_StateAndImports.cpp:1394"
     ],
     "interfacearg0collide...facecannotshareanamedce86607c550ad90": [
       "LLVMBackend_Interfaces.cpp:121"
@@ -1665,7 +1699,7 @@
       "LLVMBackend_Overloads.cpp:1337"
     ],
     "redefinitionofarg0th...areoneoverloadnottwod3edf872df7d2d1d": [
-      "LLVMBackend_ControlFlowAndFunctions.cpp:1232"
+      "LLVMBackend_ControlFlowAndFunctions.cpp:1233"
     ],
     "reflectfailedtocreatefunctionforarg0": [
       "LLVMBackend_WinRT.cpp:2820"
@@ -1683,13 +1717,13 @@
       "LLVMBackend_WinRT.cpp:2780"
     ],
     "runcflatinitforthefi...imetofinishsettingup781292498c2143fa": [
-      "LLVMBackend_EmitAndLink.cpp:814"
+      "LLVMBackend_EmitAndLink.cpp:1279"
     ],
     "simdelementtypemustb...rarg4foramaskgotarg580538da9e2d1ea22": [
-      "LLVMBackend_Lookup.cpp:272"
+      "LLVMBackend_Lookup.cpp:312"
     ],
     "switchexpressionmustbeanintegertype": [
-      "LLVMBackend_ControlFlowAndFunctions.cpp:595"
+      "LLVMBackend_ControlFlowAndFunctions.cpp:596"
     ],
     "unknownfunctionarg0": [
       "LLVMBackend_Overloads.cpp:719"
@@ -1704,16 +1738,19 @@
       "LLVMBackend_WinRT.cpp:2693"
     ],
     "unknownoperationarg0": [
-      "LLVMBackend_EmitAndLink.cpp:1491"
+      "LLVMBackend_EmitAndLink.cpp:1956"
     ],
     "unknownparentinterfacearg0": [
       "LLVMBackend_Interfaces.cpp:146"
     ],
     "unknowntypearg0": [
-      "LLVMBackend_Lookup.cpp:251"
+      "LLVMBackend_Lookup.cpp:291"
+    ],
+    "unusedimportarg0": [
+      "LspServer.cpp:2029"
     ],
     "windowssdkvisualstud...ationbutwerenotfound94074d79622a7b60": [
-      "LLVMBackend_EmitAndLink.cpp:816"
+      "LLVMBackend_EmitAndLink.cpp:1281"
     ],
     "winrtarg0arg1returns...unkdoesnotsupportyet6980a2c1fe3cfc1f": [
       "LLVMBackend_WinRT.cpp:455"

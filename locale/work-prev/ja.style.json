@@ -1,0 +1,6 @@
+{
+  "gettypesizebytesnulltypepointer": {
+    "note": "'pointer' should render as 'ポインタ' - use the required term",
+    "prior": "GetTypeSizeBytes: null type pointer"
+  }
+}

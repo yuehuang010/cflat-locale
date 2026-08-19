@@ -47,6 +47,20 @@ from translate import (  # reuse the transport + parsing helpers
     term_consistency_diff,
 )
 
+
+def review_max_tokens(batch_size):
+    """A generous ceiling on a review reply, sized from measured usage.
+
+    A verdict is three short fields per message, and a healthy 6-message batch completes in
+    ~230 completion tokens. Left uncapped, a reviewer that falls into a repetition loop runs
+    to the per-slot context limit instead - one observed gemma request generated 32K tokens
+    for a batch that should have cost 230, stalling the phase for minutes. The cap below
+    leaves roughly 5x headroom over measured usage, so it never truncates a real verdict; its
+    only job is to end a degenerate decode early. A truncated reply fails to parse, and
+    run_batch already logs that batch and reviews the rest of the file.
+    """
+    return 256 + 160 * max(1, batch_size)
+
 # Reviewers return an object per message, not a string, so the response schema must say so.
 REVIEW_SCHEMA = json_schema_format(
     "review",
@@ -188,6 +202,7 @@ def review_batch(items, language, base_url, model, temperature, timeout, json_mo
         stats=stats,
         reasoning_effort=reasoning_effort,
         response_format=REVIEW_SCHEMA,
+        max_tokens=review_max_tokens(len(items)),
     )
     out = extract_json_object(reply)
     if not isinstance(out, dict):
@@ -408,10 +423,17 @@ def main():
             state_lock = threading.Lock()
             batches = [todo[i : i + args.batch] for i in range(0, len(todo), args.batch)]
 
-            def run_batch(index_and_batch, model=model, scores=scores, stats=stats, lock=state_lock):
-                i, batch = index_and_batch
+            def review_or_split(batch, i, model, stats):
+                """Review a batch; on failure, halve it and review the pieces.
+
+                A batch fails as a unit even when only one message provoked it - a reply that
+                hits the token ceiling mid-object loses the verdicts for its five healthy
+                neighbours too, and those messages then go unreviewed while the run still
+                publishes. Splitting isolates the offender: the halves that parse are kept, and
+                only a single message that fails on its own is given up on.
+                """
                 try:
-                    got = review_batch(
+                    return review_batch(
                         batch,
                         language,
                         args.base_url,
@@ -426,9 +448,20 @@ def main():
                                        if args.lang in SIMPLIFY_LANGS else SYSTEM_PROMPT),
                     )
                 except Exception as exc:  # noqa: BLE001 - review the rest of the file anyway
-                    stats.bump("failures")
-                    print("  !! batch at %d failed: %s" % (i, exc), file=sys.stderr)
-                    return
+                    if len(batch) == 1:
+                        stats.bump("failures")
+                        print("  !! message %s failed: %s" % (batch[0][0], exc), file=sys.stderr)
+                        return {}
+                    print("  .. batch at %d failed (%s), splitting %d message(s)"
+                          % (i, exc, len(batch)), file=sys.stderr)
+                    half = len(batch) // 2
+                    got = review_or_split(batch[:half], i, model, stats)
+                    got.update(review_or_split(batch[half:], i + half, model, stats))
+                    return got
+
+            def run_batch(index_and_batch, model=model, scores=scores, stats=stats, lock=state_lock):
+                i, batch = index_and_batch
+                got = review_or_split(batch, i, model, stats)
 
                 for key, english, translated in batch:
                     verdict = got.get(key)

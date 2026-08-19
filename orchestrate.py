@@ -5,7 +5,7 @@
 
 Phases:
   0. preflight - the server answers and every model id is served, before any work starts
-  1. glossary  - panel of models agrees on terminology (skipped if already built)
+  1. glossary  - skipped by default; --build-glossary runs the panel for a locale with none
   2. translate - one model translates every language, repairing until checks pass
   2b. style    - repairable warnings are fed back to the same model
   3. verify    - one reviewer model scores every language
@@ -49,6 +49,8 @@ REPAIRABLE_WARNINGS = {"jargon", "sentencecase", "strayquote", "glossary", "quot
 # the finding; this adds what to do about it, which is the part a bare error code lacks.
 WARNING_ADVICE = {
     "jargon": "reword that in plain English; keep every placeholder and quoted token exactly as it is",
+    "untranslated": "you returned the English unchanged - rewrite it in plainer words, keeping every "
+                    "placeholder and quoted token exactly as it is",
     "sentencecase": "capitalize the first letter of that sentence; change nothing else",
     "strayquote": "remove the quotes you added around that placeholder - single quotes mean code",
     "glossary": "use the required term",
@@ -241,9 +243,18 @@ def repairable(lang, out_dir, glossary_dir):
         if key not in tr:
             continue
         notes = []
+        # In a same-language locale the whole job is the rewrite, so a message that comes
+        # back byte-identical means the simplifier did nothing - the one place where
+        # 'untranslated' is a defect rather than the correct answer for an already-plain
+        # message. A cold run left 25 messages identical where the previous one left 19,
+        # including 'switch expression must be an integer type', which had been simplified
+        # to 'whole number type' before and is exactly what this locale exists to produce.
+        repairable = set(REPAIRABLE_WARNINGS)
+        if (glossary or {}).get("same_language"):
+            repairable.add("untranslated")
         for severity, kind, detail in check_message(english, tr[key], True, glossary,
                                                     examples.get(key)):
-            if severity != "warn" or kind not in REPAIRABLE_WARNINGS:
+            if severity != "warn" or kind not in repairable:
                 continue
             advice = WARNING_ADVICE.get(kind)
             notes.append("%s - %s" % (detail, advice) if advice else detail)
@@ -379,7 +390,15 @@ def main():
                          "stray quotes, glossary drift)")
     ap.add_argument("--skip-style", action="store_true",
                     help="report style warnings instead of feeding them back")
-    ap.add_argument("--skip-glossary", action="store_true")
+    # The shipped glossaries are hand-written and committed, so building one is the rare,
+    # deliberate case rather than the default. Running the panel unasked would spend three
+    # model loads to overwrite a reviewed file with a vote - which is how heap/stack got
+    # inverted in the first place. glossary.py refuses to touch a hand-written file, so this
+    # flag only ever reaches a locale that genuinely has none.
+    ap.add_argument("--build-glossary", action="store_true",
+                    help="run the glossary panel for locales that have no glossary file")
+    ap.add_argument("--skip-glossary", action="store_true",
+                    help="accepted for compatibility; skipping is now the default")
     ap.add_argument("--skip-verify", action="store_true")
     ap.add_argument("--skip-cross", action="store_true",
                     help="do not re-translate reviewer-flagged messages with the other model")
@@ -418,7 +437,7 @@ def main():
     # ---- phase 0: preflight -------------------------------------------------
     if not args.skip_preflight:
         needed = [args.translator, args.reviewer]
-        if not args.skip_glossary and any(
+        if args.build_glossary and any(
                 not os.path.exists(os.path.join(args.glossary_dir, "%s.json" % L)) for L in langs):
             needed += [m.strip() for m in args.glossary_panel.split(",") if m.strip()]
         if not preflight(sorted(set(needed)), args.base_url):
@@ -434,7 +453,7 @@ def main():
 
     # ---- phase 1: glossary -------------------------------------------------
     missing = [L for L in langs if not os.path.exists(os.path.join(args.glossary_dir, "%s.json" % L))]
-    if missing and not args.skip_glossary:
+    if missing and args.build_glossary:
         print("\n### phase 1: glossary panel for %s" % ", ".join(missing))
         # glossary.py does its own model-outer loop internally.
         # One call covers every model and every language, including its own model loads, so it
@@ -454,14 +473,16 @@ def main():
             print("!! refusing to continue: those locales would be translated with the "
                   "heap/stack check silently disabled and would still report clean.",
                   file=sys.stderr)
-            print("!! fix the panel, or pass --skip-glossary to proceed deliberately.",
+            print("!! fix the panel, or drop --build-glossary to proceed deliberately.",
                   file=sys.stderr)
             return 1
     elif missing:
-        # --skip-glossary with nothing on disk: allowed, but it must not read as "all present".
+        # No glossary on disk and none asked for: allowed, but it must not read as "all
+        # present". Name the flag that would build one.
         print("\n### phase 1: glossary SKIPPED - %d locale(s) have none: %s"
               % (len(missing), ", ".join(missing)))
         print("   glossary checks are off for those; heap/stack inversions will not be caught.")
+        print("   pass --build-glossary to run the panel for them.")
     else:
         print("\n### phase 1: glossary - %d present, nothing to build" % len(langs))
 
