@@ -545,3 +545,71 @@ Two consequences fell out of the scan rather than being designed:
   typing, and the compiler will read it as the start of a placeholder. The check skips any
   message whose English still has a stray brace, so a source string that predates the
   escaping is not held to a rule it breaks itself.
+
+---
+
+## 19. An open reply schema is satisfied by one property
+
+The batch protocol sends `{"0": {...}, "1": {...}}` and asks for `{"0": "...", "1": "..."}`
+back, with `response_format` set to a strict JSON schema. The schema was
+`{"type": "object", "additionalProperties": {"type": "string"}}` — which an object with **one**
+property satisfies. Grammar-constrained decoding is free to close the brace after the first
+entry, and with short strings the model does exactly that: a batch of 8 VS Code UI strings
+came back as `{"0": "chaîne de module autonome {0}"}` and the other seven were re-sent one
+request at a time.
+
+Nothing reported a defect. Every message was translated correctly in the end, the placeholder
+audit was clean, and the only visible symptom was `requests: 8 ok` for 8 messages and a pile
+of `empty: no translation on first try, retry 1 ok` warnings — which read as model flakiness,
+not as a schema that permitted the reply.
+
+The fix is to name the ids the batch actually sent: `properties` for each, `required` for all
+of them, `additionalProperties: false`. The short reply becomes ungrammatical rather than
+merely disappointing, and the same batch returns 8/8 in one request.
+
+The compiler corpus was paying this too, less visibly — a probe there returned a malformed
+`"/0"` key, which is the same decoding running loose. Long diagnostic prose apparently gives
+the model enough momentum to keep going where a three-word UI string does not, so the corpus
+that exposed the bug was not the corpus that had it worst; it was the one where the model had
+the least reason to continue.
+
+---
+
+## 20. What a colon does to a translator, and four fixes that did not work
+
+Russian shipped `$(watch) {0} view: кэшировано` — *view* left in English — while translating
+*view* in the three other messages that use it. The mechanism is that the words before a
+mid-string colon read as a label to be preserved: given `view: cached` alone the model
+returns `view: кэшировано`, translating only the half after the colon.
+
+It is deterministic across seeds, so re-running does not surface it and a CLEAN pipeline run
+ships it. It is also **contextual**: the production batch put two `cflat: ...` strings next to
+it, where keeping the word before the colon is correct, and that adjacency is enough. In a
+batch of descriptive labels the same model translates it, 3/3 seeds.
+
+Four fixes were measured on a harness that reproduces production batching, scoring Russian for
+the defect and German for collateral damage:
+
+- **Tell the model a colon is not a label.** The rule named `Register: {0}` as its example.
+  German for *Register* is *Register*, so an instruction to translate it left only a wrong
+  word to move to: `Registrieren:`, the verb, 3/3 seeds. Fixed one language by breaking
+  another.
+- **Say it more carefully** — name `cflat:` as the exception and add "keep the spelling if it
+  is already correct". Russian got *worse*: 3 leftovers instead of 2.
+- **Partition the batch** so product-prefixed strings do not sit with descriptive labels. No
+  effect, because `cflat view refresh:` does not start with `cflat:` and stayed in the batch.
+- **Another model.** `gemma-4-26b` was worse (3); `qwen3.8-27b` was identical (2) — and it
+  translates the same string correctly when sent alone, which is what makes the batch, not
+  the model, the thing at fault.
+
+Two checks were prototyped and rejected on their numbers, not on taste: widening
+`term_consistency_diff` to any prose word needs the minority threshold at 0.40 to see this at
+all, and then reports 17 findings of which ~16 are keywords legitimately left in English; a
+check aimed at the colon position specifically reports 24, dominated by the `cflat:` prefix in
+Japanese. A check that cries wolf about the product name in every message is worse than the
+defect it is hunting.
+
+So it is documented in Known gaps and left alone. The lesson is not about colons: it is that
+**batch composition is an input to the translation**, and nothing in the pipeline treats it as
+one. Messages are batched by source order, so which neighbours a string gets is an accident of
+where the compiler happened to emit it.

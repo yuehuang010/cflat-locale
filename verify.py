@@ -36,6 +36,8 @@ from translate import (  # reuse the transport + parsing helpers
     LOCALE_DIR,
     SIMPLIFY_LANGS,
     SOURCE,
+    brace_rule,
+    set_dialect,
     REASONING_EFFORT,
     Stats,
     chat,
@@ -87,9 +89,7 @@ judge how the result reads. The samples are CONTEXT ONLY - they are never part o
 translation, and "tr" must keep its {{0}}-style placeholders rather than the sample values. \
 Do not fault "tr" for not containing them.
 
-A doubled brace is an escaped literal brace: "{{{{ptr,len}}}}" is the text "{{ptr,len}}" the \
-reader sees, not a placeholder. It must stay doubled in "tr"; do not report it as a defect \
-and do not "fix" it to a single brace.
+{braces}
 
 Score 1-5:
   5 = accurate and natural
@@ -130,9 +130,7 @@ judge how the result reads. The samples are CONTEXT ONLY - they are never part o
 message, and "tr" must keep its {{0}}-style placeholders rather than the sample values. Do \
 not fault "tr" for not containing them.
 
-A doubled brace is an escaped literal brace: "{{{{ptr,len}}}}" is the text "{{ptr,len}}" the \
-reader sees, not a placeholder. It must stay doubled in "tr"; do not report it as a defect \
-and do not "fix" it to a single brace.
+{braces}
 
 These words are correct in "tr" and must NOT be reported as jargon: heap, stack, pointer, \
 function, parameter, argument, type, array, variable, scope, copy, move, allocate, free.
@@ -180,7 +178,8 @@ def mechanical_checks(src_messages, tr_messages, glossary=None, examples=None):
 
 
 def review_batch(items, language, base_url, model, temperature, timeout, json_mode=True, stats=None,
-                 reasoning_effort=REASONING_EFFORT, examples=None, system_prompt=None):
+                 reasoning_effort=REASONING_EFFORT, examples=None, comments=None,
+                 system_prompt=None):
     """items: list of (key, en, tr). Returns dict key -> {s, n, f}.
 
     Sample arguments are attached as "a" when the source provides them. Without them the
@@ -196,12 +195,16 @@ def review_batch(items, language, base_url, model, temperature, timeout, json_mo
         sample = (examples or {}).get(key)
         if sample:
             entry["a"] = sample
+        note = (comments or {}).get(key)
+        if note:
+            entry["c"] = note
         payload[str(n)] = entry
     reply = chat(
         base_url,
         model,
         [
-            {"role": "system", "content": (system_prompt or SYSTEM_PROMPT).format(language=language)},
+            {"role": "system", "content": (system_prompt or SYSTEM_PROMPT).format(
+                language=language, braces=brace_rule("review"))},
             {"role": "user", "content": compact(payload)},
         ],
         temperature,
@@ -375,6 +378,9 @@ def main():
         src_doc = json.load(f)
     src_messages = src_doc["messages"]
     examples = src_doc.get("argumentExamples") or {}
+    # Braces mean different things in different formats; the source doc says which.
+    set_dialect(src_doc.get("format") or "cflat")
+    comments = src_doc.get("comments") or {}
     glossary = None if args.no_glossary else load_glossary(args.lang, args.glossary_dir)
     with open(tr_path, encoding="utf-8") as f:
         tr_messages = json.load(f)["messages"]
@@ -452,6 +458,7 @@ def main():
                         stats=stats,
                         reasoning_effort=args.reasoning_effort,
                         examples=examples,
+                        comments=comments,
                         system_prompt=(SIMPLIFY_SYSTEM_PROMPT
                                        if args.lang in SIMPLIFY_LANGS else SYSTEM_PROMPT),
                     )

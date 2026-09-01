@@ -36,6 +36,7 @@ import time
 import urllib.request
 
 from translate import (DEFAULT_BASE_URL, LOCALE_DIR, SOURCE, check_message, errors_of,
+                       set_dialect,
                        describe, load_glossary)
 
 # Warnings a translator can actually act on if it is told about them, and that a human
@@ -198,15 +199,16 @@ def ensure_only(model, enabled=True):
         print("-- loaded in %.0fs" % (time.time() - t0), flush=True)
 
 
-def outstanding(lang, out_dir, glossary_dir):
+def outstanding(lang, out_dir, glossary_dir, source=None):
     """Keys still failing validation, so the repair loop knows whether to run again."""
     path = os.path.join(out_dir, "%s.json" % lang)
     if not os.path.exists(path):
         return None
-    with open(SOURCE, encoding="utf-8") as f:
+    with open(source or SOURCE, encoding="utf-8") as f:
         doc = json.load(f)
     src = doc["messages"]
     examples = doc.get("argumentExamples") or {}
+    set_dialect(doc.get("format") or "cflat")
     with open(path, encoding="utf-8") as f:
         tr = json.load(f)["messages"]
     glossary = load_glossary(lang, glossary_dir)
@@ -221,7 +223,7 @@ def outstanding(lang, out_dir, glossary_dir):
     return bad
 
 
-def repairable(lang, out_dir, glossary_dir):
+def repairable(lang, out_dir, glossary_dir, source=None):
     """Keys carrying a warning worth a second attempt, as a ready-to-use feedback dict.
 
     This is the pass a human used to do by hand: read the report, notice the leftover jargon
@@ -232,9 +234,10 @@ def repairable(lang, out_dir, glossary_dir):
     path = os.path.join(out_dir, "%s.json" % lang)
     if not os.path.exists(path):
         return {}
-    with open(SOURCE, encoding="utf-8") as f:
+    with open(source or SOURCE, encoding="utf-8") as f:
         doc = json.load(f)
     src, examples = doc["messages"], doc.get("argumentExamples") or {}
+    set_dialect(doc.get("format") or "cflat")
     with open(path, encoding="utf-8") as f:
         tr = json.load(f)["messages"]
     glossary = load_glossary(lang, glossary_dir)
@@ -297,7 +300,7 @@ def style_repair(py, lang, model, rounds, args, done):
     """
     sent = {}
     for rnd in range(1, rounds + 1):
-        found = repairable(lang, args.work_dir, args.glossary_dir)
+        found = repairable(lang, args.work_dir, args.glossary_dir, args.source)
         # A warning that comes back word-for-word identical after a rewrite attempt is one
         # this model cannot fix, and re-sending it burns a round per locale forever.
         found = {k: v for k, v in found.items() if sent.get(k) != v["note"]}
@@ -307,13 +310,13 @@ def style_repair(py, lang, model, rounds, args, done):
         fb = os.path.join(args.work_dir, "%s.style.json" % lang)
         with open(fb, "w", encoding="utf-8") as f:
             json.dump(found, f, ensure_ascii=False, indent=2)
-        run([py, os.path.join(HERE, "translate.py"), "--lang", lang,
+        run([py, os.path.join(HERE, "translate.py"), "--lang", lang, "--source", args.source,
              "--batch", str(args.batch), "--concurrency", str(args.concurrency),
              "--model", model, "--out-dir", args.work_dir,
              "--glossary-dir", args.glossary_dir, "--feedback", fb])
         sent.update({k: v["note"] for k, v in found.items()})
         done.setdefault(lang, set()).update(found)
-    left = repairable(lang, args.work_dir, args.glossary_dir)
+    left = repairable(lang, args.work_dir, args.glossary_dir, args.source)
     if left:
         print("   %s: %d message(s) still carry a style warning (not blocking)"
               % (lang, len(left)))
@@ -379,6 +382,9 @@ def main():
         "--glossary-panel",
         default="qwen/qwen3.6-27b,google/gemma-4-26b-a4b-qat,meta/muse-glimmer",
     )
+    ap.add_argument("--source", default=SOURCE,
+                    help="source of truth: en-pseudo.json, or a doc written by an adapter "
+                         "such as vscode_bundle.py")
     ap.add_argument("--out-dir", default=OUTPUT_DIR, help="publish dir: final locale JSON only")
     ap.add_argument("--work-dir", default=WORK_DIR, help="staging dir for intermediates")
     ap.add_argument("--glossary-dir", default=GLOSSARY_DIR)
@@ -494,11 +500,11 @@ def main():
         print("\n-- %s" % lang)
         extra = []
         for attempt in range(1, args.repair_rounds + 1):
-            run([py, os.path.join(HERE, "translate.py"), "--lang", lang,
+            run([py, os.path.join(HERE, "translate.py"), "--lang", lang, "--source", args.source,
                  "--batch", str(args.batch), "--concurrency", str(args.concurrency),
                  "--model", args.translator, "--out-dir", args.work_dir,
                  "--glossary-dir", args.glossary_dir] + extra)
-            bad = outstanding(lang, args.work_dir, args.glossary_dir) or {}
+            bad = outstanding(lang, args.work_dir, args.glossary_dir, args.source) or {}
             if not bad:
                 print("   %s clean after round %d" % (lang, attempt))
                 break
@@ -515,7 +521,7 @@ def main():
                               ensure_ascii=False, indent=2)
                 extra = ["--feedback", fb]
                 drop_failing(lang, args.work_dir, bad)
-        summary[lang] = outstanding(lang, args.work_dir, args.glossary_dir) or {}
+        summary[lang] = outstanding(lang, args.work_dir, args.glossary_dir, args.source) or {}
 
     # ---- phase 2b: style repair --------------------------------------------
     # Mechanical ERRORS are handled above; this loop answers the repairable WARNINGS - leftover
@@ -530,7 +536,7 @@ def main():
             style_repair(py, lang, args.translator, args.style_rounds, args, style)
             # A rewrite is validated before it is written, so this cannot introduce a
             # mechanical error - but it can leave a key missing if every attempt was rejected.
-            summary[lang] = outstanding(lang, args.work_dir, args.glossary_dir) or {}
+            summary[lang] = outstanding(lang, args.work_dir, args.glossary_dir, args.source) or {}
 
     # ---- phase 3: verify ---------------------------------------------------
     # verify.py's exit code carries a distinction worth keeping: 0 clean, 1 issues found,
@@ -542,7 +548,7 @@ def main():
         print("\n### phase 3: verify (%s)" % args.reviewer)
         ensure_only(args.reviewer, swap)
         for lang in langs:
-            review[lang] = run([py, os.path.join(HERE, "verify.py"), "--lang", lang,
+            review[lang] = run([py, os.path.join(HERE, "verify.py"), "--lang", lang, "--source", args.source,
                  "--batch", str(args.batch), "--concurrency", str(args.concurrency),
                  "--model", args.reviewer, "--translated-by", args.translator,
                  # Without this the verify phase checks against the DEFAULT glossary dir while
@@ -605,7 +611,7 @@ def main():
                 with open(fb, "w", encoding="utf-8") as f:
                     json.dump(found, f, ensure_ascii=False, indent=2)
                 print("   %s: %d message(s)" % (lang, len(found)))
-                run([py, os.path.join(HERE, "translate.py"), "--lang", lang,
+                run([py, os.path.join(HERE, "translate.py"), "--lang", lang, "--source", args.source,
                      "--batch", str(args.batch), "--concurrency", str(args.concurrency),
                      "--model", rewriter, "--out-dir", args.work_dir,
                      "--glossary-dir", args.glossary_dir, "--feedback", fb])
@@ -619,7 +625,7 @@ def main():
                     json.dump(sorted(found), f)
                 # A SEPARATE report: the phase-3 report is the reviewer's, and overwriting it
                 # with a partial second-opinion pass would destroy the scores it holds.
-                review[lang] = run([py, os.path.join(HERE, "verify.py"), "--lang", lang,
+                review[lang] = run([py, os.path.join(HERE, "verify.py"), "--lang", lang, "--source", args.source,
                                     "--batch", str(args.batch), "--concurrency", str(args.concurrency),
                                     "--model", checker, "--translated-by", rewriter,
                                     "--glossary-dir", args.glossary_dir,
@@ -630,7 +636,7 @@ def main():
             # Mechanical validity is still the gate - a rewrite that breaks a placeholder is
             # worse than the wording it fixed, so re-run the same check phase 2 used.
             for lang in work:
-                summary[lang] = outstanding(lang, args.work_dir, args.glossary_dir) or {}
+                summary[lang] = outstanding(lang, args.work_dir, args.glossary_dir, args.source) or {}
             last_model = checker
 
     # ---- phase 5: recover messages the translator could not produce ---------
@@ -650,11 +656,11 @@ def main():
         fb = os.path.join(args.work_dir, "%s.errors.json" % lang)
         with open(fb, "w", encoding="utf-8") as f:
             json.dump(error_feedback(lang, args.work_dir, bad), f, ensure_ascii=False, indent=2)
-        run([py, os.path.join(HERE, "translate.py"), "--lang", lang,
+        run([py, os.path.join(HERE, "translate.py"), "--lang", lang, "--source", args.source,
              "--batch", "1", "--concurrency", str(args.concurrency),
              "--model", last_model, "--out-dir", args.work_dir,
              "--glossary-dir", args.glossary_dir, "--feedback", fb])
-        still = outstanding(lang, args.work_dir, args.glossary_dir) or {}
+        still = outstanding(lang, args.work_dir, args.glossary_dir, args.source) or {}
         recovered[lang] = len(bad) - len(still)
         summary[lang] = still
         print("   %s: recovered %d, %d still unresolved" % (lang, recovered[lang], len(still)))
@@ -669,7 +675,7 @@ def main():
         print("\n### phase 6: style repair after cross-repair (%s)" % last_model)
         for lang in sorted(set(repaired) | set(recovered)):
             style_repair(py, lang, last_model, args.style_rounds, args, style)
-            summary[lang] = outstanding(lang, args.work_dir, args.glossary_dir) or {}
+            summary[lang] = outstanding(lang, args.work_dir, args.glossary_dir, args.source) or {}
 
     # ---- publish -----------------------------------------------------------
     # A locale is copied out only once it passes validation, so a failed run leaves the
@@ -706,7 +712,7 @@ def main():
     for lang in langs:
         bad = summary.get(lang) or {}
         rc = review.get(lang)
-        left = repairable(lang, args.work_dir, args.glossary_dir)
+        left = repairable(lang, args.work_dir, args.glossary_dir, args.source)
         # Mechanical failures block; a broken review does not block publishing (the
         # translation may be perfectly good and the reviewer simply died) but it must never
         # be reported as a pass, so it still fails the run.

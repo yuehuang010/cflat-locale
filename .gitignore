@@ -3,6 +3,8 @@
 
 # staging: partial files, reports, provenance, feedback
 locale/work/
+# the same for a corpus the adapter feeds in, e.g. a VS Code bundle
+locale/*/work/
 
 # locale/output/ is deliberately NOT ignored. The published files are what ships, and a run
 # only writes one after it passes validation - so the diff of a locale is the record of what

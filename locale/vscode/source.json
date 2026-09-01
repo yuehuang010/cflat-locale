@@ -1,0 +1,392 @@
+{
+  "locale": "en",
+  "format": "vscode",
+  "origin": [
+    {
+      "kind": "bundle",
+      "path": "/Users/felixhuang/source/cflat-compiler/vscode-extension/l10n/bundle.l10n.json",
+      "messages": 62
+    },
+    {
+      "kind": "nls",
+      "path": "/Users/felixhuang/source/cflat-compiler/vscode-extension/package.nls.json",
+      "messages": 22
+    }
+  ],
+  "messages": {
+    "1 call site/A source location where a function is called, not a website.": "1 call site",
+    "{0} call sites/Source locations where a function is called, not websites.": "{0} call sites",
+    "1 site/Short for \"call site\" - a place a function is called from.Appears in a one-line CodeLens above the function, so keep it short.": "1 site",
+    "{0} sites/Short for \"call sites\" - places a function is called from.Appears in a one-line CodeLens above the function, so keep it short.": "{0} sites",
+    "1 function/Counts the functions a body was copied into by inlining.": "1 function",
+    "{0} functions/Counts the functions a body was copied into by inlining.": "{0} functions",
+    "1 instr/Abbreviation of \"machine instruction\".Keep the abbreviation short - it sits in a one-line CodeLens.": "1 instr",
+    "{0} instr/Abbreviation of \"machine instructions\".Keep the abbreviation short - it sits in a one-line CodeLens.": "{0} instr",
+    "1 spill/Register allocation term: a value the compiler had to write out to the stack because no CPU register was free.Use the established term in your language, not \"spill\" as in a spilled liquid.": "1 spill",
+    "{0} spills/Register allocation term: values the compiler had to write out to the stack because no CPU register was free.Use the established term in your language, not \"spill\" as in a spilled liquid.": "{0} spills",
+    "1 reload/Register allocation term: reading a spilled value back from the stack into a CPU register.The counterpart of \"spill\".": "1 reload",
+    "{0} reloads/Register allocation term: reading spilled values back from the stack into CPU registers.The counterpart of \"spill\".": "{0} reloads",
+    "inlined/The optimizer replaced a call with a copy of the called function's body.": "inlined",
+    "not inlined - too costly/The optimizer judged the function too large to copy into the caller.": "not inlined - too costly",
+    "never inlined - {0}/{0} is an English reason supplied by the LLVM optimizer and cannot be translated - leave the placeholder alone.": "never inlined - {0}",
+    "never inlined/The function can never be inlined, whatever its size.": "never inlined",
+    "not inlined - {0}/{0} is an English reason supplied by the LLVM optimizer and cannot be translated - leave the placeholder alone.": "not inlined - {0}",
+    "**Inlined here** at -O{0}/Heading of the hover shown on a call the optimizer inlined.Rendered as Markdown: ** ** makes text bold - keep the markers attached to the text they wrap.-O0 / -O1 / -O2 is a compiler optimization-level flag. Never translate it and never separate the O from its digit.": "**Inlined here** at -O{0}",
+    "Also on this line:/Introduces the calls on the same source line that were NOT inlined.": "Also on this line:",
+    "inlined at {0}/{0} is an already-formatted count such as \"3 call sites\".": "inlined at {0}",
+    "inlined at {0} of {1}/{0} is a bare number and {1} an already-formatted count such as \"3 call sites\".Reads as \"inlined at 2 of 3 call sites\".": "inlined at {0} of {1}",
+    "**{0}** - {1} (-O{2})/{0} is a function name (never translate it), {1} an inlining summary.Rendered as Markdown: ** ** makes text bold - keep the markers attached to the text they wrap.-O0 / -O1 / -O2 is a compiler optimization-level flag. Never translate it and never separate the O from its digit.": "**{0}** - {1} (-O{2})",
+    "- line {0}: {1}/Markdown list item. {0} is a source line number, {1} an inlining decision.Keep the leading \"- \", it is what makes the list render.": "- line {0}: {1}",
+    "No standalone copy of this function survived optimization./The optimizer copied the body into every caller and emitted no separate function.": "No standalone copy of this function survived optimization.",
+    "**{0}** at -O{1}/Heading of the function-detail hover. {0} is a function name.Rendered as Markdown: ** ** makes text bold - keep the markers attached to the text they wrap.-O0 / -O1 / -O2 is a compiler optimization-level flag. Never translate it and never separate the O from its digit.": "**{0}** at -O{1}",
+    "No code emitted - the optimizer inlined or removed this function./Replaces the size counters when nothing was emitted for the function.": "No code emitted - the optimizer inlined or removed this function.",
+    "- Function size: {0} bytes/Size of this function's machine code in the object file.Markdown list item - keep the leading \"- \", it is what makes the list render.": "- Function size: {0} bytes",
+    "- Machine instructions: {0}/Count of CPU instructions emitted for this function.Markdown list item - keep the leading \"- \", it is what makes the list render.": "- Machine instructions: {0}",
+    "- Stack frame: {0} bytes/Stack space this function reserves for its locals and spills.Markdown list item - keep the leading \"- \", it is what makes the list render.": "- Stack frame: {0} bytes",
+    "- Register: {0}, {1}/Register allocator counters; {0} and {1} arrive already formatted, e.g. \"2 spills\" and \"1 reload\".Markdown list item - keep the leading \"- \", it is what makes the list render.": "- Register: {0}, {1}",
+    "_The individual call sites are not available for this function._/Shown when the body was inlined somewhere but the call sites cannot be listed.Rendered as Markdown: _ _ makes text italic - keep the markers attached to the text they wrap.": "_The individual call sites are not available for this function._",
+    "cflat: line {0} produced no IR - showing the nearest emitted line {1}/Status bar message. IR = LLVM Intermediate Representation; keep \"IR\" as-is.{0} and {1} are source line numbers.": "cflat: line {0} produced no IR - showing the nearest emitted line {1}",
+    "cflat: line {0} produced no assembly - showing the nearest emitted line {1}/Status bar message. \"assembly\" means the emitted machine-code listing.{0} and {1} are source line numbers.": "cflat: line {0} produced no assembly - showing the nearest emitted line {1}",
+    "$(watch) {0} view: cached/$(watch) is a VS Code icon token, not text. Leave it exactly as written, including the parentheses.{0} is a view label such as \"IR\" or \"asm -O2\", produced by the extension and not translated.": "$(watch) {0} view: cached",
+    "cflat view served from the response cache/Status bar tooltip: the shown output was reused, not recomputed.": "cflat view served from the response cache",
+    "$(watch) {0} view: {1}ms/$(watch) is a VS Code icon token, not text. Leave it exactly as written, including the parentheses.{0} is a view label such as \"IR\" or \"asm -O2\", produced by the extension and not translated.ms = milliseconds.": "$(watch) {0} view: {1}ms",
+    "cflat view refresh: analyze {0}ms + emit {1}ms (analysis reused)/Status bar tooltip. ms = milliseconds.\"analysis reused\" means the previous parse was still valid.": "cflat view refresh: analyze {0}ms + emit {1}ms (analysis reused)",
+    "cflat view refresh: analyze {0}ms + emit {1}ms/Status bar tooltip. ms = milliseconds.": "cflat view refresh: analyze {0}ms + emit {1}ms",
+    "cflat: cflat.executablePath is not set. Set it in Settings to enable debugging./cflat.executablePath is a settings identifier - never translate it.\"Settings\" is the VS Code settings editor; use its localized name.": "cflat: cflat.executablePath is not set. Set it in Settings to enable debugging.",
+    "cflat: compiling {0}.../Progress message. {0} is a source file name.": "cflat: compiling {0}...",
+    "cflat: failed to launch compiler ({0})./{0} is an operating-system error message, already in English.": "cflat: failed to launch compiler ({0}).",
+    "cflat: compile failed. See \"cflat Language Server\" output for details./\"cflat Language Server\" is the name of an output panel - translate it the same way everywhere or leave it as-is.": "cflat: compile failed. See \"cflat Language Server\" output for details.",
+    "Show {0}/Link label in a hover. {0} arrives already formatted, e.g. \"3 call sites\".Clicking the link lists those call sites.": "Show {0}",
+    "Show IR/Link label. IR = LLVM Intermediate Representation; keep \"IR\" as-is.": "Show IR",
+    "Show assembly/Link label. \"assembly\" means the emitted machine-code listing.": "Show assembly",
+    "optimized away - inlined into {0}/No standalone copy of the function was emitted; its body was copied into its callers.{0} arrives already formatted, e.g. \"3 sites\".Appears in a one-line CodeLens above a function, so keep it short.": "optimized away - inlined into {0}",
+    "optimized away/The optimizer emitted no code for this function.Appears in a one-line CodeLens above a function, so keep it short.": "optimized away",
+    "{0} B stack/B = bytes. Stack space reserved by the function.Appears in a one-line CodeLens above a function, so keep it short.": "{0} B stack",
+    "inlined into {0}/{0} arrives already formatted, e.g. \"3 sites\".Appears in a one-line CodeLens above a function, so keep it short.": "inlined into {0}",
+    "no size information/Shown when the server reported no counters at all.Appears in a one-line CodeLens above a function, so keep it short.": "no size information",
+    "{0} at -O{1}/{0} is a function name (never translate it).-O0 / -O1 / -O2 is a compiler optimization-level flag. Never translate it and never separate the O from its digit.": "{0} at -O{1}",
+    "No code emitted (inlined or removed)/CodeLens tooltip line for a function the optimizer did not emit.": "No code emitted (inlined or removed)",
+    "Function size: {0} bytes/Size of this function's machine code in the object file.": "Function size: {0} bytes",
+    "Machine instructions: {0}/Count of CPU instructions emitted for this function.": "Machine instructions: {0}",
+    "Stack frame: {0} bytes/Stack space this function reserves for its locals and spills.": "Stack frame: {0} bytes",
+    "Register: {0}, {1}/Register allocator counters; both arrive already formatted, e.g. \"2 spills\" and \"1 reload\".": "Register: {0}, {1}",
+    "Body inlined into {0}/{0} arrives formatted, e.g. \"3 functions\".": "Body inlined into {0}",
+    "Click for the full detail, including every inline decision/Last line of the CodeLens tooltip; clicking opens a fuller hover.": "Click for the full detail, including every inline decision",
+    "cflat: optimization info updated at -O{0}/-O0 / -O1 / -O2 is a compiler optimization-level flag. Never translate it and never separate the O from its digit.": "cflat: optimization info updated at -O{0}",
+    "cflat: could not collect optimization info - {0}/{0} is an error message from the language server, already in English.": "cflat: could not collect optimization info - {0}",
+    "cflat: optimization info is disabled. Enable cflat.optimizationInfo.enable first./cflat.optimizationInfo.enable is a settings identifier - never translate it.": "cflat: optimization info is disabled. Enable cflat.optimizationInfo.enable first.",
+    "cflat Language Server started/Status bar message. \"cflat\" is the product name - never translate it.": "cflat Language Server started",
+    "extension.displayName": "cflat Language Support",
+    "extension.description": "Syntax highlighting, diagnostics, and completions for cflat C dialect",
+    "cflat.runDiagnostics.title": "cflat: Run Diagnostics on Current File",
+    "cflat.showLlvmIr.title": "CFlat: Show LLVM IR",
+    "cflat.showAssembly.title": "CFlat: Show Assembly",
+    "cflat.showOptimizationInfo.title": "CFlat: Refresh Optimization Info",
+    "cflat.toggleOptimizationInfo.title": "CFlat: Toggle Optimization Info",
+    "cflat.showOutput.title": "cflat: Show Language Server Output",
+    "cflat.restartServer.title": "cflat: Restart Language Server",
+    "cflat.executablePath.description": "Path to the cflat compiler executable (cflat.exe on Windows, cflat on macOS/Linux). Leave empty to auto-detect the path recorded by 'cflat --init' in ~/.cflat/compiler_path.txt. Set this to override auto-detection. Changes take effect immediately (no reload required).",
+    "cflat.enableDiagnostics.description": "Run the cflat compiler on save and show errors/warnings inline.",
+    "cflat.diagnosticDelay.description": "Milliseconds to wait after a change before re-running diagnostics.",
+    "cflat.optimizationInfo.enable.description": "Show a CodeLens above each function with what the optimizer did to it (instruction count, size, stack frame, spills, inlining). Running the optimizer is not free, so this refreshes only on save and on 'CFlat: Refresh Optimization Info' - never while you type.",
+    "cflat.optimizationInfo.inlineAnnotations.description": "Mark inlining in the code itself: a dim marker after each call the optimizer inlined, and after the definition of each function that was inlined somewhere. Hover a marker for the callee and what the optimizer decided. Requires cflat.optimizationInfo.enable, and refreshes on the same schedule as the CodeLens. Calls that were NOT inlined are left unmarked.",
+    "cflat.optimizationInfo.optLevel.description": "Optimization level the CodeLens figures are measured at. This is independent of how your project is actually built; the level is shown in every lens.",
+    "cflat.debug.program.description": "Path to the .cb source file to compile and debug.",
+    "cflat.debug.args.description": "Command-line arguments passed to the compiled program.",
+    "cflat.debug.cwd.description": "Working directory for the compiled program. Defaults to the directory of the output .exe.",
+    "cflat.debug.stopAtEntry.description": "Break on entry to main.",
+    "cflat.debug.console.description": "Where to host the program's stdio.",
+    "cflat.debug.snippet.label": "cflat: Run current file",
+    "cflat.debug.snippet.description": "Compile and debug the active .cb file with cppvsdbg."
+  },
+  "comments": {
+    "1 call site/A source location where a function is called, not a website.": [
+      "A source location where a function is called, not a website."
+    ],
+    "{0} call sites/Source locations where a function is called, not websites.": [
+      "Source locations where a function is called, not websites."
+    ],
+    "1 site/Short for \"call site\" - a place a function is called from.Appears in a one-line CodeLens above the function, so keep it short.": [
+      "Short for \"call site\" - a place a function is called from.",
+      "Appears in a one-line CodeLens above the function, so keep it short."
+    ],
+    "{0} sites/Short for \"call sites\" - places a function is called from.Appears in a one-line CodeLens above the function, so keep it short.": [
+      "Short for \"call sites\" - places a function is called from.",
+      "Appears in a one-line CodeLens above the function, so keep it short."
+    ],
+    "1 function/Counts the functions a body was copied into by inlining.": [
+      "Counts the functions a body was copied into by inlining."
+    ],
+    "{0} functions/Counts the functions a body was copied into by inlining.": [
+      "Counts the functions a body was copied into by inlining."
+    ],
+    "1 instr/Abbreviation of \"machine instruction\".Keep the abbreviation short - it sits in a one-line CodeLens.": [
+      "Abbreviation of \"machine instruction\".",
+      "Keep the abbreviation short - it sits in a one-line CodeLens."
+    ],
+    "{0} instr/Abbreviation of \"machine instructions\".Keep the abbreviation short - it sits in a one-line CodeLens.": [
+      "Abbreviation of \"machine instructions\".",
+      "Keep the abbreviation short - it sits in a one-line CodeLens."
+    ],
+    "1 spill/Register allocation term: a value the compiler had to write out to the stack because no CPU register was free.Use the established term in your language, not \"spill\" as in a spilled liquid.": [
+      "Register allocation term: a value the compiler had to write out to the stack because no CPU register was free.",
+      "Use the established term in your language, not \"spill\" as in a spilled liquid."
+    ],
+    "{0} spills/Register allocation term: values the compiler had to write out to the stack because no CPU register was free.Use the established term in your language, not \"spill\" as in a spilled liquid.": [
+      "Register allocation term: values the compiler had to write out to the stack because no CPU register was free.",
+      "Use the established term in your language, not \"spill\" as in a spilled liquid."
+    ],
+    "1 reload/Register allocation term: reading a spilled value back from the stack into a CPU register.The counterpart of \"spill\".": [
+      "Register allocation term: reading a spilled value back from the stack into a CPU register.",
+      "The counterpart of \"spill\"."
+    ],
+    "{0} reloads/Register allocation term: reading spilled values back from the stack into CPU registers.The counterpart of \"spill\".": [
+      "Register allocation term: reading spilled values back from the stack into CPU registers.",
+      "The counterpart of \"spill\"."
+    ],
+    "inlined/The optimizer replaced a call with a copy of the called function's body.": [
+      "The optimizer replaced a call with a copy of the called function's body."
+    ],
+    "not inlined - too costly/The optimizer judged the function too large to copy into the caller.": [
+      "The optimizer judged the function too large to copy into the caller."
+    ],
+    "never inlined - {0}/{0} is an English reason supplied by the LLVM optimizer and cannot be translated - leave the placeholder alone.": [
+      "{0} is an English reason supplied by the LLVM optimizer and cannot be translated - leave the placeholder alone."
+    ],
+    "never inlined/The function can never be inlined, whatever its size.": [
+      "The function can never be inlined, whatever its size."
+    ],
+    "not inlined - {0}/{0} is an English reason supplied by the LLVM optimizer and cannot be translated - leave the placeholder alone.": [
+      "{0} is an English reason supplied by the LLVM optimizer and cannot be translated - leave the placeholder alone."
+    ],
+    "**Inlined here** at -O{0}/Heading of the hover shown on a call the optimizer inlined.Rendered as Markdown: ** ** makes text bold - keep the markers attached to the text they wrap.-O0 / -O1 / -O2 is a compiler optimization-level flag. Never translate it and never separate the O from its digit.": [
+      "Heading of the hover shown on a call the optimizer inlined.",
+      "Rendered as Markdown: ** ** makes text bold - keep the markers attached to the text they wrap.",
+      "-O0 / -O1 / -O2 is a compiler optimization-level flag. Never translate it and never separate the O from its digit."
+    ],
+    "Also on this line:/Introduces the calls on the same source line that were NOT inlined.": [
+      "Introduces the calls on the same source line that were NOT inlined."
+    ],
+    "inlined at {0}/{0} is an already-formatted count such as \"3 call sites\".": [
+      "{0} is an already-formatted count such as \"3 call sites\"."
+    ],
+    "inlined at {0} of {1}/{0} is a bare number and {1} an already-formatted count such as \"3 call sites\".Reads as \"inlined at 2 of 3 call sites\".": [
+      "{0} is a bare number and {1} an already-formatted count such as \"3 call sites\".",
+      "Reads as \"inlined at 2 of 3 call sites\"."
+    ],
+    "**{0}** - {1} (-O{2})/{0} is a function name (never translate it), {1} an inlining summary.Rendered as Markdown: ** ** makes text bold - keep the markers attached to the text they wrap.-O0 / -O1 / -O2 is a compiler optimization-level flag. Never translate it and never separate the O from its digit.": [
+      "{0} is a function name (never translate it), {1} an inlining summary.",
+      "Rendered as Markdown: ** ** makes text bold - keep the markers attached to the text they wrap.",
+      "-O0 / -O1 / -O2 is a compiler optimization-level flag. Never translate it and never separate the O from its digit."
+    ],
+    "- line {0}: {1}/Markdown list item. {0} is a source line number, {1} an inlining decision.Keep the leading \"- \", it is what makes the list render.": [
+      "Markdown list item. {0} is a source line number, {1} an inlining decision.",
+      "Keep the leading \"- \", it is what makes the list render."
+    ],
+    "No standalone copy of this function survived optimization./The optimizer copied the body into every caller and emitted no separate function.": [
+      "The optimizer copied the body into every caller and emitted no separate function."
+    ],
+    "**{0}** at -O{1}/Heading of the function-detail hover. {0} is a function name.Rendered as Markdown: ** ** makes text bold - keep the markers attached to the text they wrap.-O0 / -O1 / -O2 is a compiler optimization-level flag. Never translate it and never separate the O from its digit.": [
+      "Heading of the function-detail hover. {0} is a function name.",
+      "Rendered as Markdown: ** ** makes text bold - keep the markers attached to the text they wrap.",
+      "-O0 / -O1 / -O2 is a compiler optimization-level flag. Never translate it and never separate the O from its digit."
+    ],
+    "No code emitted - the optimizer inlined or removed this function./Replaces the size counters when nothing was emitted for the function.": [
+      "Replaces the size counters when nothing was emitted for the function."
+    ],
+    "- Function size: {0} bytes/Size of this function's machine code in the object file.Markdown list item - keep the leading \"- \", it is what makes the list render.": [
+      "Size of this function's machine code in the object file.",
+      "Markdown list item - keep the leading \"- \", it is what makes the list render."
+    ],
+    "- Machine instructions: {0}/Count of CPU instructions emitted for this function.Markdown list item - keep the leading \"- \", it is what makes the list render.": [
+      "Count of CPU instructions emitted for this function.",
+      "Markdown list item - keep the leading \"- \", it is what makes the list render."
+    ],
+    "- Stack frame: {0} bytes/Stack space this function reserves for its locals and spills.Markdown list item - keep the leading \"- \", it is what makes the list render.": [
+      "Stack space this function reserves for its locals and spills.",
+      "Markdown list item - keep the leading \"- \", it is what makes the list render."
+    ],
+    "- Register: {0}, {1}/Register allocator counters; {0} and {1} arrive already formatted, e.g. \"2 spills\" and \"1 reload\".Markdown list item - keep the leading \"- \", it is what makes the list render.": [
+      "Register allocator counters; {0} and {1} arrive already formatted, e.g. \"2 spills\" and \"1 reload\".",
+      "Markdown list item - keep the leading \"- \", it is what makes the list render."
+    ],
+    "_The individual call sites are not available for this function._/Shown when the body was inlined somewhere but the call sites cannot be listed.Rendered as Markdown: _ _ makes text italic - keep the markers attached to the text they wrap.": [
+      "Shown when the body was inlined somewhere but the call sites cannot be listed.",
+      "Rendered as Markdown: _ _ makes text italic - keep the markers attached to the text they wrap."
+    ],
+    "cflat: line {0} produced no IR - showing the nearest emitted line {1}/Status bar message. IR = LLVM Intermediate Representation; keep \"IR\" as-is.{0} and {1} are source line numbers.": [
+      "Status bar message. IR = LLVM Intermediate Representation; keep \"IR\" as-is.",
+      "{0} and {1} are source line numbers."
+    ],
+    "cflat: line {0} produced no assembly - showing the nearest emitted line {1}/Status bar message. \"assembly\" means the emitted machine-code listing.{0} and {1} are source line numbers.": [
+      "Status bar message. \"assembly\" means the emitted machine-code listing.",
+      "{0} and {1} are source line numbers."
+    ],
+    "$(watch) {0} view: cached/$(watch) is a VS Code icon token, not text. Leave it exactly as written, including the parentheses.{0} is a view label such as \"IR\" or \"asm -O2\", produced by the extension and not translated.": [
+      "$(watch) is a VS Code icon token, not text. Leave it exactly as written, including the parentheses.",
+      "{0} is a view label such as \"IR\" or \"asm -O2\", produced by the extension and not translated."
+    ],
+    "cflat view served from the response cache/Status bar tooltip: the shown output was reused, not recomputed.": [
+      "Status bar tooltip: the shown output was reused, not recomputed."
+    ],
+    "$(watch) {0} view: {1}ms/$(watch) is a VS Code icon token, not text. Leave it exactly as written, including the parentheses.{0} is a view label such as \"IR\" or \"asm -O2\", produced by the extension and not translated.ms = milliseconds.": [
+      "$(watch) is a VS Code icon token, not text. Leave it exactly as written, including the parentheses.",
+      "{0} is a view label such as \"IR\" or \"asm -O2\", produced by the extension and not translated.",
+      "ms = milliseconds."
+    ],
+    "cflat view refresh: analyze {0}ms + emit {1}ms (analysis reused)/Status bar tooltip. ms = milliseconds.\"analysis reused\" means the previous parse was still valid.": [
+      "Status bar tooltip. ms = milliseconds.",
+      "\"analysis reused\" means the previous parse was still valid."
+    ],
+    "cflat view refresh: analyze {0}ms + emit {1}ms/Status bar tooltip. ms = milliseconds.": [
+      "Status bar tooltip. ms = milliseconds."
+    ],
+    "cflat: cflat.executablePath is not set. Set it in Settings to enable debugging./cflat.executablePath is a settings identifier - never translate it.\"Settings\" is the VS Code settings editor; use its localized name.": [
+      "cflat.executablePath is a settings identifier - never translate it.",
+      "\"Settings\" is the VS Code settings editor; use its localized name."
+    ],
+    "cflat: compiling {0}.../Progress message. {0} is a source file name.": [
+      "Progress message. {0} is a source file name."
+    ],
+    "cflat: failed to launch compiler ({0})./{0} is an operating-system error message, already in English.": [
+      "{0} is an operating-system error message, already in English."
+    ],
+    "cflat: compile failed. See \"cflat Language Server\" output for details./\"cflat Language Server\" is the name of an output panel - translate it the same way everywhere or leave it as-is.": [
+      "\"cflat Language Server\" is the name of an output panel - translate it the same way everywhere or leave it as-is."
+    ],
+    "Show {0}/Link label in a hover. {0} arrives already formatted, e.g. \"3 call sites\".Clicking the link lists those call sites.": [
+      "Link label in a hover. {0} arrives already formatted, e.g. \"3 call sites\".",
+      "Clicking the link lists those call sites."
+    ],
+    "Show IR/Link label. IR = LLVM Intermediate Representation; keep \"IR\" as-is.": [
+      "Link label. IR = LLVM Intermediate Representation; keep \"IR\" as-is."
+    ],
+    "Show assembly/Link label. \"assembly\" means the emitted machine-code listing.": [
+      "Link label. \"assembly\" means the emitted machine-code listing."
+    ],
+    "optimized away - inlined into {0}/No standalone copy of the function was emitted; its body was copied into its callers.{0} arrives already formatted, e.g. \"3 sites\".Appears in a one-line CodeLens above a function, so keep it short.": [
+      "No standalone copy of the function was emitted; its body was copied into its callers.",
+      "{0} arrives already formatted, e.g. \"3 sites\".",
+      "Appears in a one-line CodeLens above a function, so keep it short."
+    ],
+    "optimized away/The optimizer emitted no code for this function.Appears in a one-line CodeLens above a function, so keep it short.": [
+      "The optimizer emitted no code for this function.",
+      "Appears in a one-line CodeLens above a function, so keep it short."
+    ],
+    "{0} B stack/B = bytes. Stack space reserved by the function.Appears in a one-line CodeLens above a function, so keep it short.": [
+      "B = bytes. Stack space reserved by the function.",
+      "Appears in a one-line CodeLens above a function, so keep it short."
+    ],
+    "inlined into {0}/{0} arrives already formatted, e.g. \"3 sites\".Appears in a one-line CodeLens above a function, so keep it short.": [
+      "{0} arrives already formatted, e.g. \"3 sites\".",
+      "Appears in a one-line CodeLens above a function, so keep it short."
+    ],
+    "no size information/Shown when the server reported no counters at all.Appears in a one-line CodeLens above a function, so keep it short.": [
+      "Shown when the server reported no counters at all.",
+      "Appears in a one-line CodeLens above a function, so keep it short."
+    ],
+    "{0} at -O{1}/{0} is a function name (never translate it).-O0 / -O1 / -O2 is a compiler optimization-level flag. Never translate it and never separate the O from its digit.": [
+      "{0} is a function name (never translate it).",
+      "-O0 / -O1 / -O2 is a compiler optimization-level flag. Never translate it and never separate the O from its digit."
+    ],
+    "No code emitted (inlined or removed)/CodeLens tooltip line for a function the optimizer did not emit.": [
+      "CodeLens tooltip line for a function the optimizer did not emit."
+    ],
+    "Function size: {0} bytes/Size of this function's machine code in the object file.": [
+      "Size of this function's machine code in the object file."
+    ],
+    "Machine instructions: {0}/Count of CPU instructions emitted for this function.": [
+      "Count of CPU instructions emitted for this function."
+    ],
+    "Stack frame: {0} bytes/Stack space this function reserves for its locals and spills.": [
+      "Stack space this function reserves for its locals and spills."
+    ],
+    "Register: {0}, {1}/Register allocator counters; both arrive already formatted, e.g. \"2 spills\" and \"1 reload\".": [
+      "Register allocator counters; both arrive already formatted, e.g. \"2 spills\" and \"1 reload\"."
+    ],
+    "Body inlined into {0}/{0} arrives formatted, e.g. \"3 functions\".": [
+      "{0} arrives formatted, e.g. \"3 functions\"."
+    ],
+    "Click for the full detail, including every inline decision/Last line of the CodeLens tooltip; clicking opens a fuller hover.": [
+      "Last line of the CodeLens tooltip; clicking opens a fuller hover."
+    ],
+    "cflat: optimization info updated at -O{0}/-O0 / -O1 / -O2 is a compiler optimization-level flag. Never translate it and never separate the O from its digit.": [
+      "-O0 / -O1 / -O2 is a compiler optimization-level flag. Never translate it and never separate the O from its digit."
+    ],
+    "cflat: could not collect optimization info - {0}/{0} is an error message from the language server, already in English.": [
+      "{0} is an error message from the language server, already in English."
+    ],
+    "cflat: optimization info is disabled. Enable cflat.optimizationInfo.enable first./cflat.optimizationInfo.enable is a settings identifier - never translate it.": [
+      "cflat.optimizationInfo.enable is a settings identifier - never translate it."
+    ],
+    "cflat Language Server started/Status bar message. \"cflat\" is the product name - never translate it.": [
+      "Status bar message. \"cflat\" is the product name - never translate it."
+    ],
+    "extension.displayName": [
+      "Marketplace name of the extension. \"cflat\" is the product name - never translate it."
+    ],
+    "extension.description": [
+      "Marketplace summary. \"cflat\" is the product name; \"C dialect\" means a variant of the C programming language."
+    ],
+    "cflat.runDiagnostics.title": [
+      "Command palette entry. The \"cflat: \" prefix groups the command under the product name and must stay in place; translate only what follows."
+    ],
+    "cflat.showLlvmIr.title": [
+      "Command palette entry. IR = LLVM Intermediate Representation; leave \"LLVM IR\" untranslated. Keep the \"CFlat: \" prefix."
+    ],
+    "cflat.showAssembly.title": [
+      "Command palette entry. \"Assembly\" means the emitted machine-code listing. Keep the \"CFlat: \" prefix."
+    ],
+    "cflat.showOptimizationInfo.title": [
+      "Command palette entry. Recomputes the optimizer figures for the open file. Keep the \"CFlat: \" prefix."
+    ],
+    "cflat.toggleOptimizationInfo.title": [
+      "Command palette entry. Switches the optimizer figures on or off. Keep the \"CFlat: \" prefix."
+    ],
+    "cflat.showOutput.title": [
+      "Command palette entry. Opens the language server log panel. Keep the \"cflat: \" prefix."
+    ],
+    "cflat.restartServer.title": [
+      "Command palette entry. Restarts the background language server process. Keep the \"cflat: \" prefix."
+    ],
+    "cflat.executablePath.description": [
+      "Settings description. Do not translate the file names (cflat.exe, cflat), the setting id cflat.executablePath, the command \"cflat --init\", or the path ~/.cflat/compiler_path.txt."
+    ],
+    "cflat.enableDiagnostics.description": [
+      "Settings description. \"diagnostics\" here means compiler errors and warnings shown inline in the editor."
+    ],
+    "cflat.diagnosticDelay.description": [
+      "Settings description. A debounce interval in milliseconds."
+    ],
+    "cflat.optimizationInfo.enable.description": [
+      "Settings description. CodeLens is a VS Code feature name - keep it untranslated. \"CFlat: Refresh Optimization Info\" is a command title; translate it the same way you translate cflat.showOptimizationInfo.title."
+    ],
+    "cflat.optimizationInfo.inlineAnnotations.description": [
+      "Settings description. \"inlining\" is the optimization that replaces a call with a copy of the called function. Do not translate the setting id cflat.optimizationInfo.enable or the feature name CodeLens."
+    ],
+    "cflat.optimizationInfo.optLevel.description": [
+      "Settings description. \"Optimization level\" is the compiler -O0/-O1/-O2 setting. CodeLens is a VS Code feature name - keep it untranslated."
+    ],
+    "cflat.debug.program.description": [
+      "Debug launch attribute. .cb is the cflat source file extension - keep it as-is."
+    ],
+    "cflat.debug.args.description": [
+      "Debug launch attribute. Arguments handed to the program when it runs."
+    ],
+    "cflat.debug.cwd.description": [
+      "Debug launch attribute. \"Working directory\" is the process current directory. .exe is a Windows file extension - keep it as-is."
+    ],
+    "cflat.debug.stopAtEntry.description": [
+      "Debug launch attribute. \"main\" is the program entry function name - never translate it."
+    ],
+    "cflat.debug.console.description": [
+      "Debug launch attribute. stdio = the program standard input and output streams."
+    ],
+    "cflat.debug.snippet.label": [
+      "Label of a launch.json snippet offered in the editor. Keep the \"cflat: \" prefix."
+    ],
+    "cflat.debug.snippet.description": [
+      "Description of a launch.json snippet. .cb is the cflat source extension and cppvsdbg is a VS Code debugger id - never translate either."
+    ]
+  }
+}

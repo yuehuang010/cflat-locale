@@ -30,18 +30,85 @@ SOURCE = os.path.join(LOCALE_DIR, "en-pseudo.json")
 
 DEFAULT_BASE_URL = os.environ.get("LMSTUDIO_URL", "http://localhost:1234/v1")
 
-# The compiler escapes EVERY literal brace by doubling it, so "{{" is one "{" the reader
-# sees and "{{0}}" is the literal text "{0}", not placeholder 0. A bare `\{\d+\}` scan reads
-# that inner {0} as a placeholder, which breaks in both directions: it demands a placeholder
-# the message does not have, and it lets a model that doubled a real placeholder's braces
-# pass a placeholder-only comparison while rendering wrong.
+# What a brace means is a property of the FORMAT being translated, not of the checker, and
+# the two formats this tool feeds disagree about it flatly:
 #
-# So every check tokenizes left to right with TOKEN_RE instead. Alternation prefers the
-# earlier branch at each position, so the escapes win: "{{0}}" scans as {{ , }} (no
-# placeholder), and "{{{0}}}" - a literal brace around a real placeholder - scans as
-# {{ , {0} , }}. Use the helpers below rather than TOKEN_RE directly.
-TOKEN_RE = re.compile(r"\{\{|\}\}|\{\d+\}")
-BRACE_ESCAPES = ("{{", "}}")
+# cflat  - the compiler escapes EVERY literal brace by doubling it, so "{{" is one "{" the
+#          reader sees and "{{0}}" is the literal text "{0}", not placeholder 0. A bare
+#          `\{\d+\}` scan reads that inner {0} as a placeholder, which breaks in both
+#          directions: it demands a placeholder the message does not have, and it lets a
+#          model that doubled a real placeholder's braces pass a placeholder-only comparison
+#          while rendering wrong. So the scan runs left to right with the escapes as their
+#          own alternatives, and alternation prefers the earlier branch at each position:
+#          "{{0}}" scans as {{ , }} (no placeholder), and "{{{0}}}" - a literal brace around
+#          a real placeholder - as {{ , {0} , }}.
+#
+# vscode - @vscode/l10n substitutes with /{([^}]+)}/g and leaves any group it has no argument
+#          for exactly as it found it. There is NO escape: "{{0}}" is not a literal "{0}",
+#          it is the text "{{0}}" with "{{0}" offered to the arg lookup. Two consequences.
+#          Doubling must never be required or rewritten, and a span like "{ptr,len}" is a
+#          placeholder as far as the runtime is concerned - so it is required to survive
+#          verbatim, which is what we want of it anyway.
+#
+# Set the dialect once at startup with set_dialect(); every helper below reads the globals it
+# rebinds. Use the helpers rather than TOKEN_RE directly.
+DIALECTS = {
+    "cflat": {
+        "token": r"\{\{|\}\}|\{\d+\}",
+        "escapes": ("{{", "}}"),
+        # Substituted into the prompt AFTER .format(), so braces here are written singly.
+        "braces": 'NEVER double the braces: write {0}, never {{0}}. Where the English has '
+                  'doubled braces, e.g. a "{{ptr,len}} value", keep them doubled exactly as '
+                  'given, and never write a lone { or } of your own - every literal brace in '
+                  'this corpus is doubled.',
+        "braces_review": 'A doubled brace is an escaped literal brace: "{{ptr,len}}" is the '
+                         'text "{ptr,len}" the reader sees, not a placeholder. It must stay '
+                         'doubled in "tr"; do not report it as a defect and do not "fix" it '
+                         'to a single brace. A lone { or } in "tr" that the English does not '
+                         'have IS a defect - every literal brace is doubled.',
+    },
+    "vscode": {
+        "token": r"\{[^}]+\}",
+        "escapes": (),
+        "braces": 'NEVER double the braces and never add or remove one: this format has no '
+                  'escape, so {{0}} is not a way of writing {0} - it is broken output. '
+                  'Anything in braces, named ({path}) as well as numbered ({0}), is '
+                  'substituted at runtime and must be copied through character for '
+                  'character. These strings are UI, not prose: $(name) is an icon token, '
+                  '**bold** and _italic_ are markdown, and -O0/-O{0} is a compiler flag. '
+                  'Copy all of those through exactly, markers included, and translate only '
+                  'the words around them.',
+        "braces_review": 'This format has no brace escape, so a doubled brace is not an '
+                         'escaped literal - "{{0}}" is broken output, not a way of writing '
+                         '"{0}". Report "tr" if it doubles, adds or drops a brace the English '
+                         'does not have. Anything in braces, named ({path}) as well as '
+                         'numbered ({0}), is substituted at runtime and must be copied '
+                         'through character for character.',
+    },
+}
+DIALECT = "cflat"
+TOKEN_RE = re.compile(DIALECTS[DIALECT]["token"])
+BRACE_ESCAPES = DIALECTS[DIALECT]["escapes"]
+
+
+def set_dialect(name):
+    """Choose how braces are read. Call once, before any check runs."""
+    global DIALECT, TOKEN_RE, BRACE_ESCAPES
+    if name not in DIALECTS:
+        raise ValueError("unknown format %r - expected one of %s"
+                         % (name, ", ".join(sorted(DIALECTS))))
+    DIALECT = name
+    TOKEN_RE = re.compile(DIALECTS[name]["token"])
+    BRACE_ESCAPES = DIALECTS[name]["escapes"]
+
+
+def brace_rule(kind="write"):
+    """The dialect's brace instruction, for the {braces} slot in every prompt.
+
+    Two audiences need opposite framings of the same fact: a translator is told what to
+    write, a reviewer is told what not to report. `kind` picks which.
+    """
+    return DIALECTS[DIALECT]["braces" if kind == "write" else "braces_review"]
 
 
 def placeholder_matches(s):
@@ -96,6 +163,11 @@ def stray_braces(s):
 # wrap code (keywords, types, flags, calls), never emphasis, so a quoted token that vanishes
 # from the output means the model translated something the compiler will print verbatim.
 CLI_FLAG_RE = re.compile(r"--[a-z][a-z0-9-]*")
+# VS Code renders $(name) as an icon and -O2 is a compiler flag; both are read by machine, so
+# a translated "watch" or a localized digit is a broken string rather than a wording choice.
+# Harmless on the compiler corpus, which contains neither.
+ICON_RE = re.compile(r"\$\([a-z][a-z0-9~-]*\)")
+OPT_LEVEL_RE = re.compile(r"-O(?:\{\d+\}|\w+)")
 CAMEL_RE = re.compile(r"\b[a-z]+[A-Z][A-Za-z]*\b|\b[A-Z][a-z]+[A-Z][A-Za-z]*\b")
 # An opening quote preceded by a letter is a possessive apostrophe ("the interface's slot"),
 # not a code span - matching it would pair with the next real quote and swallow whole clauses.
@@ -126,6 +198,10 @@ def code_literals(s):
     out = collections.Counter()
     for flag in CLI_FLAG_RE.findall(s):
         out[flag] += 1
+    for icon in ICON_RE.findall(s):
+        out[icon] += 1
+    for opt in OPT_LEVEL_RE.findall(s):
+        out[opt] += 1
     for ident in CAMEL_RE.findall(s):
         out[ident] += 1
     for span in quoted_code_spans(s):
@@ -215,7 +291,10 @@ def render(text, args):
         tok = m.group(0)
         if tok in BRACE_ESCAPES:
             return tok[0]
-        i = int(tok[1:-1])
+        name = tok[1:-1]
+        if not name.isdigit():
+            return tok  # a named {path} placeholder - samples are positional, so leave it
+        i = int(name)
         return args[i] if i < len(args) else tok
     return TOKEN_RE.sub(one, text)
 
@@ -799,10 +878,7 @@ diagnostic messages for a C-like programming language toolchain into {language}.
 Rules:
 1. Translate ONLY the natural-language prose.
 2. Keep every placeholder ({{0}}, {{1}}, {{2}}, ...) exactly as-is, same count, same \
-spelling. Reorder them only if the target grammar requires it. NEVER double the braces: \
-write {{0}}, never {{{{0}}}}. Where the English has doubled braces, e.g. a "{{{{ptr,len}}}} \
-value", keep them doubled exactly as given, and never write a lone {{ or }} of your own \
-- every literal brace in this corpus is doubled.
+spelling. Reorder them only if the target grammar requires it. {braces}
 3. Anything inside single quotes is CODE. Copy it through character for character, \
 including any English words inside it. '(function<...>)value' stays '(function<...>)value' \
 - do NOT translate 'value' there. Same for 'auto', 'return;', 'move', 'unique', 'sink', \
@@ -833,9 +909,13 @@ You will receive a compact JSON object mapping numeric ids to objects with:
 tell whether {{0}} is a type, a variable, a function or a whole phrase, and choose the right \
 grammar, article, gender and word order around it.
 
-The examples are CONTEXT ONLY. Never copy an example value into your translation and never \
-substitute it for a placeholder - the output must still contain {{0}}, {{1}}, ... exactly as \
-the English does. Some entries may have no "a"; translate those the same way.
+  "c" - notes the author wrote for translators, saying where the string appears or what a \
+placeholder holds. Read them; they are the only thing that disambiguates a short string.
+
+The examples and notes are CONTEXT ONLY. Never copy an example value or a note into your \
+translation and never substitute one for a placeholder - the output must still contain \
+{{0}}, {{1}}, ... exactly as the English does. Some entries may have no "a" or "c"; \
+translate those the same way.
 
 Some entries are REVISIONS of an earlier attempt and carry:
   "prev" - the previous translation, which a reviewer judged inadequate
@@ -872,10 +952,7 @@ address the reader as "you should note that", and do not add a tutorial.
 Rules:
 1. Rewrite ONLY the natural-language prose.
 2. Keep every placeholder ({{0}}, {{1}}, {{2}}, ...) exactly as-is, same count, same \
-spelling. Reorder them only if the new sentence needs it. NEVER double the braces: write \
-{{0}}, never {{{{0}}}}. Where the English has doubled braces, e.g. a "{{{{ptr,len}}}} \
-value", keep them doubled exactly as given, and never write a lone {{ or }} of your own \
-- every literal brace in this corpus is doubled.
+spelling. Reorder them only if the new sentence needs it. {braces}
 3. Anything inside single quotes is CODE. Copy it through character for character. \
 '(function<...>)value' stays '(function<...>)value' - do NOT reword 'value' there. Same for \
 'auto', 'return;', 'move', 'unique', 'sink', 'new T[n]', '.copy()', 'alignas', '--asan', \
@@ -931,9 +1008,13 @@ You will receive a compact JSON object mapping numeric ids to objects with:
 tell whether {{0}} is a type, a variable, a function or a whole phrase, and word the \
 sentence around it correctly.
 
-The examples are CONTEXT ONLY. Never copy an example value into your output and never \
-substitute it for a placeholder - the output must still contain {{0}}, {{1}}, ... exactly as \
-the English does. Some entries may have no "a"; rewrite those the same way.
+  "c" - notes the author wrote for translators, saying where the string appears or what a \
+placeholder holds. Read them; they are the only thing that disambiguates a short string.
+
+The examples and notes are CONTEXT ONLY. Never copy an example value or a note into your \
+output and never substitute one for a placeholder - the output must still contain {{0}}, \
+{{1}}, ... exactly as the English does. Some entries may have no "a" or "c"; rewrite those \
+the same way.
 
 Some entries are REVISIONS of an earlier attempt and carry:
   "prev" - the previous rewrite, which a reviewer judged inadequate
@@ -1034,22 +1115,33 @@ REASONING_EFFORT = "none"
 # This LM Studio build rejects response_format {"type":"json_object"} outright - it accepts
 # only "json_schema" or "text". Sending json_object costs a 400 plus a full retry on every
 # request, so the schema form is used instead: it is both accepted and stricter.
-def json_schema_format(name="reply", value_schema=None):
+def json_schema_format(name="reply", value_schema=None, ids=None):
     """Schema for {id: <value>} replies. Defaults to string values (translation shape).
 
     Callers wanting a different value shape MUST pass value_schema - a mismatched schema
     does not fail loudly, it yields replies that parse but get discarded downstream.
+
+    Pass `ids` - the ids this batch actually sent - to require every one of them. Without it
+    the schema is an open object, and an open object is satisfied by ONE property: the
+    grammar lets the model close the brace after the first entry, and with short strings it
+    does exactly that. A batch of 8 VS Code UI strings came back as {"0": "..."} and the
+    other seven were re-sent one request at a time. Naming the ids costs nothing and makes
+    the short reply ungrammatical rather than merely disappointing.
     """
+    value = value_schema or {"type": "string"}
+    if ids is None:
+        schema = {"type": "object", "additionalProperties": value}
+    else:
+        ids = [str(i) for i in ids]
+        schema = {
+            "type": "object",
+            "properties": {i: value for i in ids},
+            "required": ids,
+            "additionalProperties": False,
+        }
     return {
         "type": "json_schema",
-        "json_schema": {
-            "name": name,
-            "strict": True,
-            "schema": {
-                "type": "object",
-                "additionalProperties": value_schema or {"type": "string"},
-            },
-        },
+        "json_schema": {"name": name, "strict": True, "schema": schema},
     }
 
 
@@ -1229,12 +1321,16 @@ def max_tokens_for(batch_size):
 
 def translate_batch(items, language, base_url, model, temperature, timeout, json_mode=True, stats=None,
                     reasoning_effort=REASONING_EFFORT, seed=None, glossary=None, max_tokens=None,
-                    examples=None, feedback=None, system_prompt=None):
+                    examples=None, comments=None, feedback=None, system_prompt=None):
     """items: list of (key, english). Returns dict key -> translation.
 
     The real message keys are ~60 chars of hashed slug each and carry no meaning for
     the model, so they are swapped for tiny numeric ids over the wire and mapped back
     here. Payload is compact JSON: no indentation, no spaces after separators.
+
+    `comments` maps a key to the notes the string's author left for translators - the
+    VS Code l10n formats carry them inline, and for a three-word UI string they are often the
+    only thing that says which sense of the word is meant.
 
     `examples` maps a key to sample values for its placeholders. A placeholder is opaque on
     its own - '{0}' could be a type, a variable or a whole clause, and languages that inflect
@@ -1248,6 +1344,9 @@ def translate_batch(items, language, base_url, model, temperature, timeout, json
         sample = (examples or {}).get(key)
         if sample:
             entry["a"] = sample
+        note_c = (comments or {}).get(key)
+        if note_c:
+            entry["c"] = note_c
         note = (feedback or {}).get(key)
         if note:
             if note.get("prior"):
@@ -1263,7 +1362,8 @@ def translate_batch(items, language, base_url, model, temperature, timeout, json
         [
             {
                 "role": "system",
-                "content": (system_prompt or SYSTEM_PROMPT).format(language=language)
+                "content": (system_prompt or SYSTEM_PROMPT).format(
+                    language=language, braces=brace_rule())
                 + glossary_prompt(glossary),
             },
             {"role": "user", "content": compact(payload)},
@@ -1273,6 +1373,9 @@ def translate_batch(items, language, base_url, model, temperature, timeout, json
         json_mode=json_mode,
         stats=stats,
         reasoning_effort=reasoning_effort,
+        # Require exactly the ids this batch sent: an open schema lets the model stop after
+        # one entry, and with short UI strings it does.
+        response_format=json_schema_format(ids=ids),
         seed=seed,
         max_tokens=max_tokens or max_tokens_for(len(items)),
     )
@@ -1364,6 +1467,10 @@ def main():
     examples = src.get("argumentExamples") or {}
     if args.no_examples:
         examples = {}
+    # The source doc says which format it came from; a VS Code bundle reads braces the
+    # opposite way round from the compiler, and the adapter records that as "format".
+    set_dialect(src.get("format") or "cflat")
+    comments = src.get("comments") or {}
 
     feedback = {}
     if args.feedback:
@@ -1450,6 +1557,7 @@ def main():
             glossary=glossary,
             max_tokens=max_tokens_for(len(items)),
             examples=examples,
+            comments=comments,
             feedback=feedback,
             system_prompt=system_prompt_for(args.lang),
         )

@@ -347,6 +347,46 @@ Keys are never rewritten — they are the compiler's lookup handle.
 
 ---
 
+## A second format: VS Code l10n
+
+`vscode_bundle.py` adapts a VS Code extension's strings into the same source doc the pipeline
+already translates, and writes the translated files back.
+
+```bash
+python3 vscode_bundle.py import --bundle ext/l10n/bundle.l10n.json \
+                                --nls    ext/package.nls.json \
+                                --out    locale/vscode/source.json
+python3 orchestrate.py --langs de,fr,ja --source locale/vscode/source.json \
+                       --work-dir locale/vscode/work --out-dir locale/vscode/output
+python3 vscode_bundle.py export --source locale/vscode/source.json \
+                                --from locale/vscode/output --to ext/l10n --langs de,fr,ja
+```
+
+Three things differ from the compiler corpus, and the source doc records the first so every
+check reads it correctly:
+
+**Braces.** `@vscode/l10n` substitutes with `/{([^}]+)}/g` and leaves any group it has no
+argument for exactly as found. There is no escape: `{{0}}` is not a literal `{0}`, it is
+broken output, and `{name}` is as much a placeholder as `{0}`. The importer writes
+`"format": "vscode"` and `set_dialect()` switches the tokenizer; the compiler's
+doubled-brace rule is `"format": "cflat"`, the default.
+
+**Keys are the English.** A `bundle.l10n.json` key is the message itself, or
+`message + "/" + "".join(comment)` when the call site gave a comment. So adding a comment
+retires the old key and creates a new one — the string is retranslated, not reused.
+
+**Comments are context.** They ride beside the message as `"c"` in the request, next to the
+`"a"` examples. For a three-word UI string they are usually the only thing that disambiguates
+it: `{0} spills` translated as spilled liquid until a comment said "register allocation".
+
+Two destinations, which are not the same directory — VS Code reads `bundle.l10n.<locale>.json`
+from the `l10n/` dir and `package.nls.<locale>.json` from the extension root. Writing an nls
+file into `l10n/` fails silently: the manifest simply stays English. `--nls-to` overrides the
+default, which is the parent of `--to`. Locale ids are VS Code's own, so `zh-Hans` ships as
+`zh-cn` and `zh-Hant` as `zh-tw`.
+
+---
+
 ## Layout
 
 ```
@@ -355,6 +395,10 @@ locale/
   glossary/<lang>.json    locked terminology - commit this
   work/                   staging: partial files, reports, provenance - gitignored
   output/<lang>.json      shippable locale files ONLY - commit this
+  vscode/                 the same three, for a VS Code bundle fed in by the adapter
+    source.json           written by vscode_bundle.py import
+    work/                 gitignored
+    output/<lang>.json    committed
 ```
 
 `work/` is gitignored and regenerated from `en-pseudo.json`. **`output/` is committed**: it is
@@ -390,5 +434,15 @@ regression; the measurements behind each are in [LESSONS.md](LESSONS.md#9-throug
 - Style warnings the model cannot fix are published, not blocked — the `style` column counts
   them. On the last run of `en` one survived: a message that uses "variadic" twice and
   came back with only the first occurrence reworded.
+- **A colon makes the model treat the words before it as a label to keep.** Russian shipped
+  `$(watch) {0} view: кэшировано` while translating *view* in the other three messages that
+  use it. It is deterministic across seeds, so a CLEAN run ships it, and it depends on the
+  batch: with the two `cflat: ...` strings production sends alongside it the word survives,
+  in a batch of descriptive labels it is translated. Measured and rejected as fixes:
+  two promptings (one broke German `Register:` into the verb `Registrieren:`, one made
+  Russian worse), partitioning the batch, and two other models (`gemma-4-26b` worse,
+  `qwen3.8-27b` identical). Left unfixed rather than papered over; the two Russian strings in
+  `locale/vscode/output/ru.json` were repaired by hand with `--feedback` and will regress if
+  that locale is ever retranslated cold.
 - At least one model ignores `reasoning_effort: "none"` — the glossary panel showed 85%
   reasoning tokens. Check the `reasoning tokens` line in any throughput summary.
