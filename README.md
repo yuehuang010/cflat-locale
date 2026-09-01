@@ -437,8 +437,9 @@ regression; the measurements behind each are in [LESSONS.md](LESSONS.md#9-throug
 - **A colon makes the model treat the words before it as a label to keep.** Russian shipped
   `$(watch) {0} view: кэшировано` while translating *view* in the other three messages that
   use it. It is deterministic across seeds, so a CLEAN run ships it, and it depends on the
-  batch: with the two `cflat: ...` strings production sends alongside it the word survives,
-  in a batch of descriptive labels it is translated. Measured and rejected as fixes:
+  batch: one earlier string in the same batch, `cflat view served from the response cache`,
+  makes *cflat view* read as a product term and a later `view:` inherits it - reorder the
+  batch so the affected messages come first and the same six translate correctly. Measured and rejected as fixes:
   two promptings (one broke German `Register:` into the verb `Registrieren:`, one made
   Russian worse), partitioning the batch, and two other models (`gemma-4-26b` worse,
   `qwen3.8-27b` identical). Left unfixed rather than papered over; the two Russian strings in

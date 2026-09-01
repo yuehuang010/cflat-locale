@@ -609,7 +609,32 @@ check aimed at the colon position specifically reports 24, dominated by the `cfl
 Japanese. A check that cries wolf about the product name in every message is worse than the
 defect it is hunting.
 
-So it is documented in Known gaps and left alone. The lesson is not about colons: it is that
-**batch composition is an input to the translation**, and nothing in the pipeline treats it as
-one. Messages are batched by source order, so which neighbours a string gets is an accident of
-where the compiler happened to emit it.
+So it is documented in Known gaps and left alone. But isolating it further named the
+mechanism exactly, and it is not composition or batch size - it is **order**:
+
+| configuration | `view` kept |
+|---|---|
+| the message alone (batch of 1) | 3/3 |
+| the two `view:` messages together | 0/6 |
+| targets + any one other neighbour | 0/6 |
+| targets + 1 to 4 unrelated fillers | 0/6 |
+| the full production batch | 6/6 |
+| that batch minus `cflat view served from the response cache` | 0/6 |
+| the same six messages, targets moved first | 0/6 |
+
+One string causes it. `cflat view served from the response cache` establishes *cflat view* as a
+product term, and a later `view:` inherits it - so the defect is forward contamination from an
+earlier item, and moving the targets ahead of it fixes the same six messages. Batch size and
+unrelated neighbours do nothing.
+
+The lesson is not about colons: **a message's translation is decided in part by what precedes
+it in the batch**, and nothing in the pipeline treats that as an input. Batches are cut from
+source order, so a string's neighbours are an accident of where the compiler emitted it -
+arbitrary, but deterministic, which is why re-running never surfaces it and the run reports
+CLEAN.
+
+That points at a fix with no wordlists and no thresholds: translate each batch twice with the
+items reversed and compare. Two orderings disagreeing IS the defect, not a proxy for it, and
+the repair loop can settle those messages. It costs a second pass over the cheap phase. The
+number that decides whether it is worth it - how often two orderings disagree across the
+corpus - has not been measured yet.
