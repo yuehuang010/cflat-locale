@@ -14,18 +14,18 @@ read it before changing the validation logic or the repair loop.
 ## Quick start
 
 ```bash
-python3 orchestrate.py --langs ja,ko,zh-Hans,zh-Hant,fr,de,it,es,ru,en-simple
+python3 orchestrate.py --langs ja,ko,zh-Hans,zh-Hant,fr,de,it,es,ru,en
 ```
 
-(`en-simple` is not a language — it is the same English in plain words, for readers who are
-not compiler authors. See [en-simple](#en-simple-a-locale-that-is-not-a-language).)
+(`en` is not a language — it is the same English in plain words, for readers who are
+not compiler authors. See [en](#en-a-locale-that-is-not-a-language).)
 
 These ten cover the same languages VS Code ships. Locale codes here are BCP-47, which differs
 from VS Code's spelling in three places — map them at the consumer, not in this repo:
 
 | VS Code | here |
 |---|---|
-| `en-US` | `en-simple` |
+| `en-US` | `en` |
 | `zh-CN` | `zh-Hans` |
 | `zh-TW` | `zh-Hant` |
 | `fr` `de` `it` `ja` `ko` `ru` `es` | unchanged |
@@ -245,7 +245,8 @@ recorded in the report.
 | rendered (needs `argumentExamples`) | error | code corrupted inside a placeholder-bearing span |
 | repetition | error | decoding loop (a clause repeated to fill the reply) |
 | placeholder count & multiplicity | error | dropped, invented or duplicated `{0}` |
-| brace escaping | error | `{{0}}` doubling (`{{ptr,len}}` is meaningful in the source) |
+| brace escaping | error | the source doubles every literal brace; `{{ptr,len}}` must stay doubled |
+| unescaped brace | error | a lone `{` or `}` the model typed — the compiler reads it as a placeholder |
 | code literals | error | translated identifiers, CLI flags, quoted code |
 | placeholder quote pairing | error | `'{3}'` shipped as `'{3}` — one quote dropped |
 | fullwidth confusables | error | `）：，` inside a code literal; any fullwidth in a non-CJK locale |
@@ -285,13 +286,13 @@ failure, and several obvious-looking simplifications have already been tried and
 
 ---
 
-## en-simple: a locale that is not a language
+## en: a locale that is not a language
 
 ```bash
-python3 orchestrate.py --langs en-simple
+python3 orchestrate.py --langs en
 ```
 
-`en-simple` restates the English diagnostics in plain English, for someone who writes cflat
+`en` restates the English diagnostics in plain English, for someone who writes cflat
 but has never written a compiler or a library — a high-school or undergraduate reader. It
 runs through the same pipeline, the same `check_message`, the same review and cross-repair.
 Only the two **prompts** differ, because "is this a faithful translation" is the wrong
@@ -309,8 +310,8 @@ quoted code, and the trailing remedy clause. The register stays terse — it is 
 compiler message, not a tutorial.
 
 **Its glossary is hand-written and committed, not polled.** `glossary.py` refuses
-`--langs en-simple` (exit 2): asking a panel for "the established English term for heap"
-answers a question nobody asked. `locale/glossary/en-simple.json` carries
+`--langs en` (exit 2): asking a panel for "the established English term for heap"
+answers a question nobody asked. `locale/glossary/en.json` carries
 `"same_language": true`, which turns a locked term that renders as itself from a tautology
 into the check that matters here — `heap` must still say **heap** after the rewrite, and must
 not come back as "stack". Only `heap`, `stack` and `pointer` are locked; every other term is
@@ -387,7 +388,7 @@ regression; the measurements behind each are in [LESSONS.md](LESSONS.md#9-throug
   message the locale is still blocked from publishing rather than shipped short, which is the
   intended outcome; the summary names the key.
 - Style warnings the model cannot fix are published, not blocked — the `style` column counts
-  them. On the last run of `en-simple` one survived: a message that uses "variadic" twice and
+  them. On the last run of `en` one survived: a message that uses "variadic" twice and
   came back with only the first occurrence reworded.
 - At least one model ignores `reasoning_effort: "none"` — the glossary panel showed 85%
   reasoning tokens. Check the `reasoning tokens` line in any throughput summary.

@@ -234,7 +234,7 @@ def main():
     args = ap.parse_args()
 
     langs = [x.strip() for x in args.langs.split(",") if x.strip()]
-    # A same-language locale (en-simple) has a hand-written glossary: asking a panel for "the
+    # A same-language locale (en) has a hand-written glossary: asking a panel for "the
     # established English term for heap" answers a question nobody asked, and writing the
     # result here would overwrite the curated file that decides what the rewrite may drop.
     refuse = [L for L in langs if L in SIMPLIFY_LANGS]

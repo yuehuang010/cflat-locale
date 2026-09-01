@@ -279,7 +279,7 @@ arms were capped and the comparison was void.
 
 ## 12. A locale that is not a language
 
-`en-simple` rewrites the English diagnostics in plain English for a reader who writes cflat
+`en` rewrites the English diagnostics in plain English for a reader who writes cflat
 but not compilers. It reuses every mechanical check unchanged, and two assumptions that were
 invisible while every locale was a foreign language surfaced immediately.
 
@@ -287,7 +287,7 @@ invisible while every locale was a foreign language surfaced immediately.
 any term whose target rendering equals the English word — correct for `lambda` staying
 `lambda` in French, and exactly wrong here, where "does the word *heap* survive the rewrite,
 and does it come back as *stack*" is the whole question. The skip is now conditional on the
-glossary's `same_language` flag; that one flag is what makes `en-simple` a checked locale
+glossary's `same_language` flag; that one flag is what makes `en` a checked locale
 rather than one that reports clean because nothing was enforced. The same flag flips
 `glossary_prompt` from `"heap" -> heap` (noise) to `keep the word "heap"` (an instruction).
 
@@ -318,7 +318,7 @@ the gate.
 
 ## 13. What "unattended" actually required
 
-The first `en-simple` locale was finished by hand: read the output, notice the leftover
+The first `en` locale was finished by hand: read the output, notice the leftover
 jargon, write `{key: {note, prior}}` into a file, re-run `translate.py --feedback`, repeat
 four times. Every one of those steps was mechanical, and none of them needed a person — the
 check already knew what was wrong, and the model needed only to be told.
@@ -330,7 +330,7 @@ both as `note`. Nothing else was needed to replace the hand-written feedback fil
 
 **The locale's decisions belong in the glossary file, not in the code.** The jargon list
 arrived first as a regex in a throwaway script, then as a constant in `translate.py`, and
-only then in `locale/glossary/en-simple.json` under `avoid`. The last version is the one that
+only then in `locale/glossary/en.json` under `avoid`. The last version is the one that
 needed no new argument to `check_message` — every caller already passes the glossary — and
 the only one a reviewer can read alongside the terms it is enforcing.
 
@@ -358,7 +358,7 @@ failed batch at a time, a timeout on every step so a wedged model call cannot ha
 and children in their own process group so a kill takes them with it (see §11 — that orphan
 was found only because someone happened to ask what was still running).
 
-Result: a from-scratch `en-simple` with no human input publishes 55/55 clean, averaging 1.08x
+Result: a from-scratch `en` with no human input publishes 55/55 clean, averaging 1.08x
 the English length against 1.07x for the hand-fed version, with one style warning left and
 named.
 
@@ -401,7 +401,7 @@ Each layer that should have caught it had a reason not to:
 
 - **The glossary.** `callee` and `borrow` are both `unresolved` in de — the panel did not
   agree — and an unresolved term is enforced by nothing at all. de's `avoid` map is empty,
-  since `avoid` is hand-written and only `en-simple` has one.
+  since `avoid` is hand-written and only `en` has one.
 - **Any single-message rule.** Keeping a term in English is legitimate: ja keeps `sink`, es
   keeps `heap`. No rule that reads one string can tell the difference.
 - **The score.** qwen re-scored it 4.00, and its note said `'leiht' might be more idiomatic`.
@@ -508,7 +508,7 @@ ever been able to see.
 
 **For a same-language locale, "identical to English" is the defect.** `untranslated` was
 report-only on the grounds that an already-plain message is often best left alone — true for a
-translation, wrong for `en-simple`, whose entire job is the rewrite. It shipped 25 untranslated
+translation, wrong for `en`, whose entire job is the rewrite. It shipped 25 untranslated
 messages, six more than the run before it, including *switch expression must be an integer
 type*, which an earlier run had simplified to *whole number type*. Making the warning
 repairable only where the glossary says `same_language` took it to 0.
@@ -516,3 +516,32 @@ repairable only where the glossary says `same_language` took it to 0.
 The regeneration itself cleared all 25 glossary findings across the nine translated locales.
 But the findings were the reason to run it, not the value of it: what the run actually bought
 was four checker defects that no amount of re-translating would have fixed.
+
+---
+
+## 18. Escaped braces need a tokenizer, not a second regex
+
+The compiler now escapes every literal brace by doubling it, so `{{` is one `{` the reader
+sees and `{{0}}` is the literal text `{0}` — *not* placeholder 0. Scanning with `\{\d+\}`
+alone reads that inner `{0}` as a placeholder and fails in both directions: it demands a
+placeholder the message does not contain, and a model that doubled a *real* placeholder's
+braces still matches on count.
+
+An extra `\{\{|\}\}` counter next to the old regex does not fix that — both regexes see the
+same characters and neither knows which reading is right. The fix is one left-to-right scan,
+`TOKEN_RE = \{\{|\}\}|\{\d+\}`, where alternation prefers the escape at each position:
+`{{0}}` tokenizes as `{{` `}}` with no placeholder, and `{{{0}}}` — a literal brace wrapped
+around a real placeholder — as `{{` `{0}` `}}`. Every check goes through the helpers
+(`placeholder_matches`, `split_placeholders`, `escape_counts`, `sub_placeholders`) rather
+than touching a brace regex itself.
+
+Two consequences fell out of the scan rather than being designed:
+
+- `render()` unescapes as part of substituting, in the same pass. Doing it as a second
+  `str.replace` step is wrong: `"{{{0}}}"` with the braces collapsed first re-scans into
+  something that is neither the literal nor the placeholder.
+- A lone `{` or `}` left after tokenizing is now an error of its own (`unescaped brace`).
+  Once *every* literal brace arrives doubled, a single one can only be the model's own
+  typing, and the compiler will read it as the start of a placeholder. The check skips any
+  message whose English still has a stray brace, so a source string that predates the
+  escaping is not held to a rule it breaks itself.

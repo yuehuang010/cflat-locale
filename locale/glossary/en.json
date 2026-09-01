@@ -1,5 +1,5 @@
 {
-  "locale": "en-simple",
+  "locale": "en",
   "language": "Simple English",
   "same_language": true,
   "note": "Hand-written, NOT produced by glossary.py. A panel of models cannot settle this locale: the question 'what is the established English term for heap' has no useful answer when the target language is also English. What matters here is the opposite - which words a simplifying rewrite is allowed to REMOVE. Terms under 'locked' must survive the rewrite verbatim; everything under 'unresolved' is deliberately meant to be reworded in plain English, so it is recorded and not enforced.",

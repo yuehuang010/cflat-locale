@@ -30,12 +30,67 @@ SOURCE = os.path.join(LOCALE_DIR, "en-pseudo.json")
 
 DEFAULT_BASE_URL = os.environ.get("LMSTUDIO_URL", "http://localhost:1234/v1")
 
-PLACEHOLDER_RE = re.compile(r"\{\d+\}")
-# The source escapes literal braces by doubling them (e.g. "a {{ptr,len}} value"), so the
-# doubling is meaningful and must survive translation unchanged. It needs its own check:
-# PLACEHOLDER_RE happily matches the {0} inside {{0}}, so a model that doubles the braces
-# produces a string that looks correct to a placeholder-only comparison but renders wrong.
-ESCAPED_BRACE_RE = re.compile(r"\{\{|\}\}")
+# The compiler escapes EVERY literal brace by doubling it, so "{{" is one "{" the reader
+# sees and "{{0}}" is the literal text "{0}", not placeholder 0. A bare `\{\d+\}` scan reads
+# that inner {0} as a placeholder, which breaks in both directions: it demands a placeholder
+# the message does not have, and it lets a model that doubled a real placeholder's braces
+# pass a placeholder-only comparison while rendering wrong.
+#
+# So every check tokenizes left to right with TOKEN_RE instead. Alternation prefers the
+# earlier branch at each position, so the escapes win: "{{0}}" scans as {{ , }} (no
+# placeholder), and "{{{0}}}" - a literal brace around a real placeholder - scans as
+# {{ , {0} , }}. Use the helpers below rather than TOKEN_RE directly.
+TOKEN_RE = re.compile(r"\{\{|\}\}|\{\d+\}")
+BRACE_ESCAPES = ("{{", "}}")
+
+
+def placeholder_matches(s):
+    """Match objects for the real {n} placeholders, skipping doubled-brace escapes."""
+    return [m for m in TOKEN_RE.finditer(s) if m.group(0) not in BRACE_ESCAPES]
+
+
+def placeholder_list(s):
+    """The real {n} placeholders in source order, with repeats."""
+    return [m.group(0) for m in placeholder_matches(s)]
+
+
+def has_placeholder(s):
+    return bool(placeholder_matches(s))
+
+
+def sub_placeholders(repl, s):
+    """re.sub over the real placeholders only; `repl` takes a match, escapes pass through."""
+    return TOKEN_RE.sub(
+        lambda m: m.group(0) if m.group(0) in BRACE_ESCAPES else repl(m), s
+    )
+
+
+def split_placeholders(s):
+    """The text between the real placeholders, in order - like re.split on {n}."""
+    parts, last = [], 0
+    for m in placeholder_matches(s):
+        parts.append(s[last:m.start()])
+        last = m.end()
+    parts.append(s[last:])
+    return parts
+
+
+def escape_counts(s):
+    """{'{{': 2, '}}': 2} - the doubling is meaningful and must survive translation."""
+    return collections.Counter(
+        m.group(0) for m in TOKEN_RE.finditer(s) if m.group(0) in BRACE_ESCAPES
+    )
+
+
+def stray_braces(s):
+    """Braces that are neither a placeholder nor half of an escape - an unescaped literal.
+
+    Every literal brace arrives doubled, so a lone one in a translation is the model having
+    typed a brace of its own (or having dropped one half of a pair). The compiler reads it as
+    the start of a placeholder, so it is a formatting error, not cosmetics.
+    """
+    left = TOKEN_RE.sub("", s)
+    return sorted({ch for ch in left if ch in "{}"})
 
 # Literals that must survive translation byte-for-byte. In this corpus single quotes always
 # wrap code (keywords, types, flags, calls), never emphasis, so a quoted token that vanishes
@@ -50,7 +105,7 @@ QUOTED_RE = re.compile(r"(?<![A-Za-z0-9])'([^']+)'")
 # excluded from the verbatim literal check - the placeholder is substituted, so the span cannot
 # be required to survive intact - but confusable_diff() still matches them with the placeholder
 # wildcarded, because that exemption is otherwise a blind spot.
-CODEISH_RE = re.compile(r"[<>()\[\]*._;=+/\\]|^[a-z][a-z0-9_]*$")
+CODEISH_RE = re.compile(r"[<>()\[\]*._;=+/\\{}]|^[a-z][a-z0-9_]*$")
 
 
 def quoted_code_spans(s):
@@ -61,7 +116,7 @@ def quoted_code_spans(s):
         # apostrophe guard, and demanding it survive verbatim would be nonsense.
         if len(span) > 40 or span.count(" ") > 4:
             continue
-        if CODEISH_RE.search(span) or PLACEHOLDER_RE.search(span):
+        if CODEISH_RE.search(span) or has_placeholder(span):
             out.append(span)
     return out
 
@@ -74,7 +129,7 @@ def code_literals(s):
     for ident in CAMEL_RE.findall(s):
         out[ident] += 1
     for span in quoted_code_spans(s):
-        if PLACEHOLDER_RE.search(span):
+        if has_placeholder(span):
             continue
         out["'%s'" % span] += 1
     return out
@@ -141,20 +196,28 @@ def confusable_diff(english, translated):
         if bare not in translated and bare in folded:
             problems.append("fullwidth punctuation inside %s" % literal)
     for span in quoted_code_spans(english):
-        if not PLACEHOLDER_RE.search(span):
+        if not has_placeholder(span):
             continue  # covered by the literal loop above
-        pattern = ".{1,40}?".join(re.escape(part) for part in PLACEHOLDER_RE.split(span))
+        pattern = ".{1,40}?".join(re.escape(part) for part in split_placeholders(span))
         if not re.search(pattern, translated) and re.search(pattern, folded):
             problems.append("fullwidth punctuation inside '%s'" % span)
     return "; ".join(problems) if problems else None
 
 
 def render(text, args):
-    """Substitute sample argument values for {n}, leaving unknown indices alone."""
+    """The string the user actually sees: {n} substituted, doubled braces collapsed.
+
+    Unescaping is part of rendering, not a separate step - "{{ptr,len}}" prints as
+    "{ptr,len}", and the same pass has to do both so a literal brace next to a placeholder
+    ("{{{0}}}") is not re-scanned into something else afterwards.
+    """
     def one(m):
-        i = int(m.group(0)[1:-1])
-        return args[i] if i < len(args) else m.group(0)
-    return PLACEHOLDER_RE.sub(one, text)
+        tok = m.group(0)
+        if tok in BRACE_ESCAPES:
+            return tok[0]
+        i = int(tok[1:-1])
+        return args[i] if i < len(args) else tok
+    return TOKEN_RE.sub(one, text)
 
 
 QUOTE_OPENERS = "'\"“‘«「『`"
@@ -176,12 +239,12 @@ def quote_pair_diff(english, translated):
     to fullwidth quotes flags the perfectly correct Chinese "{0}".
     """
     problems = set()
-    for m in PLACEHOLDER_RE.finditer(english):
+    for m in placeholder_matches(english):
         if not m.start() or m.end() >= len(english):
             continue
         if english[m.start() - 1] not in QUOTE_OPENERS or english[m.end()] not in QUOTE_CLOSERS:
             continue
-        for t in PLACEHOLDER_RE.finditer(translated):
+        for t in placeholder_matches(translated):
             if t.group(0) != m.group(0):
                 continue
             before = translated[t.start() - 1] if t.start() else ""
@@ -437,7 +500,7 @@ def glossary_diff(english, translated, glossary):
     # those as errors would reject good translations and churn the repair loop forever.
     strict = set(glossary.get("strict") or STRICT_TERMS)
 
-    # In a same-language locale (en-simple rewrites English as plain English) a term that
+    # In a same-language locale (en rewrites English as plain English) a term that
     # renders as itself is NOT a tautology: the failure mode there is a rewrite that drops
     # "heap" or paraphrases it into "stack", which is exactly what this check catches. Skip
     # the identity case only when the locale is actually a different language.
@@ -602,6 +665,12 @@ def sentence_case_diff(translated):
     return "sentence starts lower case: %s" % ", ".join(bad) if bad else None
 
 
+def quoted_placeholders(s):
+    """{"'{0}'", ...} - the real placeholders that carry an ASCII single quote on both sides."""
+    return {"'%s'" % m.group(0) for m in placeholder_matches(s)
+            if s[m.start() - 1:m.start()] == "'" and s[m.end():m.end() + 1] == "'"}
+
+
 def stray_quote_diff(english, translated):
     """Quotes invented around a placeholder the English left bare.
 
@@ -609,12 +678,12 @@ def stray_quote_diff(english, translated):
     '{3}' tells the reader to type {3} literally. The rendered check cannot see it - the
     substituted text is identical either way apart from the quotes it is comparing without.
     """
-    added = sorted({m.group(0) for m in re.finditer(r"'\{\d+\}'", translated)}
-                   - {m.group(0) for m in re.finditer(r"'\{\d+\}'", english)})
+    added = sorted(quoted_placeholders(translated) - quoted_placeholders(english))
     if not added:
         return None
     # Only a finding when the English really did leave that placeholder bare somewhere.
-    bare = {p for p in PLACEHOLDER_RE.findall(english) if "'%s'" % p not in english}
+    quoted_en = quoted_placeholders(english)
+    bare = {p for p in placeholder_list(english) if "'%s'" % p not in quoted_en}
     added = [q for q in added if q.strip("'") in bare]
     return "quotes added around %s" % " ".join(added) if added else None
 
@@ -678,7 +747,7 @@ def check_message(english, translated, strict_literals=True, glossary=None, args
         if stray:
             problems.append(("warn", "strayquote", stray))
 
-    if translated.strip() == english.strip() and PLACEHOLDER_RE.sub("", english).strip():
+    if translated.strip() == english.strip() and sub_placeholders(lambda m: "", english).strip():
         problems.append(("warn", "untranslated", "identical to English"))
 
     length = length_ratio_diff(english, translated)
@@ -699,9 +768,9 @@ def describe(problems):
 LANG_NAMES = {
     "ar": "Arabic",
     "de": "German",
-    # Not a language: a register. en-simple restates the English diagnostics in the plain
+    # Not a language: a register. en restates the English diagnostics in the plain
     # English of a student who writes cflat but does not write compilers. See SIMPLIFY_LANGS.
-    "en-simple": "Simple English",
+    "en": "Simple English",
     "es": "Spanish",
     "fr": "French",
     "hi": "Hindi",
@@ -722,7 +791,7 @@ LANG_NAMES = {
 
 # Bump when the wording below changes: it is recorded in the output so a file can be tied to
 # the prompt that produced it, and a stale file can be spotted without re-reading every string.
-PROMPT_VERSION = 2
+PROMPT_VERSION = 3
 
 SYSTEM_PROMPT = """You are a professional software localizer translating compiler \
 diagnostic messages for a C-like programming language toolchain into {language}.
@@ -732,7 +801,8 @@ Rules:
 2. Keep every placeholder ({{0}}, {{1}}, {{2}}, ...) exactly as-is, same count, same \
 spelling. Reorder them only if the target grammar requires it. NEVER double the braces: \
 write {{0}}, never {{{{0}}}}. Where the English has doubled braces, e.g. a "{{{{ptr,len}}}} \
-value", keep them doubled exactly as given.
+value", keep them doubled exactly as given, and never write a lone {{ or }} of your own \
+- every literal brace in this corpus is doubled.
 3. Anything inside single quotes is CODE. Copy it through character for character, \
 including any English words inside it. '(function<...>)value' stays '(function<...>)value' \
 - do NOT translate 'value' there. Same for 'auto', 'return;', 'move', 'unique', 'sink', \
@@ -782,11 +852,11 @@ markdown fences, no commentary, no reasoning. /no_think"""
 # Locales that rewrite English into another register of English rather than translating it.
 # Everything downstream (validation, review, glossary) is unchanged; only the two prompts
 # differ, because "is this a faithful translation" is the wrong question to ask about them.
-SIMPLIFY_LANGS = {"en-simple"}
+SIMPLIFY_LANGS = {"en"}
 
 # Versioned separately from PROMPT_VERSION: revising the rewrite rules says nothing about the
 # translation prompt, and bumping the shared number would mark seven untouched locales stale.
-SIMPLIFY_PROMPT_VERSION = 2
+SIMPLIFY_PROMPT_VERSION = 3
 
 SIMPLIFY_SYSTEM_PROMPT = """You are rewriting compiler diagnostic messages for a C-like \
 programming language toolchain into SIMPLE ENGLISH.
@@ -804,7 +874,8 @@ Rules:
 2. Keep every placeholder ({{0}}, {{1}}, {{2}}, ...) exactly as-is, same count, same \
 spelling. Reorder them only if the new sentence needs it. NEVER double the braces: write \
 {{0}}, never {{{{0}}}}. Where the English has doubled braces, e.g. a "{{{{ptr,len}}}} \
-value", keep them doubled exactly as given.
+value", keep them doubled exactly as given, and never write a lone {{ or }} of your own \
+- every literal brace in this corpus is doubled.
 3. Anything inside single quotes is CODE. Copy it through character for character. \
 '(function<...>)value' stays '(function<...>)value' - do NOT reword 'value' there. Same for \
 'auto', 'return;', 'move', 'unique', 'sink', 'new T[n]', '.copy()', 'alignas', '--asan', \
@@ -1079,26 +1150,31 @@ def extract_json_object(text):
 
 def placeholders(s):
     """All placeholders in order-independent form, preserving multiplicity."""
-    return sorted(PLACEHOLDER_RE.findall(s))
+    return sorted(placeholder_list(s))
 
 
 def placeholder_counts(s):
     """{'{0}': 2, '{1}': 1} - identity AND number of occurrences."""
-    return collections.Counter(PLACEHOLDER_RE.findall(s))
+    return collections.Counter(placeholder_list(s))
 
 
 def placeholder_diff(english, translated):
     """Return a human-readable reason the placeholders differ, or None if they match.
 
-    Checks three things independently so the message says which one broke:
-    total count, the set of distinct placeholders, and per-placeholder multiplicity.
+    Checks each thing independently so the message says which one broke: total count, the
+    set of distinct placeholders, per-placeholder multiplicity, the doubling of literal
+    braces, and any brace left unescaped.
     """
     want, got = placeholder_counts(english), placeholder_counts(translated)
-    want_esc = collections.Counter(ESCAPED_BRACE_RE.findall(english))
-    got_esc = collections.Counter(ESCAPED_BRACE_RE.findall(translated))
-    if want == got and want_esc == got_esc:
+    want_esc, got_esc = escape_counts(english), escape_counts(translated)
+    # A lone brace in the English means a source string that predates the escaping, so the
+    # translation cannot be held to a rule its own source breaks.
+    strays = stray_braces(translated) if not stray_braces(english) else []
+    if want == got and want_esc == got_esc and not strays:
         return None
     parts = []
+    if strays:
+        parts.append("unescaped brace %s (write it doubled)" % " ".join(strays))
     if want_esc != got_esc:
         parts.append(
             "brace escaping %s -> %s"

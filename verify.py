@@ -87,6 +87,10 @@ judge how the result reads. The samples are CONTEXT ONLY - they are never part o
 translation, and "tr" must keep its {{0}}-style placeholders rather than the sample values. \
 Do not fault "tr" for not containing them.
 
+A doubled brace is an escaped literal brace: "{{{{ptr,len}}}}" is the text "{{ptr,len}}" the \
+reader sees, not a placeholder. It must stay doubled in "tr"; do not report it as a defect \
+and do not "fix" it to a single brace.
+
 Score 1-5:
   5 = accurate and natural
   4 = accurate, minor wording nit
@@ -125,6 +129,10 @@ Use it to picture the finished message: substitute the samples into both "en" an
 judge how the result reads. The samples are CONTEXT ONLY - they are never part of the \
 message, and "tr" must keep its {{0}}-style placeholders rather than the sample values. Do \
 not fault "tr" for not containing them.
+
+A doubled brace is an escaped literal brace: "{{{{ptr,len}}}}" is the text "{{ptr,len}}" the \
+reader sees, not a placeholder. It must stay doubled in "tr"; do not report it as a defect \
+and do not "fix" it to a single brace.
 
 These words are correct in "tr" and must NOT be reported as jargon: heap, stack, pointer, \
 function, parameter, argument, type, array, variable, scope, copy, move, allocate, free.
