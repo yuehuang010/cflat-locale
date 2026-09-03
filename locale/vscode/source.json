@@ -5,7 +5,7 @@
     {
       "kind": "bundle",
       "path": "/Users/felixhuang/source/cflat-compiler/vscode-extension/l10n/bundle.l10n.json",
-      "messages": 62
+      "messages": 86
     },
     {
       "kind": "nls",
@@ -16,8 +16,6 @@
   "messages": {
     "1 call site/A source location where a function is called, not a website.": "1 call site",
     "{0} call sites/Source locations where a function is called, not websites.": "{0} call sites",
-    "1 site/Short for \"call site\" - a place a function is called from.Appears in a one-line CodeLens above the function, so keep it short.": "1 site",
-    "{0} sites/Short for \"call sites\" - places a function is called from.Appears in a one-line CodeLens above the function, so keep it short.": "{0} sites",
     "1 function/Counts the functions a body was copied into by inlining.": "1 function",
     "{0} functions/Counts the functions a body was copied into by inlining.": "{0} functions",
     "1 instr/Abbreviation of \"machine instruction\".Keep the abbreviation short - it sits in a one-line CodeLens.": "1 instr",
@@ -26,18 +24,41 @@
     "{0} spills/Register allocation term: values the compiler had to write out to the stack because no CPU register was free.Use the established term in your language, not \"spill\" as in a spilled liquid.": "{0} spills",
     "1 reload/Register allocation term: reading a spilled value back from the stack into a CPU register.The counterpart of \"spill\".": "1 reload",
     "{0} reloads/Register allocation term: reading spilled values back from the stack into CPU registers.The counterpart of \"spill\".": "{0} reloads",
+    "Instructions/Machine/IR instructions in the called function that the optimizer could not fold away.Appears in a comma-separated list of what made a call expensive to inline.": "Instructions",
+    "Calls inside callee/Cost charged for the calls the called function itself makes.Appears in a comma-separated list of what made a call expensive to inline.": "Calls inside callee",
+    "Switch lowering/Cost of turning a switch statement into jump tables and comparison chains.Appears in a comma-separated list of what made a call expensive to inline.": "Switch lowering",
+    "Argument setup/Cost of preparing the arguments passed to a call.Appears in a comma-separated list of what made a call expensive to inline.": "Argument setup",
+    "Indirect calls/Cost charged for calls through a function pointer, whose target is not known.Appears in a comma-separated list of what made a call expensive to inline.": "Indirect calls",
+    "Cold calling convention/Cost charged because the called function uses the calling convention for rarely executed code.Appears in a comma-separated list of what made a call expensive to inline.": "Cold calling convention",
+    "Relative loads/Cost of loads made through a relative offset, as used by virtual call tables.Appears in a comma-separated list of what made a call expensive to inline.": "Relative loads",
+    "Stack promotion savings/A saving, shown as a negative number: inlining would let the optimizer keep a stack variable in registers.Appears in a comma-separated list of what made a call expensive to inline.": "Stack promotion savings",
+    "Eliminated loads/A saving, shown as a negative number: inlining would remove loads from memory.Appears in a comma-separated list of what made a call expensive to inline.": "Eliminated loads",
+    "Call overhead removed/A saving, shown as a negative number: inlining removes the cost of performing the call itself.Appears in a comma-separated list of what made a call expensive to inline.": "Call overhead removed",
+    "~{0} instructions/An approximate instruction count derived from an inline cost. Keep the leading ~ (about).": "~{0} instructions",
+    "Includes the last-call-to-static bonus: the function is deleted after inlining./Explains a very large saving: this was the only remaining call to a function private to the file.": "Includes the last-call-to-static bonus: the function is deleted after inlining.",
+    "(weight {0}, threshold {1})/Follows \"inlined\" or \"not inlined - too costly\". {0} is the inline weight LLVM computed for the call (can be negative) and {1} the budget it had to stay under.Both are plain integers with no unit.": "(weight {0}, threshold {1})",
+    "{0}: {1}/One cost contributor: {0} is its label, e.g. \"Switch lowering\", {1} a plain integer.": "{0}: {1}",
+    "{0}: {1} ({2})/The instruction contributor: {0} is its label, {1} a plain integer, {2} a reading such as \"~338 instructions\".": "{0}: {1} ({2})",
+    "+{0} more/Ends a truncated list of cost contributors. {0} is how many were left out.": "+{0} more",
+    "Missed reduction: {0} (argument address escapes)/{0} is a weight reduction the optimizer could not take because the address of an argument was used, so the value could not be kept in registers.A plain integer with no unit.": "Missed reduction: {0} (argument address escapes)",
+    "{0}, {1}/Joins two entries of a comma-separated list.": "{0}, {1}",
+    "{0} {1}/Appends a \"+n more\" tail to a list.": "{0} {1}",
+    "(weight {0}, threshold {1}): {2}./Follows \"not inlined - too costly\". {0} is the inline weight LLVM computed for the call and {1} the budget it had to stay under.{2} is an already-formatted list such as \"Instructions: 240, Argument setup: 14\".Both numbers are plain integers with no unit.": "(weight {0}, threshold {1}): {2}.",
+    "(weight {0}, threshold {1})./Follows \"not inlined - too costly\". {0} is the inline weight LLVM computed for the call and {1} the budget it had to stay under.Both are plain integers with no unit.": "(weight {0}, threshold {1}).",
+    "{0} {1}/{0} is a verdict such as \"inlined\", {1} its detail such as \"(weight 35, threshold 250)\".": "{0} {1}",
+    "too costly/The optimizer judged the function too large to copy into the caller.": "too costly",
+    "never - {0}/{0} is an English reason supplied by the LLVM optimizer and cannot be translated - leave the placeholder alone.": "never - {0}",
+    "never/The function can never be inlined, whatever its size.": "never",
     "inlined/The optimizer replaced a call with a copy of the called function's body.": "inlined",
     "not inlined - too costly/The optimizer judged the function too large to copy into the caller.": "not inlined - too costly",
     "never inlined - {0}/{0} is an English reason supplied by the LLVM optimizer and cannot be translated - leave the placeholder alone.": "never inlined - {0}",
     "never inlined/The function can never be inlined, whatever its size.": "never inlined",
     "not inlined - {0}/{0} is an English reason supplied by the LLVM optimizer and cannot be translated - leave the placeholder alone.": "not inlined - {0}",
-    "**Inlined here** at -O{0}/Heading of the hover shown on a call the optimizer inlined.Rendered as Markdown: ** ** makes text bold - keep the markers attached to the text they wrap.-O0 / -O1 / -O2 is a compiler optimization-level flag. Never translate it and never separate the O from its digit.": "**Inlined here** at -O{0}",
-    "Also on this line:/Introduces the calls on the same source line that were NOT inlined.": "Also on this line:",
-    "inlined at {0}/{0} is an already-formatted count such as \"3 call sites\".": "inlined at {0}",
-    "inlined at {0} of {1}/{0} is a bare number and {1} an already-formatted count such as \"3 call sites\".Reads as \"inlined at 2 of 3 call sites\".": "inlined at {0} of {1}",
-    "**{0}** - {1} (-O{2})/{0} is a function name (never translate it), {1} an inlining summary.Rendered as Markdown: ** ** makes text bold - keep the markers attached to the text they wrap.-O0 / -O1 / -O2 is a compiler optimization-level flag. Never translate it and never separate the O from its digit.": "**{0}** - {1} (-O{2})",
-    "- line {0}: {1}/Markdown list item. {0} is a source line number, {1} an inlining decision.Keep the leading \"- \", it is what makes the list render.": "- line {0}: {1}",
-    "No standalone copy of this function survived optimization./The optimizer copied the body into every caller and emitted no separate function.": "No standalone copy of this function survived optimization.",
+    "**Inlined** at -O{0}/Heading of the hover shown on a call the optimizer inlined.Rendered as Markdown: ** ** makes text bold - keep the markers attached to the text they wrap.-O0 / -O1 / -O2 is a compiler optimization-level flag. Never translate it and never separate the O from its digit.": "**Inlined** at -O{0}",
+    "**Inlined** at -O{0} {1}/Heading of the hover shown on a call the optimizer inlined. {1} is a detail such as \"(weight -35, threshold 337)\".Rendered as Markdown: ** ** makes text bold - keep the markers attached to the text they wrap.-O0 / -O1 / -O2 is a compiler optimization-level flag. Never translate it and never separate the O from its digit.": "**Inlined** at -O{0} {1}",
+    "**Not inlined** at -O{0}: {1}/Heading of the hover shown on a call the optimizer rejected. {1} is the reason, e.g. \"too costly\".Rendered as Markdown: ** ** makes text bold - keep the markers attached to the text they wrap.-O0 / -O1 / -O2 is a compiler optimization-level flag. Never translate it and never separate the O from its digit.": "**Not inlined** at -O{0}: {1}",
+    "**Not inlined** at -O{0}: {1} {2}/Heading of the hover shown on a call the optimizer rejected. {1} is the reason, e.g. \"too costly\"; {2} a detail such as \"(weight 1730, threshold 225)\".Rendered as Markdown: ** ** makes text bold - keep the markers attached to the text they wrap.-O0 / -O1 / -O2 is a compiler optimization-level flag. Never translate it and never separate the O from its digit.": "**Not inlined** at -O{0}: {1} {2}",
+    "- {0}/Markdown list item - keep the leading \"- \", it is what makes the list render.": "- {0}",
     "**{0}** at -O{1}/Heading of the function-detail hover. {0} is a function name.Rendered as Markdown: ** ** makes text bold - keep the markers attached to the text they wrap.-O0 / -O1 / -O2 is a compiler optimization-level flag. Never translate it and never separate the O from its digit.": "**{0}** at -O{1}",
     "No code emitted - the optimizer inlined or removed this function./Replaces the size counters when nothing was emitted for the function.": "No code emitted - the optimizer inlined or removed this function.",
     "- Function size: {0} bytes/Size of this function's machine code in the object file.Markdown list item - keep the leading \"- \", it is what makes the list render.": "- Function size: {0} bytes",
@@ -45,6 +66,9 @@
     "- Stack frame: {0} bytes/Stack space this function reserves for its locals and spills.Markdown list item - keep the leading \"- \", it is what makes the list render.": "- Stack frame: {0} bytes",
     "- Register: {0}, {1}/Register allocator counters; {0} and {1} arrive already formatted, e.g. \"2 spills\" and \"1 reload\".Markdown list item - keep the leading \"- \", it is what makes the list render.": "- Register: {0}, {1}",
     "_The individual call sites are not available for this function._/Shown when the body was inlined somewhere but the call sites cannot be listed.Rendered as Markdown: _ _ makes text italic - keep the markers attached to the text they wrap.": "_The individual call sites are not available for this function._",
+    "{0} ({1})/{0} is an inline weight (plain integer), {1} a reading such as \"~338 instructions\".": "{0} ({1})",
+    "- Inline weight: {0}/What the optimizer estimates copying this function into a caller costs. {0} arrives formatted, e.g. \"1730 (~338 instructions)\".Markdown list item - keep the leading \"- \", it is what makes the list render.": "- Inline weight: {0}",
+    "- Inline weight: {0} to {1}/A range of inline cost estimates across call sites; both arrive formatted, e.g. \"1690 (~338 instructions)\".Markdown list item - keep the leading \"- \", it is what makes the list render.": "- Inline weight: {0} to {1}",
     "cflat: line {0} produced no IR - showing the nearest emitted line {1}/Status bar message. IR = LLVM Intermediate Representation; keep \"IR\" as-is.{0} and {1} are source line numbers.": "cflat: line {0} produced no IR - showing the nearest emitted line {1}",
     "cflat: line {0} produced no assembly - showing the nearest emitted line {1}/Status bar message. \"assembly\" means the emitted machine-code listing.{0} and {1} are source line numbers.": "cflat: line {0} produced no assembly - showing the nearest emitted line {1}",
     "$(watch) {0} view: cached/$(watch) is a VS Code icon token, not text. Leave it exactly as written, including the parentheses.{0} is a view label such as \"IR\" or \"asm -O2\", produced by the extension and not translated.": "$(watch) {0} view: cached",
@@ -59,10 +83,10 @@
     "Show {0}/Link label in a hover. {0} arrives already formatted, e.g. \"3 call sites\".Clicking the link lists those call sites.": "Show {0}",
     "Show IR/Link label. IR = LLVM Intermediate Representation; keep \"IR\" as-is.": "Show IR",
     "Show assembly/Link label. \"assembly\" means the emitted machine-code listing.": "Show assembly",
-    "optimized away - inlined into {0}/No standalone copy of the function was emitted; its body was copied into its callers.{0} arrives already formatted, e.g. \"3 sites\".Appears in a one-line CodeLens above a function, so keep it short.": "optimized away - inlined into {0}",
+    "optimized away - inlined into {0}/No standalone copy of the function was emitted; its body was copied into its callers.{0} arrives already formatted, e.g. \"3 functions\".Appears in a one-line CodeLens above a function, so keep it short.": "optimized away - inlined into {0}",
     "optimized away/The optimizer emitted no code for this function.Appears in a one-line CodeLens above a function, so keep it short.": "optimized away",
     "{0} B stack/B = bytes. Stack space reserved by the function.Appears in a one-line CodeLens above a function, so keep it short.": "{0} B stack",
-    "inlined into {0}/{0} arrives already formatted, e.g. \"3 sites\".Appears in a one-line CodeLens above a function, so keep it short.": "inlined into {0}",
+    "inlined into {0}/{0} arrives already formatted, e.g. \"3 functions\".Appears in a one-line CodeLens above a function, so keep it short.": "inlined into {0}",
     "no size information/Shown when the server reported no counters at all.Appears in a one-line CodeLens above a function, so keep it short.": "no size information",
     "{0} at -O{1}/{0} is a function name (never translate it).-O0 / -O1 / -O2 is a compiler optimization-level flag. Never translate it and never separate the O from its digit.": "{0} at -O{1}",
     "No code emitted (inlined or removed)/CodeLens tooltip line for a function the optimizer did not emit.": "No code emitted (inlined or removed)",
@@ -106,14 +130,6 @@
     "{0} call sites/Source locations where a function is called, not websites.": [
       "Source locations where a function is called, not websites."
     ],
-    "1 site/Short for \"call site\" - a place a function is called from.Appears in a one-line CodeLens above the function, so keep it short.": [
-      "Short for \"call site\" - a place a function is called from.",
-      "Appears in a one-line CodeLens above the function, so keep it short."
-    ],
-    "{0} sites/Short for \"call sites\" - places a function is called from.Appears in a one-line CodeLens above the function, so keep it short.": [
-      "Short for \"call sites\" - places a function is called from.",
-      "Appears in a one-line CodeLens above the function, so keep it short."
-    ],
     "1 function/Counts the functions a body was copied into by inlining.": [
       "Counts the functions a body was copied into by inlining."
     ],
@@ -144,6 +160,96 @@
       "Register allocation term: reading spilled values back from the stack into CPU registers.",
       "The counterpart of \"spill\"."
     ],
+    "Instructions/Machine/IR instructions in the called function that the optimizer could not fold away.Appears in a comma-separated list of what made a call expensive to inline.": [
+      "Machine/IR instructions in the called function that the optimizer could not fold away.",
+      "Appears in a comma-separated list of what made a call expensive to inline."
+    ],
+    "Calls inside callee/Cost charged for the calls the called function itself makes.Appears in a comma-separated list of what made a call expensive to inline.": [
+      "Cost charged for the calls the called function itself makes.",
+      "Appears in a comma-separated list of what made a call expensive to inline."
+    ],
+    "Switch lowering/Cost of turning a switch statement into jump tables and comparison chains.Appears in a comma-separated list of what made a call expensive to inline.": [
+      "Cost of turning a switch statement into jump tables and comparison chains.",
+      "Appears in a comma-separated list of what made a call expensive to inline."
+    ],
+    "Argument setup/Cost of preparing the arguments passed to a call.Appears in a comma-separated list of what made a call expensive to inline.": [
+      "Cost of preparing the arguments passed to a call.",
+      "Appears in a comma-separated list of what made a call expensive to inline."
+    ],
+    "Indirect calls/Cost charged for calls through a function pointer, whose target is not known.Appears in a comma-separated list of what made a call expensive to inline.": [
+      "Cost charged for calls through a function pointer, whose target is not known.",
+      "Appears in a comma-separated list of what made a call expensive to inline."
+    ],
+    "Cold calling convention/Cost charged because the called function uses the calling convention for rarely executed code.Appears in a comma-separated list of what made a call expensive to inline.": [
+      "Cost charged because the called function uses the calling convention for rarely executed code.",
+      "Appears in a comma-separated list of what made a call expensive to inline."
+    ],
+    "Relative loads/Cost of loads made through a relative offset, as used by virtual call tables.Appears in a comma-separated list of what made a call expensive to inline.": [
+      "Cost of loads made through a relative offset, as used by virtual call tables.",
+      "Appears in a comma-separated list of what made a call expensive to inline."
+    ],
+    "Stack promotion savings/A saving, shown as a negative number: inlining would let the optimizer keep a stack variable in registers.Appears in a comma-separated list of what made a call expensive to inline.": [
+      "A saving, shown as a negative number: inlining would let the optimizer keep a stack variable in registers.",
+      "Appears in a comma-separated list of what made a call expensive to inline."
+    ],
+    "Eliminated loads/A saving, shown as a negative number: inlining would remove loads from memory.Appears in a comma-separated list of what made a call expensive to inline.": [
+      "A saving, shown as a negative number: inlining would remove loads from memory.",
+      "Appears in a comma-separated list of what made a call expensive to inline."
+    ],
+    "Call overhead removed/A saving, shown as a negative number: inlining removes the cost of performing the call itself.Appears in a comma-separated list of what made a call expensive to inline.": [
+      "A saving, shown as a negative number: inlining removes the cost of performing the call itself.",
+      "Appears in a comma-separated list of what made a call expensive to inline."
+    ],
+    "~{0} instructions/An approximate instruction count derived from an inline cost. Keep the leading ~ (about).": [
+      "An approximate instruction count derived from an inline cost. Keep the leading ~ (about)."
+    ],
+    "Includes the last-call-to-static bonus: the function is deleted after inlining./Explains a very large saving: this was the only remaining call to a function private to the file.": [
+      "Explains a very large saving: this was the only remaining call to a function private to the file."
+    ],
+    "(weight {0}, threshold {1})/Follows \"inlined\" or \"not inlined - too costly\". {0} is the inline weight LLVM computed for the call (can be negative) and {1} the budget it had to stay under.Both are plain integers with no unit.": [
+      "Follows \"inlined\" or \"not inlined - too costly\". {0} is the inline weight LLVM computed for the call (can be negative) and {1} the budget it had to stay under.",
+      "Both are plain integers with no unit."
+    ],
+    "{0}: {1}/One cost contributor: {0} is its label, e.g. \"Switch lowering\", {1} a plain integer.": [
+      "One cost contributor: {0} is its label, e.g. \"Switch lowering\", {1} a plain integer."
+    ],
+    "{0}: {1} ({2})/The instruction contributor: {0} is its label, {1} a plain integer, {2} a reading such as \"~338 instructions\".": [
+      "The instruction contributor: {0} is its label, {1} a plain integer, {2} a reading such as \"~338 instructions\"."
+    ],
+    "+{0} more/Ends a truncated list of cost contributors. {0} is how many were left out.": [
+      "Ends a truncated list of cost contributors. {0} is how many were left out."
+    ],
+    "Missed reduction: {0} (argument address escapes)/{0} is a weight reduction the optimizer could not take because the address of an argument was used, so the value could not be kept in registers.A plain integer with no unit.": [
+      "{0} is a weight reduction the optimizer could not take because the address of an argument was used, so the value could not be kept in registers.",
+      "A plain integer with no unit."
+    ],
+    "{0}, {1}/Joins two entries of a comma-separated list.": [
+      "Joins two entries of a comma-separated list."
+    ],
+    "{0} {1}/Appends a \"+n more\" tail to a list.": [
+      "Appends a \"+n more\" tail to a list."
+    ],
+    "(weight {0}, threshold {1}): {2}./Follows \"not inlined - too costly\". {0} is the inline weight LLVM computed for the call and {1} the budget it had to stay under.{2} is an already-formatted list such as \"Instructions: 240, Argument setup: 14\".Both numbers are plain integers with no unit.": [
+      "Follows \"not inlined - too costly\". {0} is the inline weight LLVM computed for the call and {1} the budget it had to stay under.",
+      "{2} is an already-formatted list such as \"Instructions: 240, Argument setup: 14\".",
+      "Both numbers are plain integers with no unit."
+    ],
+    "(weight {0}, threshold {1})./Follows \"not inlined - too costly\". {0} is the inline weight LLVM computed for the call and {1} the budget it had to stay under.Both are plain integers with no unit.": [
+      "Follows \"not inlined - too costly\". {0} is the inline weight LLVM computed for the call and {1} the budget it had to stay under.",
+      "Both are plain integers with no unit."
+    ],
+    "{0} {1}/{0} is a verdict such as \"inlined\", {1} its detail such as \"(weight 35, threshold 250)\".": [
+      "{0} is a verdict such as \"inlined\", {1} its detail such as \"(weight 35, threshold 250)\"."
+    ],
+    "too costly/The optimizer judged the function too large to copy into the caller.": [
+      "The optimizer judged the function too large to copy into the caller."
+    ],
+    "never - {0}/{0} is an English reason supplied by the LLVM optimizer and cannot be translated - leave the placeholder alone.": [
+      "{0} is an English reason supplied by the LLVM optimizer and cannot be translated - leave the placeholder alone."
+    ],
+    "never/The function can never be inlined, whatever its size.": [
+      "The function can never be inlined, whatever its size."
+    ],
     "inlined/The optimizer replaced a call with a copy of the called function's body.": [
       "The optimizer replaced a call with a copy of the called function's body."
     ],
@@ -159,32 +265,28 @@
     "not inlined - {0}/{0} is an English reason supplied by the LLVM optimizer and cannot be translated - leave the placeholder alone.": [
       "{0} is an English reason supplied by the LLVM optimizer and cannot be translated - leave the placeholder alone."
     ],
-    "**Inlined here** at -O{0}/Heading of the hover shown on a call the optimizer inlined.Rendered as Markdown: ** ** makes text bold - keep the markers attached to the text they wrap.-O0 / -O1 / -O2 is a compiler optimization-level flag. Never translate it and never separate the O from its digit.": [
+    "**Inlined** at -O{0}/Heading of the hover shown on a call the optimizer inlined.Rendered as Markdown: ** ** makes text bold - keep the markers attached to the text they wrap.-O0 / -O1 / -O2 is a compiler optimization-level flag. Never translate it and never separate the O from its digit.": [
       "Heading of the hover shown on a call the optimizer inlined.",
       "Rendered as Markdown: ** ** makes text bold - keep the markers attached to the text they wrap.",
       "-O0 / -O1 / -O2 is a compiler optimization-level flag. Never translate it and never separate the O from its digit."
     ],
-    "Also on this line:/Introduces the calls on the same source line that were NOT inlined.": [
-      "Introduces the calls on the same source line that were NOT inlined."
-    ],
-    "inlined at {0}/{0} is an already-formatted count such as \"3 call sites\".": [
-      "{0} is an already-formatted count such as \"3 call sites\"."
-    ],
-    "inlined at {0} of {1}/{0} is a bare number and {1} an already-formatted count such as \"3 call sites\".Reads as \"inlined at 2 of 3 call sites\".": [
-      "{0} is a bare number and {1} an already-formatted count such as \"3 call sites\".",
-      "Reads as \"inlined at 2 of 3 call sites\"."
-    ],
-    "**{0}** - {1} (-O{2})/{0} is a function name (never translate it), {1} an inlining summary.Rendered as Markdown: ** ** makes text bold - keep the markers attached to the text they wrap.-O0 / -O1 / -O2 is a compiler optimization-level flag. Never translate it and never separate the O from its digit.": [
-      "{0} is a function name (never translate it), {1} an inlining summary.",
+    "**Inlined** at -O{0} {1}/Heading of the hover shown on a call the optimizer inlined. {1} is a detail such as \"(weight -35, threshold 337)\".Rendered as Markdown: ** ** makes text bold - keep the markers attached to the text they wrap.-O0 / -O1 / -O2 is a compiler optimization-level flag. Never translate it and never separate the O from its digit.": [
+      "Heading of the hover shown on a call the optimizer inlined. {1} is a detail such as \"(weight -35, threshold 337)\".",
       "Rendered as Markdown: ** ** makes text bold - keep the markers attached to the text they wrap.",
       "-O0 / -O1 / -O2 is a compiler optimization-level flag. Never translate it and never separate the O from its digit."
     ],
-    "- line {0}: {1}/Markdown list item. {0} is a source line number, {1} an inlining decision.Keep the leading \"- \", it is what makes the list render.": [
-      "Markdown list item. {0} is a source line number, {1} an inlining decision.",
-      "Keep the leading \"- \", it is what makes the list render."
+    "**Not inlined** at -O{0}: {1}/Heading of the hover shown on a call the optimizer rejected. {1} is the reason, e.g. \"too costly\".Rendered as Markdown: ** ** makes text bold - keep the markers attached to the text they wrap.-O0 / -O1 / -O2 is a compiler optimization-level flag. Never translate it and never separate the O from its digit.": [
+      "Heading of the hover shown on a call the optimizer rejected. {1} is the reason, e.g. \"too costly\".",
+      "Rendered as Markdown: ** ** makes text bold - keep the markers attached to the text they wrap.",
+      "-O0 / -O1 / -O2 is a compiler optimization-level flag. Never translate it and never separate the O from its digit."
     ],
-    "No standalone copy of this function survived optimization./The optimizer copied the body into every caller and emitted no separate function.": [
-      "The optimizer copied the body into every caller and emitted no separate function."
+    "**Not inlined** at -O{0}: {1} {2}/Heading of the hover shown on a call the optimizer rejected. {1} is the reason, e.g. \"too costly\"; {2} a detail such as \"(weight 1730, threshold 225)\".Rendered as Markdown: ** ** makes text bold - keep the markers attached to the text they wrap.-O0 / -O1 / -O2 is a compiler optimization-level flag. Never translate it and never separate the O from its digit.": [
+      "Heading of the hover shown on a call the optimizer rejected. {1} is the reason, e.g. \"too costly\"; {2} a detail such as \"(weight 1730, threshold 225)\".",
+      "Rendered as Markdown: ** ** makes text bold - keep the markers attached to the text they wrap.",
+      "-O0 / -O1 / -O2 is a compiler optimization-level flag. Never translate it and never separate the O from its digit."
+    ],
+    "- {0}/Markdown list item - keep the leading \"- \", it is what makes the list render.": [
+      "Markdown list item - keep the leading \"- \", it is what makes the list render."
     ],
     "**{0}** at -O{1}/Heading of the function-detail hover. {0} is a function name.Rendered as Markdown: ** ** makes text bold - keep the markers attached to the text they wrap.-O0 / -O1 / -O2 is a compiler optimization-level flag. Never translate it and never separate the O from its digit.": [
       "Heading of the function-detail hover. {0} is a function name.",
@@ -213,6 +315,17 @@
     "_The individual call sites are not available for this function._/Shown when the body was inlined somewhere but the call sites cannot be listed.Rendered as Markdown: _ _ makes text italic - keep the markers attached to the text they wrap.": [
       "Shown when the body was inlined somewhere but the call sites cannot be listed.",
       "Rendered as Markdown: _ _ makes text italic - keep the markers attached to the text they wrap."
+    ],
+    "{0} ({1})/{0} is an inline weight (plain integer), {1} a reading such as \"~338 instructions\".": [
+      "{0} is an inline weight (plain integer), {1} a reading such as \"~338 instructions\"."
+    ],
+    "- Inline weight: {0}/What the optimizer estimates copying this function into a caller costs. {0} arrives formatted, e.g. \"1730 (~338 instructions)\".Markdown list item - keep the leading \"- \", it is what makes the list render.": [
+      "What the optimizer estimates copying this function into a caller costs. {0} arrives formatted, e.g. \"1730 (~338 instructions)\".",
+      "Markdown list item - keep the leading \"- \", it is what makes the list render."
+    ],
+    "- Inline weight: {0} to {1}/A range of inline cost estimates across call sites; both arrive formatted, e.g. \"1690 (~338 instructions)\".Markdown list item - keep the leading \"- \", it is what makes the list render.": [
+      "A range of inline cost estimates across call sites; both arrive formatted, e.g. \"1690 (~338 instructions)\".",
+      "Markdown list item - keep the leading \"- \", it is what makes the list render."
     ],
     "cflat: line {0} produced no IR - showing the nearest emitted line {1}/Status bar message. IR = LLVM Intermediate Representation; keep \"IR\" as-is.{0} and {1} are source line numbers.": [
       "Status bar message. IR = LLVM Intermediate Representation; keep \"IR\" as-is.",
@@ -264,9 +377,9 @@
     "Show assembly/Link label. \"assembly\" means the emitted machine-code listing.": [
       "Link label. \"assembly\" means the emitted machine-code listing."
     ],
-    "optimized away - inlined into {0}/No standalone copy of the function was emitted; its body was copied into its callers.{0} arrives already formatted, e.g. \"3 sites\".Appears in a one-line CodeLens above a function, so keep it short.": [
+    "optimized away - inlined into {0}/No standalone copy of the function was emitted; its body was copied into its callers.{0} arrives already formatted, e.g. \"3 functions\".Appears in a one-line CodeLens above a function, so keep it short.": [
       "No standalone copy of the function was emitted; its body was copied into its callers.",
-      "{0} arrives already formatted, e.g. \"3 sites\".",
+      "{0} arrives already formatted, e.g. \"3 functions\".",
       "Appears in a one-line CodeLens above a function, so keep it short."
     ],
     "optimized away/The optimizer emitted no code for this function.Appears in a one-line CodeLens above a function, so keep it short.": [
@@ -277,8 +390,8 @@
       "B = bytes. Stack space reserved by the function.",
       "Appears in a one-line CodeLens above a function, so keep it short."
     ],
-    "inlined into {0}/{0} arrives already formatted, e.g. \"3 sites\".Appears in a one-line CodeLens above a function, so keep it short.": [
-      "{0} arrives already formatted, e.g. \"3 sites\".",
+    "inlined into {0}/{0} arrives already formatted, e.g. \"3 functions\".Appears in a one-line CodeLens above a function, so keep it short.": [
+      "{0} arrives already formatted, e.g. \"3 functions\".",
       "Appears in a one-line CodeLens above a function, so keep it short."
     ],
     "no size information/Shown when the server reported no counters at all.Appears in a one-line CodeLens above a function, so keep it short.": [

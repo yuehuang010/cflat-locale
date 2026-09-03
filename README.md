@@ -39,6 +39,20 @@ underneath it ([LESSONS §14](LESSONS.md#14-the-key-is-not-the-whole-change-sign
 Requires LM Studio serving on `http://localhost:1234` (override with `LMSTUDIO_URL`), the
 `lms` CLI on `PATH` for model load/unload, and Python 3.9+ (standard library only).
 
+`update-locales.sh` is the whole job against a checkout of the compiler beside this one: it
+copies in `en-pseudo.json`, runs the pipeline, copies the locales back, and then does the
+same for the extension's VS Code bundle via the adapter ([below](#a-second-format-vs-code-l10n)).
+Both corpora, one command; extra flags are passed through to both runs.
+
+```bash
+./update-locales.sh                 # both corpora
+./update-locales.sh --skip-cross    # ...and anything orchestrate.py takes
+```
+
+The VS Code half translates one locale fewer. `en` is plain English for readers who are not
+compiler authors, and the extension's English *is* the source doc — exporting it would
+overwrite the strings the rest were translated from.
+
 ---
 
 ## Pipeline
