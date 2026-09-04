@@ -13,7 +13,7 @@
     "{0} reloads/Register allocation term: reading spilled values back from the stack into CPU registers.The counterpart of \"spill\".": "{0} rechargements",
     "Instructions/Machine/IR instructions in the called function that the optimizer could not fold away.Appears in a comma-separated list of what made a call expensive to inline.": "Instructions",
     "Calls inside callee/Cost charged for the calls the called function itself makes.Appears in a comma-separated list of what made a call expensive to inline.": "Appels dans l'appelé",
-    "Switch lowering/Cost of turning a switch statement into jump tables and comparison chains.Appears in a comma-separated list of what made a call expensive to inline.": "Réduction du switch",
+    "Switch lowering/Cost of turning a switch statement into jump tables and comparison chains.Appears in a comma-separated list of what made a call expensive to inline.": "Abaissement du switch",
     "Argument setup/Cost of preparing the arguments passed to a call.Appears in a comma-separated list of what made a call expensive to inline.": "Préparation des arguments",
     "Indirect calls/Cost charged for calls through a function pointer, whose target is not known.Appears in a comma-separated list of what made a call expensive to inline.": "Appels indirects",
     "Cold calling convention/Cost charged because the called function uses the calling convention for rarely executed code.Appears in a comma-separated list of what made a call expensive to inline.": "Convention d'appel froide",

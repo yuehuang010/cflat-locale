@@ -4,58 +4,8 @@
   "note": "Hand-written, NOT produced by glossary.py. A three-model panel was measured against the corpus and settled the common terms well, but on contested terms it agreed only 34-56% of the time with how the locale actually renders them, and the dominant failure was picking a different native synonym rather than choosing English over native. Since the 147 translated messages already answer which synonym this locale uses, the terms are chosen from that evidence instead of from a vote. Terms under 'unresolved' are deliberately not enforced: either the corpus renders them inconsistently, or they appear too few times to establish anything.",
   "models": [],
   "locked": {
-    "heap": {
-      "term": "heap",
-      "agreement": "hand-written",
-      "voters": 0
-    },
-    "stack": {
-      "term": "pila",
-      "agreement": "hand-written",
-      "voters": 0
-    },
-    "caller": {
-      "term": "llamador",
-      "agreement": "hand-written",
-      "voters": 0
-    },
-    "callee": {
-      "term": "llamado",
-      "agreement": "hand-written",
-      "voters": 0
-    },
-    "borrow": {
-      "term": "préstamo",
-      "agreement": "hand-written",
-      "voters": 0
-    },
-    "ownership": {
-      "term": "propiedad",
-      "agreement": "hand-written",
-      "voters": 0
-    },
-    "sink": {
-      "term": "sumidero",
-      "agreement": "hand-written",
-      "voters": 0
-    },
-    "pointee": {
-      "term": "apuntado",
-      "agreement": "hand-written",
-      "voters": 0
-    },
-    "closure": {
-      "term": "cierre",
-      "agreement": "hand-written",
-      "voters": 0
-    },
-    "lambda": {
-      "term": "lambda",
-      "agreement": "hand-written",
-      "voters": 0
-    },
-    "scope": {
-      "term": "ámbito",
+    "alignment": {
+      "term": "alineación",
       "agreement": "hand-written",
       "voters": 0
     },
@@ -64,8 +14,8 @@
       "agreement": "hand-written",
       "voters": 0
     },
-    "pointer": {
-      "term": "puntero",
+    "borrow": {
+      "term": "préstamo",
       "agreement": "hand-written",
       "voters": 0
     },
@@ -74,8 +24,18 @@
       "agreement": "hand-written",
       "voters": 0
     },
-    "overload": {
-      "term": "sobrecarga",
+    "callee": {
+      "term": "llamado",
+      "agreement": "hand-written",
+      "voters": 0
+    },
+    "caller": {
+      "term": "llamador",
+      "agreement": "hand-written",
+      "voters": 0
+    },
+    "closure": {
+      "term": "cierre",
       "agreement": "hand-written",
       "voters": 0
     },
@@ -84,13 +44,58 @@
       "agreement": "hand-written",
       "voters": 0
     },
-    "alignment": {
-      "term": "alineación",
+    "heap": {
+      "term": "heap",
+      "agreement": "hand-written",
+      "voters": 0
+    },
+    "lambda": {
+      "term": "lambda",
+      "agreement": "hand-written",
+      "voters": 0
+    },
+    "lowering": {
+      "term": "reducción",
+      "agreement": "hand-written",
+      "voters": 0
+    },
+    "overload": {
+      "term": "sobrecarga",
+      "agreement": "hand-written",
+      "voters": 0
+    },
+    "ownership": {
+      "term": "propiedad",
+      "agreement": "hand-written",
+      "voters": 0
+    },
+    "pointee": {
+      "term": "apuntado",
+      "agreement": "hand-written",
+      "voters": 0
+    },
+    "pointer": {
+      "term": "puntero",
+      "agreement": "hand-written",
+      "voters": 0
+    },
+    "scope": {
+      "term": "ámbito",
+      "agreement": "hand-written",
+      "voters": 0
+    },
+    "sink": {
+      "term": "sumidero",
       "agreement": "hand-written",
       "voters": 0
     },
     "slot": {
       "term": "ranura",
+      "agreement": "hand-written",
+      "voters": 0
+    },
+    "stack": {
+      "term": "pila",
       "agreement": "hand-written",
       "voters": 0
     }

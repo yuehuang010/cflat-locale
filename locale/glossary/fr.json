@@ -4,23 +4,13 @@
   "note": "Hand-written, NOT produced by glossary.py. A three-model panel was measured against the corpus and settled the common terms well, but on contested terms it agreed only 34-56% of the time with how the locale actually renders them, and the dominant failure was picking a different native synonym rather than choosing English over native. Since the 147 translated messages already answer which synonym this locale uses, the terms are chosen from that evidence instead of from a vote. Terms under 'unresolved' are deliberately not enforced: either the corpus renders them inconsistently, or they appear too few times to establish anything.",
   "models": [],
   "locked": {
-    "heap": {
-      "term": "tas",
+    "alignment": {
+      "term": "alignement",
       "agreement": "hand-written",
       "voters": 0
     },
-    "stack": {
-      "term": "pile",
-      "agreement": "hand-written",
-      "voters": 0
-    },
-    "caller": {
-      "term": "appelant",
-      "agreement": "hand-written",
-      "voters": 0
-    },
-    "callee": {
-      "term": "appelé",
+    "allocation": {
+      "term": "allocation",
       "agreement": "hand-written",
       "voters": 0
     },
@@ -29,8 +19,43 @@
       "agreement": "hand-written",
       "voters": 0
     },
-    "ownership": {
-      "term": "propriété",
+    "by-value": {
+      "term": "par valeur",
+      "agreement": "hand-written",
+      "voters": 0
+    },
+    "callee": {
+      "term": "appelé",
+      "agreement": "hand-written",
+      "voters": 0
+    },
+    "caller": {
+      "term": "appelant",
+      "agreement": "hand-written",
+      "voters": 0
+    },
+    "closure": {
+      "term": "fermeture",
+      "agreement": "hand-written",
+      "voters": 0
+    },
+    "destructor": {
+      "term": "destructeur",
+      "agreement": "hand-written",
+      "voters": 0
+    },
+    "heap": {
+      "term": "tas",
+      "agreement": "hand-written",
+      "voters": 0
+    },
+    "lambda": {
+      "term": "lambda",
+      "agreement": "hand-written",
+      "voters": 0
+    },
+    "lowering": {
+      "term": "abaissement",
       "agreement": "hand-written",
       "voters": 0
     },
@@ -42,8 +67,13 @@
         "déplacer"
       ]
     },
-    "sink": {
-      "term": "puits",
+    "overload": {
+      "term": "surcharge",
+      "agreement": "hand-written",
+      "voters": 0
+    },
+    "ownership": {
+      "term": "propriété",
       "agreement": "hand-written",
       "voters": 0
     },
@@ -52,13 +82,8 @@
       "agreement": "hand-written",
       "voters": 0
     },
-    "closure": {
-      "term": "fermeture",
-      "agreement": "hand-written",
-      "voters": 0
-    },
-    "lambda": {
-      "term": "lambda",
+    "pointer": {
+      "term": "pointeur",
       "agreement": "hand-written",
       "voters": 0
     },
@@ -67,38 +92,18 @@
       "agreement": "hand-written",
       "voters": 0
     },
-    "allocation": {
-      "term": "allocation",
-      "agreement": "hand-written",
-      "voters": 0
-    },
-    "pointer": {
-      "term": "pointeur",
-      "agreement": "hand-written",
-      "voters": 0
-    },
-    "by-value": {
-      "term": "par valeur",
-      "agreement": "hand-written",
-      "voters": 0
-    },
-    "overload": {
-      "term": "surcharge",
-      "agreement": "hand-written",
-      "voters": 0
-    },
-    "destructor": {
-      "term": "destructeur",
-      "agreement": "hand-written",
-      "voters": 0
-    },
-    "alignment": {
-      "term": "alignement",
+    "sink": {
+      "term": "puits",
       "agreement": "hand-written",
       "voters": 0
     },
     "slot": {
       "term": "emplacement",
+      "agreement": "hand-written",
+      "voters": 0
+    },
+    "stack": {
+      "term": "pile",
       "agreement": "hand-written",
       "voters": 0
     }

@@ -4,23 +4,13 @@
   "note": "Hand-written, NOT produced by glossary.py. A three-model panel was measured against the corpus and settled the common terms well, but on contested terms it agreed only 34-56% of the time with how the locale actually renders them, and the dominant failure was picking a different native synonym rather than choosing English over native. Since the 147 translated messages already answer which synonym this locale uses, the terms are chosen from that evidence instead of from a vote. Terms under 'unresolved' are deliberately not enforced: either the corpus renders them inconsistently, or they appear too few times to establish anything.",
   "models": [],
   "locked": {
-    "heap": {
-      "term": "куча",
+    "alignment": {
+      "term": "выравнивание",
       "agreement": "hand-written",
       "voters": 0
     },
-    "stack": {
-      "term": "стек",
-      "agreement": "hand-written",
-      "voters": 0
-    },
-    "caller": {
-      "term": "вызывающий",
-      "agreement": "hand-written",
-      "voters": 0
-    },
-    "callee": {
-      "term": "вызываемая функция",
+    "allocation": {
+      "term": "выделение",
       "agreement": "hand-written",
       "voters": 0
     },
@@ -33,13 +23,18 @@
         "заимствуя"
       ]
     },
-    "ownership": {
-      "term": "владение",
+    "by-value": {
+      "term": "по значению",
       "agreement": "hand-written",
       "voters": 0
     },
-    "move": {
-      "term": "перемещение",
+    "callee": {
+      "term": "вызываемая функция",
+      "agreement": "hand-written",
+      "voters": 0
+    },
+    "caller": {
+      "term": "вызывающий",
       "agreement": "hand-written",
       "voters": 0
     },
@@ -48,28 +43,28 @@
       "agreement": "hand-written",
       "voters": 0
     },
+    "destructor": {
+      "term": "деструктор",
+      "agreement": "hand-written",
+      "voters": 0
+    },
+    "heap": {
+      "term": "куча",
+      "agreement": "hand-written",
+      "voters": 0
+    },
     "lambda": {
       "term": "лямбда",
       "agreement": "hand-written",
       "voters": 0
     },
-    "scope": {
-      "term": "область видимости",
+    "lowering": {
+      "term": "понижение",
       "agreement": "hand-written",
       "voters": 0
     },
-    "allocation": {
-      "term": "выделение",
-      "agreement": "hand-written",
-      "voters": 0
-    },
-    "pointer": {
-      "term": "указатель",
-      "agreement": "hand-written",
-      "voters": 0
-    },
-    "by-value": {
-      "term": "по значению",
+    "move": {
+      "term": "перемещение",
       "agreement": "hand-written",
       "voters": 0
     },
@@ -78,18 +73,28 @@
       "agreement": "hand-written",
       "voters": 0
     },
-    "destructor": {
-      "term": "деструктор",
+    "ownership": {
+      "term": "владение",
       "agreement": "hand-written",
       "voters": 0
     },
-    "alignment": {
-      "term": "выравнивание",
+    "pointer": {
+      "term": "указатель",
+      "agreement": "hand-written",
+      "voters": 0
+    },
+    "scope": {
+      "term": "область видимости",
       "agreement": "hand-written",
       "voters": 0
     },
     "slot": {
       "term": "слот",
+      "agreement": "hand-written",
+      "voters": 0
+    },
+    "stack": {
+      "term": "стек",
       "agreement": "hand-written",
       "voters": 0
     }
