@@ -59,6 +59,11 @@
       "agreement": "hand-written",
       "voters": 0
     },
+    "lowering": {
+      "term": "낮추기",
+      "agreement": "hand-written",
+      "voters": 0
+    },
     "move": {
       "term": "이동",
       "agreement": "hand-written",
