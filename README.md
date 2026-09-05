@@ -36,6 +36,11 @@ calls. "Edited" is not the same as "new": a punctuation-only edit keeps its key,
 locale also records the English it was translated from and redoes anything that moved
 underneath it ([LESSONS §14](LESSONS.md#14-the-key-is-not-the-whole-change-signal)).
 
+That scope is the *whole* run, not just the translate phase: style repair, review and
+cross-model repair are confined to the messages this run wrote, so published prose is never
+re-opened to answer a warning ([LESSONS §21](LESSONS.md#21-a-quality-pass-that-reads-the-corpus-rewrites-the-corpus)).
+`--repair-all` restores the corpus-wide sweep when you want one.
+
 Requires LM Studio serving on `http://localhost:1234` (override with `LMSTUDIO_URL`), the
 `lms` CLI on `PATH` for model load/unload, and Python 3.9+ (standard library only).
 
@@ -83,6 +88,7 @@ python3 orchestrate.py --langs ja,fr \
 | `--cross-rounds` | 2 | cross-model repair rounds (see below) |
 | `--step-timeout` | 1800 | seconds one translate/verify step may take before it is killed |
 | `--skip-verify` / `--skip-cross` / `--skip-style` | off | skip a phase |
+| `--repair-all` | off | let the quality passes touch every message, not just this run's |
 | `--build-glossary` | off | run the glossary panel for locales that have none |
 | `--skip-preflight` | off | do not check the server and models before starting |
 | `--no-swap` | off | never load/unload models |
@@ -211,9 +217,16 @@ message reads like once substituted rather than a template full of `{0}` holes. 
 are context only; the prompt states that `tr` must keep its placeholders and must not be
 faulted for lacking the sample values.
 
-**The review is incremental.** A verdict is reused when the *same model* already scored the
-*same key* with a byte-identical translation. Reuse is per-model, so adding a reviewer
-actually reviews rather than inheriting the first one's opinions.
+**The review is incremental**, twice over. Only the messages this run wrote are submitted at
+all (`--only-keys`, which orchestrate fills in from the run's scope), and of those, a verdict
+is reused when the *same model* already scored the *same key* with a byte-identical
+translation. Reuse is per-model, so adding a reviewer actually reviews rather than inheriting
+the first one's opinions.
+
+A flagged message outside the run's scope is reported and left alone. The report still holds
+a score for every message — narrowing what is *read* would blind `term_consistency_diff`,
+whose whole finding is that one message disagrees with the others
+([LESSONS §15](LESSONS.md#15-some-defects-are-only-visible-across-messages)).
 
 | run | reviewed | wall |
 |---|---|---|

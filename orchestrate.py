@@ -3,6 +3,9 @@
 
     python3 orchestrate.py --langs ja,ko,zh-Hans,zh-Hant,fr,de,it,es,ru
 
+Every phase after 2 is confined to the messages THIS run wrote - see `run_scope`. Published
+prose is not re-opened to answer a warning; --repair-all restores the corpus-wide sweep.
+
 Phases:
   0. preflight - the server answers and every model id is served, before any work starts
   1. glossary  - skipped by default; --build-glossary runs the panel for a locale with none
@@ -28,6 +31,7 @@ Finished locales land in locale/output/.
 import argparse
 import json
 import os
+import re
 import signal
 import subprocess
 import sys
@@ -35,9 +39,10 @@ import shutil
 import time
 import urllib.request
 
+import translate
 from translate import (DEFAULT_BASE_URL, LOCALE_DIR, SOURCE, check_message, errors_of,
                        set_dialect,
-                       describe, load_glossary)
+                       describe, load_glossary, load_source_digests, plan_update)
 
 # Warnings a translator can actually act on if it is told about them, and that a human
 # otherwise has to find by eye and hand-write into a feedback file. Everything else stays a
@@ -223,7 +228,48 @@ def outstanding(lang, out_dir, glossary_dir, source=None):
     return bad
 
 
-def repairable(lang, out_dir, glossary_dir, source=None):
+def simplifiable(english):
+    """Is there prose here to put in plainer words, or only a label and a placeholder?
+
+    `hint: {0}` is the whole message for `hintarg0`. It is already as plain as English gets,
+    so the same-language `untranslated` rule (§17) asked for a rewrite no wording could
+    satisfy: every run flagged it, every model returned it unchanged or worse, and the locale
+    reported a permanent style warning for a message with nothing wrong with it. Placeholders
+    and quoted code are not the translator's to reword, so they do not count as prose.
+    """
+    # Read through the module: set_dialect rebinds TOKEN_RE, and a name imported once would
+    # still hold the cflat pattern while checking a VS Code bundle.
+    prose = translate.TOKEN_RE.sub(" ", english)
+    prose = translate.QUOTED_RE.sub(" ", prose)
+    return len(re.findall(r"[A-Za-z]{2,}", prose)) > 2
+
+
+def run_scope(lang, work_dir, source=None):
+    """Keys this run is responsible for: the ones phase 2 will write, and nothing else.
+
+    Everything after phase 2 is a quality pass, and a quality pass that reads the whole file
+    re-opens settled work. `repairable` and the phase-3 report both cover the corpus, so a
+    warning the model has never managed to clear - `en` has a standing handful - was re-sent
+    on every run, and a nondeterministic rewrite meant published prose churned for a run that
+    had two new messages in it. Scope is computed BEFORE phase 2 writes anything, because
+    afterwards the plan is empty by construction.
+
+    Same signal phase 2 plans from, so the two cannot disagree: new keys, plus keys whose
+    English moved underneath a stable key. A locale with no file yet yields every key, which
+    is what a cold run should do.
+    """
+    with open(source or SOURCE, encoding="utf-8") as f:
+        src = json.load(f)["messages"]
+    path = os.path.join(work_dir, "%s.json" % lang)
+    existing = {}
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as f:
+            existing = json.load(f).get("messages", {})
+    new_keys, _, changed_keys, _ = plan_update(src, existing, load_source_digests(path))
+    return set(new_keys) | set(changed_keys)
+
+
+def repairable(lang, out_dir, glossary_dir, source=None, only=None):
     """Keys carrying a warning worth a second attempt, as a ready-to-use feedback dict.
 
     This is the pass a human used to do by hand: read the report, notice the leftover jargon
@@ -245,6 +291,11 @@ def repairable(lang, out_dir, glossary_dir, source=None):
     for key, english in src.items():
         if key not in tr:
             continue
+        # Corpus-wide reads stay corpus-wide - `term_consistency_diff` faults a message by
+        # comparing it against the locale's others (LESSONS §15), so narrowing what is READ
+        # would blind it. Only what is REPAIRED narrows.
+        if only is not None and key not in only:
+            continue
         notes = []
         # In a same-language locale the whole job is the rewrite, so a message that comes
         # back byte-identical means the simplifier did nothing - the one place where
@@ -253,7 +304,7 @@ def repairable(lang, out_dir, glossary_dir, source=None):
         # including 'switch expression must be an integer type', which had been simplified
         # to 'whole number type' before and is exactly what this locale exists to produce.
         repairable = set(REPAIRABLE_WARNINGS)
-        if (glossary or {}).get("same_language"):
+        if (glossary or {}).get("same_language") and simplifiable(english):
             repairable.add("untranslated")
         for severity, kind, detail in check_message(english, tr[key], True, glossary,
                                                     examples.get(key)):
@@ -291,7 +342,7 @@ def error_feedback(lang, out_dir, bad):
     return out
 
 
-def style_repair(py, lang, model, rounds, args, done):
+def style_repair(py, lang, model, rounds, args, done, only=None):
     """Feed a locale's repairable warnings back to `model` until they stop changing.
 
     Returns the keys it rewrote. Nothing here can block publishing - every finding is a
@@ -300,7 +351,7 @@ def style_repair(py, lang, model, rounds, args, done):
     """
     sent = {}
     for rnd in range(1, rounds + 1):
-        found = repairable(lang, args.work_dir, args.glossary_dir, args.source)
+        found = repairable(lang, args.work_dir, args.glossary_dir, args.source, only)
         # A warning that comes back word-for-word identical after a rewrite attempt is one
         # this model cannot fix, and re-sending it burns a round per locale forever.
         found = {k: v for k, v in found.items() if sent.get(k) != v["note"]}
@@ -316,7 +367,7 @@ def style_repair(py, lang, model, rounds, args, done):
              "--glossary-dir", args.glossary_dir, "--feedback", fb])
         sent.update({k: v["note"] for k, v in found.items()})
         done.setdefault(lang, set()).update(found)
-    left = repairable(lang, args.work_dir, args.glossary_dir, args.source)
+    left = repairable(lang, args.work_dir, args.glossary_dir, args.source, only)
     if left:
         print("   %s: %d message(s) still carry a style warning (not blocking)"
               % (lang, len(left)))
@@ -396,6 +447,13 @@ def main():
                          "stray quotes, glossary drift)")
     ap.add_argument("--skip-style", action="store_true",
                     help="report style warnings instead of feeding them back")
+    # Phase 2 has always been incremental; the quality passes were not, and re-opening a
+    # published string to answer a warning no run has ever cleared is churn, not repair.
+    # The sweep is still worth having on purpose (LESSONS §17 - a corpus-wide pass is what
+    # found four checker defects), so it keeps a flag rather than disappearing.
+    ap.add_argument("--repair-all", action="store_true",
+                    help="let style and cross-model repair touch every message, not just the "
+                         "ones this run translated; the corpus-wide sweep, opt-in")
     # The shipped glossaries are hand-written and committed, so building one is the rare,
     # deliberate case rather than the default. Running the panel unasked would spend three
     # model loads to overwrite a reviewed file with a vote - which is how heap/stack got
@@ -492,6 +550,20 @@ def main():
     else:
         print("\n### phase 1: glossary - %d present, nothing to build" % len(langs))
 
+    # ---- scope: what this run is allowed to rewrite -------------------------
+    # Read BEFORE phase 2, while the on-disk locale still predates this run. Afterwards every
+    # key is present and the plan is empty, so asking later would scope the run to nothing.
+    scope = None if args.repair_all else {L: run_scope(L, args.work_dir, args.source)
+                                          for L in langs}
+    if scope is not None:
+        total = sorted(set().union(*scope.values())) if scope else []
+        print("\n### scope: %d message(s) this run may rewrite%s"
+              % (len(total), "" if total else " - quality passes have nothing to do"))
+        for lang in langs:
+            if scope[lang]:
+                print("   %-8s %d" % (lang, len(scope[lang])))
+        print("   published messages are left alone (--repair-all sweeps the whole corpus)")
+
     # ---- phase 2: translate + repair ---------------------------------------
     print("\n### phase 2: translate (%s)" % args.translator)
     ensure_only(args.translator, swap)
@@ -505,6 +577,11 @@ def main():
                  "--model", args.translator, "--out-dir", args.work_dir,
                  "--glossary-dir", args.glossary_dir] + extra)
             bad = outstanding(lang, args.work_dir, args.glossary_dir, args.source) or {}
+            # Scope grows as the run rewrites things. A message that failed validation on
+            # disk is rebuilt here even though the source never moved, and text this run
+            # wrote is text this run should check - the exclusion is for settled prose.
+            if scope is not None:
+                scope[lang] |= set(bad)
             if not bad:
                 print("   %s clean after round %d" % (lang, attempt))
                 break
@@ -533,7 +610,8 @@ def main():
     if not args.skip_style:
         print("\n### phase 2b: style repair (%s)" % args.translator)
         for lang in langs:
-            style_repair(py, lang, args.translator, args.style_rounds, args, style)
+            style_repair(py, lang, args.translator, args.style_rounds, args, style,
+                         None if scope is None else scope[lang])
             # A rewrite is validated before it is written, so this cannot introduce a
             # mechanical error - but it can leave a key missing if every attempt was rejected.
             summary[lang] = outstanding(lang, args.work_dir, args.glossary_dir, args.source) or {}
@@ -548,6 +626,14 @@ def main():
         print("\n### phase 3: verify (%s)" % args.reviewer)
         ensure_only(args.reviewer, swap)
         for lang in langs:
+            # The reviewer already reuses verdicts for text that has not moved; this says the
+            # same thing up front, so a locale with two new messages pays for two reviews.
+            only = []
+            if scope is not None:
+                path = os.path.join(args.work_dir, "%s.scope.json" % lang)
+                with open(path, "w", encoding="utf-8") as f:
+                    json.dump(sorted(scope[lang]), f)
+                only = ["--only-keys", path]
             review[lang] = run([py, os.path.join(HERE, "verify.py"), "--lang", lang, "--source", args.source,
                  "--batch", str(args.batch), "--concurrency", str(args.concurrency),
                  "--model", args.reviewer, "--translated-by", args.translator,
@@ -555,7 +641,7 @@ def main():
                  # phase 2 used --glossary-dir, and disagrees with the generator in silence.
                  "--glossary-dir", args.glossary_dir,
                  "--file", os.path.join(args.work_dir, "%s.json" % lang),
-                 "--report", os.path.join(args.work_dir, "%s.report.json" % lang)])
+                 "--report", os.path.join(args.work_dir, "%s.report.json" % lang)] + only)
             if review[lang] == 2:
                 print("   !! %s: REVIEW DID NOT RUN - scores below are meaningless" % lang,
                       file=sys.stderr, flush=True)
@@ -588,6 +674,15 @@ def main():
             work = {}
             for lang in langs:
                 found = flagged_keys(os.path.join(args.work_dir, name % lang))
+                # The report carries a verdict for the whole locale, including scores reused
+                # from earlier runs, so a low-scored published string would be re-translated
+                # by a run that never touched it. Only this run's own work is in play.
+                if scope is not None:
+                    outside = [k for k in found if k not in scope[lang]]
+                    if outside:
+                        print("   %s: %d flagged message(s) left alone - published, not "
+                              "written by this run" % (lang, len(outside)))
+                    found = {k: v for k, v in found.items() if k in scope[lang]}
                 # A model never re-edits a string it wrote itself, in this run or an earlier
                 # one: that is self-review wearing a repair hat, and it re-edits the same
                 # string on every invocation. Provenance is on disk and translate.py updates
@@ -616,6 +711,8 @@ def main():
                      "--model", rewriter, "--out-dir", args.work_dir,
                      "--glossary-dir", args.glossary_dir, "--feedback", fb])
                 repaired.setdefault(lang, set()).update(found)
+                if scope is not None:
+                    scope[lang] |= set(found)
 
             print("\n### phase 4 round %d: %s re-checks the rewrites" % (rnd, checker))
             ensure_only(checker, swap)
@@ -646,10 +743,16 @@ def main():
     # with a dropped message and a clean review never reached phase 4 at all and was simply
     # blocked from publishing until someone re-ran it by hand. Ask the other model directly.
     recovered = {}
+    # A recovered message was written by this run even though it is not new to the source -
+    # it was dropped as broken and rebuilt - so phase 6 is entitled to style-check it.
+    recovered_keys = {}
     for lang in langs:
         bad = summary.get(lang) or {}
         if not bad:
             continue
+        recovered_keys[lang] = set(bad)
+        if scope is not None:
+            scope[lang] |= set(bad)
         print("\n### phase 5: recover %d message(s) for %s with %s"
               % (len(bad), lang, last_model))
         ensure_only(last_model, swap)
@@ -674,7 +777,8 @@ def main():
     if not args.skip_style and (repaired or recovered):
         print("\n### phase 6: style repair after cross-repair (%s)" % last_model)
         for lang in sorted(set(repaired) | set(recovered)):
-            style_repair(py, lang, last_model, args.style_rounds, args, style)
+            style_repair(py, lang, last_model, args.style_rounds, args, style,
+                         None if scope is None else scope[lang])
             summary[lang] = outstanding(lang, args.work_dir, args.glossary_dir, args.source) or {}
 
     # ---- publish -----------------------------------------------------------

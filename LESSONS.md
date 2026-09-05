@@ -638,3 +638,55 @@ items reversed and compare. Two orderings disagreeing IS the defect, not a proxy
 the repair loop can settle those messages. It costs a second pass over the cheap phase. The
 number that decides whether it is worth it - how often two orderings disagree across the
 corpus - has not been measured yet.
+
+---
+
+## 21. A quality pass that reads the corpus rewrites the corpus
+
+Phase 2 has been incremental since the beginning: the plan is `new + retired + edited`, and a
+run with nothing to do makes no model calls. Everything after it was not, and nobody noticed,
+because the phases are described by what they check rather than by what they may write.
+
+A two-message run made this visible. `en` and `ru` came back with edits to eight messages that
+had been published for weeks — `enum '{0}' is already defined` became `you have already
+defined the enum '{0}'`, `ru` swapped `схемы C ABI` for `рецепта`. Nothing was wrong with
+either. Three separate paths led there:
+
+- **`repairable()` loops over the source, not over the run.** It re-derives every warning in
+  the locale from what is on disk, so a message the model has never managed to fix is re-sent
+  on every run forever. `en` carries a standing handful of these: `untranslated` is repairable
+  only for a same-language locale (§17), and three messages have a `borrows` the simplifier
+  cannot phrase away.
+- **`style_repair`'s give-up guard is per-run.** It stops re-sending a warning whose text came
+  back word-for-word, but `sent` is a local, so the next run starts the same argument again.
+- **The phase-3 report scores the whole locale, including verdicts reused from earlier runs.**
+  `flagged_keys` reads that report, so phase 4 hands a model a low-scored string it has been
+  re-litigating since the run that first wrote it.
+
+Each rewrite is validated, so none of this was *unsafe* — it was just churn, and churn in a
+generated file that a human reviews as a diff is expensive in the only currency that matters
+here: the diff stops being readable. A locale refresh for two new diagnostics should be a
+two-line diff per locale, and reviewing 208 lines to find them is how a real regression gets
+waved through.
+
+The fix is a scope set computed once, before phase 2 writes anything (afterwards the plan is
+empty by construction), and threaded through every later phase. It grows as the run works:
+a message rebuilt after failing validation, or recovered in phase 5, was written by this run
+and is checked like anything else it wrote.
+
+One warning survived the scoping and had to be answered rather than deferred: `hintarg0`,
+whose entire message is `hint: {0}`. The same-language `untranslated` rule (§17) demands a
+rewrite, and there is nothing there to rewrite - a label and a placeholder, already as plain
+as English gets. Every run flagged it, every model handed it back unchanged, and the locale
+carried a permanent style warning for a message with nothing wrong with it. `simplifiable()`
+now asks whether a message has any prose to put in plainer words at all, counting neither
+placeholders nor quoted code, since neither is the translator's to reword. Below three words
+of prose, `untranslated` goes back to report-only. That is the whole exemption: a rule that
+cannot be satisfied is not a finding, it is a false positive with tenure.
+
+What the scope does **not** do is narrow what gets *read*. `term_consistency_diff` faults a
+message by comparing it against the locale's others (§15), and a review that only loaded the
+new messages would have no corpus to compare against. The whole file is still read and still
+scored; only the set of keys eligible for rewriting is narrowed. Corpus-wide repair remains
+available as `--repair-all`, because §17 is the record of a full sweep finding four checker
+defects — but that is a thing to do deliberately, not on every refresh of two strings.
