@@ -20,9 +20,17 @@
       "'alignas(0, 32)'",
       "64"
     ],
+    "ambiguouscalltoarg0n...achelperthatpicksone1dc49999f19f6b0a": [
+      "cpppa.rk_qn",
+      "cpppa.rk_qn(cpppa.RkW*), cpppa.rk_qn(const cpppa.RkW*)"
+    ],
     "ambiguouscalltoarg0n...parametertypeyoumean6524b093d1fa9da7": [
       "tieLit",
       "tieLit(u8), tieLit(u16)"
+    ],
+    "ambiguousoverloadofa...chesfunctiontypearg11fa395df3076d85e": [
+      "n65Ambiguous",
+      "void(void*)"
     ],
     "arg0": [
       "uses virtual inheritance, which is not supported yet"
@@ -33,10 +41,26 @@
       "int main()",
       "int main(int argc, char** argv)"
     ],
+    "arg0arg1wasparsedarg...atcppmaxheaderparses31ffe58a2cba473a": [
+      "C++ header group",
+      "cpp_interop_basic.h",
+      "1",
+      "0"
+    ],
+    "arg0arg1wasparsedarg...atcppmaxheaderparses8894ec8bd684ecf2": [
+      "C++ header group",
+      "cpp_interop_basic.h",
+      "1",
+      "0"
+    ],
     "arg0cannotbeatypearg...whichisnotavalidtypee3edb49144ced697": [
       "int[]",
       "list",
       "int[]"
+    ],
+    "arg0hasnomembertypenamedarg1": [
+      "P",
+      "Nope"
     ],
     "arg0isagenerictypety...xpectsarg1arg2egarg3a467eacbee1a674c": [
       "MyClass",
@@ -48,8 +72,20 @@
       "c16",
       "c16"
     ],
+    "arg0isamemberofarg1butnotatype": [
+      "x",
+      "P"
+    ],
+    "arg0isareservedkeywo...notbeusedasanamehere8eb9aa9365db701f": [
+      "class"
+    ],
     "arg0isareservedwordi...beusedasanidentifiera2a00aed272d893f": [
       "class"
+    ],
+    "arg0isnotastructorcl...esnotnameamembertypef06529c0f2d65e5a": [
+      "I",
+      "I",
+      "x"
     ],
     "arg0msvclibdirectory...componentisinstalled740fffb28d2f2687": [
       "--asan"
@@ -81,6 +117,11 @@
     ],
     "arg0thecdefinitionse...moduleflagsorsymbolsf8f4cb84892a598d": [
       "import cpp"
+    ],
+    "arg0wasrefusedearlie...inactemplateargument08a79c9c35f57ae4": [
+      "std.list<Leaf>",
+      "Leaf",
+      "Leaf"
     ],
     "armsdifferinownershi...dmakebotharmsborrows33877404c72b56a3": [
       "new PtrJoinNode()",
@@ -179,6 +220,19 @@
       "w",
       "move",
       "copy()"
+    ],
+    "calltoarg0resolvesin...litorcasttomatcharg59f50ca8350c87130": [
+      "cpppa.rank_k",
+      "cpppa.rank_k(double, int)",
+      "1",
+      "int",
+      "double",
+      "cpppa.rank_k(long, long)"
+    ],
+    "cannotadoptborrowedv...oramovereturningcall2be8eab4d99f5d77": [
+      "p",
+      "std.unique_ptr<cpuq.Widget>",
+      "local 'w'"
     ],
     "cannotarg0arg1arg2fr...oramovereturningcall24368f2be24c7fe1": [
       "reset",
@@ -401,6 +455,10 @@
       "function<>",
       "(function<...>)value"
     ],
+    "cannotreturnborrowed...oramovereturningcallb3f87323df3d389a": [
+      "p",
+      "std.unique_ptr<cpuq.Widget>"
+    ],
     "cannotreturntheheapa...rriesthecountinsteada0699340cd34f249": [
       "from 'new'",
       "double[]",
@@ -409,6 +467,9 @@
     ],
     "cannotreturnthisvalu...rntypeoffunctionarg0e2e1290e116bcbfc": [
       "proxy_explicit_return"
+    ],
+    "cannotstoreanaliasva...independentownedcopy84aef4fa68ee66af": [
+      "aliasReturnProbePick"
     ],
     "cannotstoreathatjoin...ndependentownedvalue71d560cf28a01507": [
       "JoinBox",
@@ -419,9 +480,28 @@
       "double",
       "array<int>"
     ],
+    "cannotusearg0asafunc...vesotheresultisownedc2a66f1a67947cad": [
+      "abvPass",
+      "w",
+      "abvPass"
+    ],
     "caselabelarg0doesnot...witchoperandtypearg173c0ac994b6f333f": [
       "300",
       "i8"
+    ],
+    "cclassarg0hasnodefau...ctorcflatcancallarg1c2e882f7cd471d85": [
+      "cppa.NoDef",
+      " (it is deleted)"
+    ],
+    "cclassarg0hasnodefau...structorcflatcancall132fe1d487ee5686": [
+      "cppexp.PrivateDefault"
+    ],
+    "cdeclarationconflict...1inarg2butarg3inarg4289c088a69b49680": [
+      "cppuc.E",
+      "an alias of 'cppuc_src.E'",
+      "cpp_interop_using_conflict_type.h",
+      "an enum",
+      "cpp_interop_using_conflict_own.h"
     ],
     "cheadergrouparg0wasp...atcppmaxheaderparses6e18d1ff4cf3c9e3": [
       "cpp_interop_basic.h",
@@ -592,10 +672,31 @@
       "void*(char*, char*)",
       "int(int)"
     ],
+    "conversionfromarg0to...loneofthemexplicitlyab9b302918f3f24b": [
+      "cpppa.RkSrc",
+      "cpppa.RkTgt",
+      "operator cpppa::RkTgt()",
+      "cpppa::RkTgt(const cpppa::RkSrc &)"
+    ],
     "conversionfromarg0to...versionsowntypefirst7a5cfbd608174216": [
       "Both",
       "double",
       "'operator bool' and 'operator int'"
+    ],
+    "coperatorarg0cannott...itexplicitlywitharg326f492c0fed976a8": [
+      "+",
+      "double",
+      "int",
+      "int"
+    ],
+    "coperatorarg0cannott...itexplicitlywitharg37649373e75fbe9db": [
+      "+",
+      "i64",
+      "int",
+      "int"
+    ],
+    "couldnotcompletethes...uestreturnednorecord0006623b57858e8d": [
+      "cppi_expr.VecBase$cppi_expr.Vec3"
     ],
     "cppstructarg0hasanun...fieldarg1useapointer9576d7fd975b25ee": [
       "Bad",
@@ -604,6 +705,10 @@
     "cppstructcannotbeaunion": [],
     "cppstructconstructor...erarg0hasnocspelling21dc1cbbde141cfe": [
       "function<void()>"
+    ],
+    "ctemplatebasearg0use...asactemplateargumentfb39b4fa4c203230": [
+      "cppi_crtp.Counted",
+      "PlainCflatBase"
     ],
     "doesnotoverridearg0a...g2arg3candidatesarg4b305bda17139c1a7": [
       "cpppoly.Shape",
@@ -635,9 +740,22 @@
       "u16"
     ],
     "enumvaluemustbeacons...antintegerexpression27ab0d73ff8c6d18": [],
+    "externarg0definesthe...nameinsideanamespacebbf447ff0a6c2ca8": [
+      "nb.Dup",
+      "Dup",
+      "err_namespaced_extern_c_symbol_collision.cb",
+      "5"
+    ],
     "extraneousinputarg0expectingarg1": [
       "'}'",
       "<EOF>"
+    ],
+    "functionarg0cannotbe...g3orcallarg4directly0e2d63a04936a9da": [
+      "aliasReturnExternTake",
+      "w",
+      "AliasReturnProbe",
+      "move AliasReturnProbe",
+      "aliasReturnExternTake"
     ],
     "functionarg0cannotbe...rg3insteadordroparg4a38c64f3d4498882": [
       "aliasParamTaker",
@@ -709,6 +827,10 @@
       "lam",
       ""
     ],
+    "nooverloadofarg0matchesfunctiontypearg1": [
+      "n65NoMatch",
+      "void(double)"
+    ],
     "nooverloadofinterfac...rgumentsexpectedarg3d19ec88ba7eb04a1": [
       "IOne",
       "go",
@@ -722,6 +844,11 @@
     "overridesarg0arg1whichisfinal": [
       "cpppoly.Sealed",
       "f"
+    ],
+    "parameterarg0cannotp...emaynotbetransferreddd908812a4374611": [
+      "n",
+      "Node",
+      "takeValue"
     ],
     "parameterarg0cannotp...toftheirsourcesscope0c92f2fcfe931fdb": [
       "p",
@@ -749,6 +876,9 @@
       "Foo"
     ],
     "switchexpressionmustbeanintegertype": [],
+    "thecclassarg0hasnode...rsocflatcannotcallitd92871eaa171e095": [
+      "t63.TwoOnly"
+    ],
     "unknowntypearg0": [
       "GiDeadOnly__i32"
     ],
@@ -1777,9 +1907,13 @@
     "alignasisnotsupporte...htheplaindeallocator2beff51adb78c9c4": "'alignas' is not supported on a 'new T[n]' stored into 'array<T>': the array frees its buffer through the plain deallocator",
     "alignmentmismatchini...ntthevaluealreadyhas5a4ed9c3ad1bf980": "alignment mismatch initializing '{0}': the declared type allocates at {1}, but the value was allocated {2}. Allocate the value with the matching 'alignas(0, {3})' clause, or declare the receiver with the alignment the value already has.",
     "alignmentmismatchmov...hthecorrectalignmenta5e59547dcfd5ec4": "alignment mismatch moving into the 'move' parameter of '{0}': the parameter is declared 'alignas(0, {1})' but the argument was allocated 'alignas(0, {2})'. The two must agree so the callee frees with the correct alignment.",
+    "ambiguouscalltoarg0n...achelperthatpicksone1dc49999f19f6b0a": "ambiguous call to '{0}': no candidate ranks better than the others: {1}. They differ only in const, which a CFlat argument does not carry; call it through a C++ helper that picks one.",
     "ambiguouscalltoarg0n...parametertypeyoumean6524b093d1fa9da7": "ambiguous call to '{0}': no candidate ranks better than the others: {1}. Cast the argument to the parameter type you mean.",
+    "ambiguousoverloadofa...chesfunctiontypearg11fa395df3076d85e": "ambiguous overload of '{0}' matches function type '{1}'",
     "arg0": "{0}",
     "arg0arg1mustbearg2or...obeexecutedinprocess28e30d1abeb98a2b": "{0}: '{1}' must be '{2}' or '{3}' to be executed in-process.",
+    "arg0arg1wasparsedarg...atcppmaxheaderparses31ffe58a2cba473a": "{0} '{1}' was parsed {2} times in one compile; the budget is {3} (--error-on-cpp-reparse or CFLAT_CPP_MAX_HEADER_PARSES)",
+    "arg0arg1wasparsedarg...atcppmaxheaderparses8894ec8bd684ecf2": "{0} '{1}' was parsed {2} times in one compile; the budget is {3} (--tu-parse-check or CFLAT_CPP_MAX_HEADER_PARSES)",
     "arg0asanruntimedllar...sssanitizercomponent4c29a1f95801007b": "{0}: asan runtime DLL '{1}' not found under '{2}\\bin'. The import library was present but the matching runtime DLL is missing; reinstall the 'C++ AddressSanitizer' component.",
     "arg0asanruntimeimpor...ntforthismsvctoolsetc5e9e50ae7d9edfe": "{0}: asan runtime import library '{1}' not found in '{2}'. Install the 'C++ AddressSanitizer' component for this MSVC toolset.",
     "arg0cannotbeatypearg...whichisnotavalidtypee3edb49144ced697": "'{0}' cannot be a type argument of '{1}': instantiating the body forms '{2}', which is not a valid type",
@@ -1793,10 +1927,14 @@
     "arg0failedtocreatejitarg1": "{0}: failed to create JIT: {1}",
     "arg0failedtodefinearg1arg2": "{0}: failed to define {1}: {2}",
     "arg0failedtoinstallp...sssymbolresolverarg1fc80b8f9f6712b7c": "{0}: failed to install process symbol resolver: {1}",
+    "arg0hasnomembertypenamedarg1": "'{0}' has no member type named '{1}'",
     "arg0isagenerictypety...xpectsarg1arg2egarg3a467eacbee1a674c": "'{0}' is a generic type; type arguments are required (expects {1}: {2}), e.g. {3}",
     "arg0isambiguousarg1n...sorrenamethevariable10b0bb33b930b563": "'({0})' is ambiguous: '{1}' names both a variable and a type; remove the parentheses or rename the variable",
+    "arg0isamemberofarg1butnotatype": "'{0}' is a member of '{1}' but not a type",
+    "arg0isareservedkeywo...notbeusedasanamehere8eb9aa9365db701f": "'{0}' is a reserved keyword and cannot be used as a name here",
     "arg0isareservedwordi...beusedasanidentifiera2a00aed272d893f": "'{0}' is a reserved word in CFlat and cannot be used as an identifier",
     "arg0isneverused": "'{0}' is never used",
+    "arg0isnotastructorcl...esnotnameamembertypef06529c0f2d65e5a": "'{0}' is not a struct or class, so '{1}.{2}' does not name a member type",
     "arg0msvclibdirectory...componentisinstalled740fffb28d2f2687": "{0}: MSVC lib directory not found, cannot locate the asan runtime (clang_rt.asan_dynamic). Ensure Visual Studio with the C++ AddressSanitizer component is installed.",
     "arg0mustfollowthecompletetypearg1": "'{0}' must follow the complete type '{1}'",
     "arg0needsthecomplete...estructbeforethisuse7711d1ec2f176e02": "'{0}' needs the complete definition of [cpp] struct '{1}'; define the struct before this use",
@@ -1814,6 +1952,7 @@
     "arg0thecdefinitionse...isprogramtargetsarg2765459a78d57c2b9": "{0}: the C++ definitions emitted for an imported header target '{1}', but this program targets '{2}'.",
     "arg0thecdefinitionse...moduleflagsorsymbolsf8f4cb84892a598d": "{0}: the C++ definitions emitted for an imported header could not be linked into this program (conflicting module flags or symbols).",
     "arg0thecdefinitionse...uldnotbereadbackarg11132800ef91716b3": "{0}: the C++ definitions emitted for an imported header could not be read back: {1}",
+    "arg0wasrefusedearlie...inactemplateargument08a79c9c35f57ae4": "'{0}' was refused earlier in this compile because '{1}' was incomplete at that point; declare '{2}' before its first use in a C++ template argument",
     "argumentforinterface...hasnoresolvedstorage7ebcdaffd59e5355": "argument for interface parameter '{0}' of {1} has no resolved storage",
     "armsdifferinownershi...dmakebotharmsborrows33877404c72b56a3": "'?:' arms differ in ownership: '{0}' allocates a value the join cannot own and '{1}' is a borrow of an existing value, so the allocating arm leaks whenever it is taken. Either 'move' the borrowed side into a fresh value so both arms own, or allocate into a named owner before the '?:' and make both arms borrows.",
     "armsdifferinownershi...rmakebotharmsborrows499fceef95c57fab": "'?:' arms differ in ownership: '{0}' is an owning value and '{1}' is a borrow of an existing value. Either 'move' the borrowed side into a fresh value so both arms own, or make both arms borrows.",
@@ -1839,6 +1978,8 @@
     "calltoarg0omitsparam...sionpassitexplicitly13c4f1d3258e50d5": "call to '{0}' omits parameter '{1}' whose default argument is not a constant expression; pass it explicitly",
     "calltoarg0parametera...theparameterarg5arg6cdcea6fb1f430195": "call to '{0}': parameter '{1}' BORROWS its argument, so '{2} {3}' transfers nothing - the callee never takes ownership and the value would be orphaned. Drop the '{4}', or declare the parameter '{5} {6}'.",
     "calltoarg0parametera...yorpassacopywitharg4f93457f5afd53b01": "call to '{0}': parameter '{1}' takes ownership of a value this function only borrows ('{2}' is a by-value parameter, so the caller keeps ownership). Accept the parameter as a sink ({3} it in the body), or pass a copy with '{4}'.",
+    "calltoarg0resolvesin...litorcasttomatcharg59f50ca8350c87130": "call to '{0}' resolves in C++ to {1}, which needs a conversion CFlat does not make implicitly at argument {2} ('{3}' to '{4}'); cast that argument to call it, or cast to match {5}.",
+    "cannotadoptborrowedv...oramovereturningcall2be8eab4d99f5d77": "cannot adopt borrowed value '{0}' into '{1}' for {2} - the source still owns it; use 'new', a 'move' expression, or a move-returning call",
     "cannotarg0arg1arg2fr...oramovereturningcall24368f2be24c7fe1": "cannot {0} {1} '{2}' from a borrowed value - the source still owns it; use 'new', a 'move' expression, or a move-returning call",
     "cannotarg0arg1arg2fr...oramovereturningcall3006f824415239a3": "cannot {0} {1} '{2}' from borrowed value '{3}' - the source still owns it; use 'new', a 'move' expression, or a move-returning call",
     "cannotarg0arg1fromab...oramovereturningcall540141ea59f3ddd7": "cannot {0} {1} from a borrowed value - the source still owns it; use 'new', a 'move' expression, or a move-returning call",
@@ -1888,12 +2029,18 @@
     "cannotrepairtheexter...arationisalreadyused97e1fff5ca82f8ac": "cannot repair the extern '{0}' declaration after ABI lowering was selected: the old declaration is already used",
     "cannotreturnarg0asaa...thanexplicitcastarg3333d4a23a24e8453": "cannot return {0} as a '{1}' value: only a named function, a '{2}' value or a non-capturing lambda converts to a function pointer - a data pointer would be called as code. If the value really holds a code address, assert it with an explicit cast: '{3}'.",
     "cannotreturnarg0asac...thanexplicitcastarg27058792fbe609be6": "cannot return {0} as a closure: only a named function, a '{1}' value or a lambda converts to a closure - a data pointer would be called as code. If the value really holds a code address, assert it with an explicit cast: '{2}'.",
+    "cannotreturnborrowed...oramovereturningcallb3f87323df3d389a": "cannot return borrowed value '{0}' as '{1}'; the return type owns the pointee - use 'new', a move source, or a move-returning call",
     "cannotreturntheheapa...rriesthecountinsteada0699340cd34f249": "cannot return the heap array {0} as '{1}': the element count is lost at the return - return 'array<{2}>' or 'move {3}[]' (which carries the count) instead",
     "cannotreturnthisvalu...ecabireturnaggregateaeb4fb26a401f892": "cannot return this value from extern function: it does not match the C ABI return aggregate",
     "cannotreturnthisvalu...rntypeoffunctionarg0e2e1290e116bcbfc": "cannot return this value: its type does not match the declared return type of function '{0}'",
+    "cannotstoreanaliasva...independentownedcopy84aef4fa68ee66af": "cannot store an 'alias' value '{0}' into an owning parameter; it borrows storage it does not own and would dangle. Use '.copy()' for an independent owned copy.",
     "cannotstoreathatjoin...ndependentownedvalue71d560cf28a01507": "cannot store a '?:' that joins two borrowed '{0}' arms into {1}; the destination's destructor would free a value its existing owner still frees. Assign each arm in its own branch, 'move' each arm into a fresh owned value, declare the function 'alias' to hand the borrow through, or write a 'copy()' method for '{2}' and copy the arm into an independent owned value.",
     "cannotstorenewarg0ni...heelementtypesdiffer50877848c28b7c8c": "cannot store 'new {0}[n]' into '{1}': the element types differ",
+    "cannotusearg0asafunc...vesotheresultisownedc2a66f1a67947cad": "cannot use '{0}' as a function value: its 'alias' result can be its by-value parameter '{1}', which only a direct call passes correctly. Call '{2}' directly, or declare the parameter 'move' so the result is owned.",
     "caselabelarg0doesnot...witchoperandtypearg173c0ac994b6f333f": "case label '{0}' does not fit the switch operand type '{1}'",
+    "cclassarg0hasnodefau...ctorcflatcancallarg1c2e882f7cd471d85": "C++ class '{0}' has no default constructor cflat can call{1}",
+    "cclassarg0hasnodefau...structorcflatcancall132fe1d487ee5686": "C++ class '{0}' has no default constructor cflat can call",
+    "cdeclarationconflict...1inarg2butarg3inarg4289c088a69b49680": "C++ declaration conflicts with a declaration already in scope: '{0}' is {1} in '{2}' but {3} in '{4}'",
     "cheadergrouparg0wasp...atcppmaxheaderparses6e18d1ff4cf3c9e3": "C++ header group '{0}' was parsed {1} times in one compile; the budget is {2} (set CFLAT_CPP_MAX_HEADER_PARSES)",
     "cheaderimporttargeti...nshowsdkpathresolves750eacee18ce6665": "C header import targeting macOS requires an SDK: set $SDKROOT or install Xcode / Command Line Tools so 'xcrun --show-sdk-path' resolves",
     "checkparameterlistmissingtypeorclosing": "check parameter list - missing type or closing ')'?",
@@ -1920,11 +2067,16 @@
     "conflictingdeclarati...amebindsonesignature5cc1d51c1609eaad": "conflicting declaration of extern '{0}' from C import '{1}': the linkage name is already declared as '{2}', but the C prototype is '{3}'. Remove or correct one of them - a linkage name binds one signature.",
     "conflictingdeclarati...orcalltheexistingone48bd3125877b9b29": "conflicting declaration of extern '{0}': the linkage name is already declared as '{1}', but this declaration is '{2}'. Rename your extern, or call the existing one.",
     "conflictingdeclarati...penfreadfwritefclosec74614431b9da0db": "conflicting declaration of extern '{0}': the linkage name is already declared as '{1}', but this declaration is '{2}'. Rename your extern, or call the existing one - for file I/O use os.windows.fopen/fread/fwrite/fclose.",
+    "conversionfromarg0to...loneofthemexplicitlyab9b302918f3f24b": "conversion from '{0}' to '{1}' is ambiguous: '{2}' and '{3}' bind the argument equally well. Call one of them explicitly.",
     "conversionfromarg0to...versionsowntypefirst7a5cfbd608174216": "conversion from '{0}' to '{1}' is ambiguous: {2} each reach it through one standard conversion. Cast to the conversion's own type first.",
+    "coperatorarg0cannott...itexplicitlywitharg326f492c0fed976a8": "C++ operator{0} cannot take a '{1}' operand for its 'const {2}&' parameter: an int <-> floating conversion is not allowed at a call argument - cast it explicitly with '({3})'",
+    "coperatorarg0cannott...itexplicitlywitharg37649373e75fbe9db": "C++ operator{0} cannot take a '{1}' operand for its 'const {2}&' parameter: integer narrowing is not allowed at a call argument - cast it explicitly with '({3})'",
+    "couldnotcompletethes...uestreturnednorecord0006623b57858e8d": "could not complete the special members of C++ record '{0}' for its first use: the completion request returned no record",
     "cppstructarg0hasanun...fieldarg1useapointer9576d7fd975b25ee": "[cpp] struct '{0}' has an unsized field '{1}'; use a pointer",
     "cppstructcannotbeaunion": "[cpp] struct cannot be a union",
     "cppstructconstructor...erarg0hasnocspelling21dc1cbbde141cfe": "[cpp] struct constructor parameter '{0}' has no C++ spelling",
     "crashhandlersourcenotfoundarg0": "crash handler source not found: '{0}'.",
+    "ctemplatebasearg0use...asactemplateargumentfb39b4fa4c203230": "C++ template base '{0}' uses CFlat type '{1}'; declare it as a '[cpp] struct' to use it as a C++ template argument",
     "defaultargumentforpa...hasanunsupportedtype5d022dd279a3e61f": "default argument for parameter '{0}' of '{1}' has an unsupported type",
     "defaultnullptrforpar...0ofarg1isnotapointer87bfc7d94fc952b0": "default nullptr for parameter '{0}' of '{1}' is not a pointer",
     "doesnotoverridearg0a...g2arg3candidatesarg4b305bda17139c1a7": "does not override '{0}.{1}' (expected {2}({3}); candidates: {4})",
@@ -1941,9 +2093,11 @@
     "enumvaluearg0doesnot...itthebackingtypearg126f3d97db475a557": "enum value '{0}' does not fit the backing type '{1}'",
     "enumvaluemustbeacons...antintegerexpression27ab0d73ff8c6d18": "enum value must be a constant integer expression",
     "expectedatype": "expected a type",
+    "externarg0definesthe...nameinsideanamespacebbf447ff0a6c2ca8": "extern '{0}' defines the C symbol '{1}', which is already defined at {2}({3}); an extern function keeps its unqualified C name inside a namespace",
     "extraneousinputarg0expectingarg1": "extraneous input {0} expecting {1}",
     "failedtodeploypriarg0toarg1arg2": "failed to deploy pri '{0}' to '{1}': {2}",
     "failedtodeployprisou...cearg0nolongerexistscc21702a8363e3dc": "failed to deploy pri: source '{0}' no longer exists",
+    "functionarg0cannotbe...g3orcallarg4directly0e2d63a04936a9da": "function '{0}' cannot be used as a function pointer: its 'extern' definition owns and destroys its by-value parameter '{1}' of type '{2}', which only a direct call hands over. Declare the parameter '{3}', or call '{4}' directly",
     "functionarg0cannotbe...rg3insteadordroparg4a38c64f3d4498882": "function '{0}' cannot be used as a function pointer: its parameter '{1}' is '{2}', which is passed as a reference to the caller's object and has no function-pointer spelling. Declare the parameter '{3}' instead, or drop '{4}'",
     "functionarg0hasnoove...efunctionpointertype8d562b0f9fbd458d": "function '{0}' has no overload matching the '{1}' modifiers required by parameter '{2}' - '{3}' is part of the function-pointer type",
     "functionarg0isneverused": "function '{0}' is never used",
@@ -1988,10 +2142,12 @@
     "noarg0compilerdriver...dtolinktheexecutable11639c2d0b9f1811": "no {0} compiler driver found to link the executable.",
     "noarg0compilerdriver...pilenativesourcearg16740382ea0548b90": "no {0} compiler driver found - cannot compile native source '{1}'.",
     "nomethodofarg0arg1ma...hegivenargumentsarg2a415477190242074": "no method of '{0}.{1}' matches the given arguments{2}",
+    "nooverloadofarg0matchesfunctiontypearg1": "no overload of '{0}' matches function type '{1}'",
     "nooverloadofinterfac...rgumentsexpectedarg3d19ec88ba7eb04a1": "no overload of interface method '{0}.{1}' takes {2} argument(s); expected {3}",
     "noviablealternativeatinputarg0": "no viable alternative at input {0}",
     "overrideisonlyvalidi...acppstructwithacbasee727ca8dc9a88350": "'override' is only valid in a [cpp] struct with a C++ base",
     "overridesarg0arg1whichisfinal": "overrides '{0}.{1}' which is final",
+    "parameterarg0cannotp...emaynotbetransferreddd908812a4374611": "parameter '{0}': cannot pass a value of type '{1}' to a by-value or 'move' parameter of '{2}' - the type is [immovable], so its value may not be transferred",
     "parameterarg0cannotp...toftheirsourcesscope0c92f2fcfe931fdb": "parameter '{0}': cannot pass bonded value to '{1}' parameter - bonded values cannot be transferred out of their source's scope",
     "parameterarg0ofarg1i...anrvaluepassanlvalueec25f7364020bcfb": "parameter '{0}' of '{1}' is a non-const lvalue reference and cannot bind an rvalue; pass an lvalue",
     "parameterarg0ofarg1i...smoveargoratemporarydf5863f826e239c2": "parameter '{0}' of '{1}' is an rvalue reference; pass 'move <arg>' or a temporary",
@@ -2007,6 +2163,7 @@
     "structclassdefinitionsrequireatrailing": "struct/class definitions require a trailing ';'",
     "structscannotimpleme...facesuseclassinstead717a4040b2a990a4": "structs cannot implement interfaces; use 'class' instead",
     "switchexpressionmustbeanintegertype": "switch expression must be an integer type",
+    "thecclassarg0hasnode...rsocflatcannotcallitd92871eaa171e095": "the C++ class '{0}' has no default constructor, so cflat cannot call it",
     "unclosedcheckforamissingclosingbrace": "unclosed '{{' - check for a missing closing brace",
     "unexpectedcharacterarg0": "unexpected character: {0}",
     "unknownfunctionarg0": "unknown function '{0}'",
