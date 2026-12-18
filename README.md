@@ -89,7 +89,7 @@ python3 orchestrate.py --langs ja,fr \
 | `--step-timeout` | 1800 | seconds one translate/verify step may take before it is killed |
 | `--skip-verify` / `--skip-cross` / `--skip-style` | off | skip a phase |
 | `--repair-all` | off | let the quality passes touch every message, not just this run's |
-| `--build-glossary` | off | run the glossary panel for locales that have none |
+| `--allow-missing-glossary` | off | translate a locale that has no glossary, with the term checks off (default: stop) |
 | `--skip-preflight` | off | do not check the server and models before starting |
 | `--no-swap` | off | never load/unload models |
 
@@ -127,37 +127,34 @@ column in the summary is the count of warnings **still there**.
 ### glossary.py
 
 ```bash
-python3 glossary.py --langs zh-Hant,fr --out-dir /tmp/panel
+python3 glossary.py terms                          # the 20 terms a glossary decides, and the file format
+python3 glossary.py check locale/glossary/ja.json  # validate one against the format and the corpus
 ```
 
-Three models are independently asked for the established term for 20 concepts. Terms all
-three agree on are **locked** and enforced; disagreements are recorded and not enforced.
+**Glossaries are written by Claude**, not polled from local models. For a new language, ask
+Claude to write `locale/glossary/<lang>.json`: it picks each of the 20 terms from the
+established usage in that language's compiler and programming documentation (and, once a
+translation exists, from how the corpus already renders it), then runs `check`. Terms the
+language has one established rendering for are **locked** and enforced; the rest go under
+`unresolved` with a reason and are not enforced. `check` fails on a locale/file-name
+mismatch, a term that is neither locked nor explained, heap and stack (or caller and callee)
+given the same rendering, and a forbidden list containing its own locked term; it also shows,
+per locked term, how many existing translations already use it, so a term that is used ten
+times and never rendered that way stands out. The ten shipped glossaries all pass.
 
-**The shipped glossaries are hand-written and this script no longer produces them.** It
-refuses to overwrite a hand-written file (`"models": []`) unless given `--force`, so use
-`--out-dir` and diff. The panel settles common terms well, but on contested ones it matched
-how the locale actually renders the term only 34–56% of the time, and its usual failure was
-choosing a different native synonym rather than choosing English over native — which is the
-one thing unanimity cannot filter. Writing the terms by hand against the corpus took the
-enforceable count from 99 to 137. See
+This replaced a three-model panel, which on contested terms matched how a locale actually
+renders them only 34–56% of the time and usually chose a different native synonym rather than
+choosing English over native — the one thing unanimity cannot filter. See
 [LESSONS §16](LESSONS.md#16-the-glossary-is-hand-written-because-a-vote-cannot-pick-a-synonym).
 
-**`orchestrate.py` skips this phase by default.** The nine shipped glossaries are
-hand-written and committed, so the panel has nothing to add: running it unasked would spend
-three model loads to overwrite a reviewed file with a vote, which is how heap/stack came to be
-inverted in the first place. Pass `--build-glossary` for a locale that genuinely has none.
-When it does run and the panel produces nothing, the pipeline **stops** — translating without
-a glossary is not a degraded run but an unchecked one, since the strict heap/stack check is
-skipped and the locale still reports clean. A run without the flag says plainly which locales
-have no glossary and that their checks are off.
+**`orchestrate.py` stops if a requested locale has no glossary** and prints what to ask for.
+Translating without one is not a degraded run but an unchecked one: the strict heap/stack check
+is skipped and the locale still reports clean. `--allow-missing-glossary` overrides that on
+purpose.
 
 Terminology is a closed set, so it can be settled once and then enforced forever. **Commit
-`locale/glossary/` rather than regenerating it**: which terms are locked decides which
-translations the strict checks accept, so it belongs to the same review as the locale files
-it validated. Two independent panel runs here produced term-for-term identical output across
-all 7 locales, so it does reproduce in practice — but sampling is not pinned, and a
-regeneration that quietly locked one term differently would change enforcement with nothing
-to show for it in a diff.
+`locale/glossary/`**: which terms are locked decides which translations the strict checks
+accept, so a change to it belongs in the same review as the locale files it validated.
 
 Terms that fail unanimity are recorded as `unresolved` and simply not enforced, with no
 retry — which is why `de` has no locked `stack` and `es` no locked `heap`, leaving each able
@@ -340,9 +337,8 @@ Everything a translated locale must not lose, this locale must not lose either: 
 quoted code, and the trailing remedy clause. The register stays terse — it is still a
 compiler message, not a tutorial.
 
-**Its glossary is hand-written and committed, not polled.** `glossary.py` refuses
-`--langs en` (exit 2): asking a panel for "the established English term for heap"
-answers a question nobody asked. `locale/glossary/en.json` carries
+**Its glossary is hand-written and committed.** A vote on "the established English term for
+heap" answers a question nobody asked, which is why it was never polled. `locale/glossary/en.json` carries
 `"same_language": true`, which turns a locked term that renders as itself from a tautology
 into the check that matters here — `heap` must still say **heap** after the rewrite, and must
 not come back as "stack". Only `heap`, `stack` and `pointer` are locked; every other term is
@@ -455,8 +451,8 @@ regression; the measurements behind each are in [LESSONS.md](LESSONS.md#9-throug
 ## Known gaps
 
 - Model-based review scores are **not** a reliable quality gate; treat them as a hint.
-- Roughly half of glossary terms go unresolved when models disagree (`decay`, `sink`,
-  `pointee`). Those are simply not enforced.
+- Some glossary terms are left `unresolved` where a language has no established rendering
+  (`decay`, `sink`, `pointee`). Those are simply not enforced.
 - A message that fails on every phase-2 retry is now recovered by phase 5, which asks the
   other model for exactly the missing keys — it no longer depends on the locale happening to
   have a flagged message for phase 4 to pick it up. If *both* models fail on the same
@@ -476,5 +472,5 @@ regression; the measurements behind each are in [LESSONS.md](LESSONS.md#9-throug
   `qwen3.8-27b` identical). Left unfixed rather than papered over; the two Russian strings in
   `locale/vscode/output/ru.json` were repaired by hand with `--feedback` and will regress if
   that locale is ever retranslated cold.
-- At least one model ignores `reasoning_effort: "none"` — the glossary panel showed 85%
-  reasoning tokens. Check the `reasoning tokens` line in any throughput summary.
+- A model that ignores `reasoning_effort: "none"` shows up as a high share of reasoning
+  tokens. Check the `reasoning tokens` line in any throughput summary.

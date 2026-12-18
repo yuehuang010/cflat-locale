@@ -316,7 +316,7 @@ def main():
         "--model",
         default="google/gemma-4-26b-a4b-qat",
         help="LM Studio model id; comma-separate several to run a review panel "
-        "(e.g. 'google/gemma-4-26b-a4b-qat,zai-org/glm-4.7-flash'). Must not be the model "
+        "(e.g. 'modelA,modelB', neither of them the translator). Must not be the model "
         "that translated the file.",
     )
     ap.add_argument(

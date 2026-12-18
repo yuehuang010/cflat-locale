@@ -8,7 +8,7 @@ prose is not re-opened to answer a warning; --repair-all restores the corpus-wid
 
 Phases:
   0. preflight - the server answers and every model id is served, before any work starts
-  1. glossary  - skipped by default; --build-glossary runs the panel for a locale with none
+  1. glossary  - every locale needs a Claude-written locale/glossary/<lang>.json (see glossary.py)
   2. translate - one model translates every language, repairing until checks pass
   2b. style    - repairable warnings are fed back to the same model
   3. verify    - one reviewer model scores every language
@@ -439,10 +439,6 @@ def main():
     ap.add_argument("--langs", required=True)
     ap.add_argument("--translator", default="qwen/qwen4-35b-a3b")
     ap.add_argument("--reviewer", default="google/gemma-4-26b-a4b-qat")
-    ap.add_argument(
-        "--glossary-panel",
-        default="qwen/qwen4-35b-a3b,google/gemma-4-26b-a4b-qat,zai-org/glm-4.7-flash",
-    )
     ap.add_argument("--source", default=SOURCE,
                     help="source of truth: en-pseudo.json, or a doc written by an adapter "
                          "such as vscode_bundle.py")
@@ -464,15 +460,15 @@ def main():
     ap.add_argument("--repair-all", action="store_true",
                     help="let style and cross-model repair touch every message, not just the "
                          "ones this run translated; the corpus-wide sweep, opt-in")
-    # The shipped glossaries are hand-written and committed, so building one is the rare,
-    # deliberate case rather than the default. Running the panel unasked would spend three
-    # model loads to overwrite a reviewed file with a vote - which is how heap/stack got
-    # inverted in the first place. glossary.py refuses to touch a hand-written file, so this
-    # flag only ever reaches a locale that genuinely has none.
-    ap.add_argument("--build-glossary", action="store_true",
-                    help="run the glossary panel for locales that have no glossary file")
+    # Glossaries are written by Claude and committed (glossary.py terms / check). A locale
+    # without one is not a degraded run but an UNCHECKED one: check_message silently skips the
+    # glossary checks when it has no terms, so the strict heap/stack check - the only one that
+    # catches a meaning inversion - is off, and the locale still reports clean. So the run
+    # stops, unless that is explicitly what you want.
+    ap.add_argument("--allow-missing-glossary", action="store_true",
+                    help="translate a locale that has no glossary, with the term checks off")
     ap.add_argument("--skip-glossary", action="store_true",
-                    help="accepted for compatibility; skipping is now the default")
+                    help="accepted for compatibility; has no effect")
     ap.add_argument("--skip-verify", action="store_true")
     ap.add_argument("--skip-cross", action="store_true",
                     help="do not re-translate reviewer-flagged messages with the other model")
@@ -511,9 +507,6 @@ def main():
     # ---- phase 0: preflight -------------------------------------------------
     if not args.skip_preflight:
         needed = [args.translator, args.reviewer]
-        if args.build_glossary and any(
-                not os.path.exists(os.path.join(args.glossary_dir, "%s.json" % L)) for L in langs):
-            needed += [m.strip() for m in args.glossary_panel.split(",") if m.strip()]
         if not preflight(sorted(set(needed)), args.base_url):
             return 1
         # Without `lms` every ensure_only() raises FileNotFoundError somewhere in the middle
@@ -527,38 +520,22 @@ def main():
 
     # ---- phase 1: glossary -------------------------------------------------
     missing = [L for L in langs if not os.path.exists(os.path.join(args.glossary_dir, "%s.json" % L))]
-    if missing and args.build_glossary:
-        print("\n### phase 1: glossary panel for %s" % ", ".join(missing))
-        # glossary.py does its own model-outer loop internally.
-        # One call covers every model and every language, including its own model loads, so it
-        # is legitimately the longest step in the run - the per-step timeout would misfire.
-        rc = run([py, os.path.join(HERE, "glossary.py"), "--langs", ",".join(missing),
-                  "--models", args.glossary_panel, "--out-dir", args.glossary_dir],
-                 timeout=args.step_timeout * 4)
-        # Stop if the panel produced nothing. Translating without a locked glossary is not a
-        # degraded run, it is an UNCHECKED one: check_message silently skips the glossary
-        # checks when it has no terms, so the strict heap/stack check - the only one that
-        # catches a meaning inversion - is off, and the locale still reports clean.
-        still = [L for L in missing
-                 if not os.path.exists(os.path.join(args.glossary_dir, "%s.json" % L))]
-        if still:
-            print("\n!! glossary panel failed (exit %d); no glossary for %s"
-                  % (rc, ", ".join(still)), file=sys.stderr)
-            print("!! refusing to continue: those locales would be translated with the "
-                  "heap/stack check silently disabled and would still report clean.",
-                  file=sys.stderr)
-            print("!! fix the panel, or drop --build-glossary to proceed deliberately.",
-                  file=sys.stderr)
-            return 1
+    if missing and not args.allow_missing_glossary:
+        print("\n!! no glossary for: %s" % ", ".join(missing), file=sys.stderr)
+        print("!! ask Claude to write %s, then validate each with:"
+              % ", ".join(os.path.join(args.glossary_dir, "%s.json" % L) for L in missing),
+              file=sys.stderr)
+        print("!!     python3 glossary.py check %s"
+              % os.path.join(args.glossary_dir, "<lang>.json"), file=sys.stderr)
+        print("!! translating without one switches the heap/stack check off while the locale "
+              "still reports clean; --allow-missing-glossary overrides that deliberately.",
+              file=sys.stderr)
+        return 1
     elif missing:
-        # No glossary on disk and none asked for: allowed, but it must not read as "all
-        # present". Name the flag that would build one.
-        print("\n### phase 1: glossary SKIPPED - %d locale(s) have none: %s"
-              % (len(missing), ", ".join(missing)))
-        print("   glossary checks are off for those; heap/stack inversions will not be caught.")
-        print("   pass --build-glossary to run the panel for them.")
+        print("\n### phase 1: glossary MISSING for %s - term checks are OFF (--allow-missing-glossary)"
+              % ", ".join(missing))
     else:
-        print("\n### phase 1: glossary - %d present, nothing to build" % len(langs))
+        print("\n### phase 1: glossary - %d present" % len(langs))
 
     # ---- scope: what this run is allowed to rewrite -------------------------
     # Read BEFORE phase 2, while the on-disk locale still predates this run. Afterwards every
