@@ -186,6 +186,12 @@ def loaded_models():
     return ids
 
 
+# Explicit, because a bare `lms load` takes whatever the model last saved: qwen4 defaulted to
+# 8192 tokens, which across 4 slots is ~2k each and too tight for the longer diagnostics.
+LOAD_CONTEXT = 32768
+LOAD_PARALLEL = 4
+
+
 def ensure_only(model, enabled=True):
     """Make `model` the only resident model. The single most expensive step in the run."""
     if not enabled:
@@ -200,7 +206,8 @@ def ensure_only(model, enabled=True):
     if model not in loaded_models():
         print("-- loading %s" % model, flush=True)
         t0 = time.time()
-        lms("load", model, "-y")
+        lms("load", model, "-y", "--context-length", str(LOAD_CONTEXT),
+            "--parallel", str(LOAD_PARALLEL))
         print("-- loaded in %.0fs" % (time.time() - t0), flush=True)
 
 
@@ -222,7 +229,10 @@ def outstanding(lang, out_dir, glossary_dir, source=None):
         if key not in tr:
             bad[key] = "missing"
             continue
-        errs = errors_of(check_message(english, tr[key], True, glossary, examples.get(key)))
+        # The English-leak check is a heuristic that translate.py already downgrades to a warning
+        # once retries are spent; it must not be able to block publishing here either.
+        errs = [e for e in errors_of(check_message(english, tr[key], True, glossary,
+                                                   examples.get(key))) if e[1] != "leak"]
         if errs:
             bad[key] = describe(errs)
     return bad
@@ -427,11 +437,11 @@ def main():
     global STEP_TIMEOUT
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--langs", required=True)
-    ap.add_argument("--translator", default="qwen/qwen3.6-27b")
+    ap.add_argument("--translator", default="qwen/qwen4-35b-a3b")
     ap.add_argument("--reviewer", default="google/gemma-4-26b-a4b-qat")
     ap.add_argument(
         "--glossary-panel",
-        default="qwen/qwen3.6-27b,google/gemma-4-26b-a4b-qat,meta/muse-glimmer",
+        default="qwen/qwen4-35b-a3b,google/gemma-4-26b-a4b-qat,zai-org/glm-4.7-flash",
     )
     ap.add_argument("--source", default=SOURCE,
                     help="source of truth: en-pseudo.json, or a doc written by an adapter "

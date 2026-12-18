@@ -3,7 +3,7 @@
 
 Usage:
     python3 translate.py --lang ja
-    python3 translate.py --lang zh-Hans --model qwen/qwen3.6-27b --batch 8
+    python3 translate.py --lang zh-Hans --model qwen/qwen4-35b-a3b --batch 3
 
 Writes locale/<lang>.json with the same message keys and translated values.
 Existing translations in the output file are kept unless --overwrite is given,
@@ -291,7 +291,7 @@ CODE_WORDS = frozenset(
     "c cpp cflat clang llvm const constexpr volatile explicit static virtual override final "
     "noexcept template typename using namespace operator nullptr null bool int void char "
     "struct class enum union lambda asan jit abi api msvc gcc sdk cli utf rtti raii sfinae "
-    "winrt winmd nuget dll exe pri macos windows xcode protected private public return lvalue rvalue".split())
+    "winrt winmd nuget dll exe pri macos windows xcode protected private public return lvalue rvalue extern sret unique".split())
 # Filled in by main() from the locale's existing translations: a word the reviewed corpus
 # already uses (twice or more) is a house term, not a leak.
 LATIN_OK = set()
@@ -323,11 +323,16 @@ def script_leak_diff(english, translated, lang):
     prose = _prose_words(translated)
     en_words = {w.lower() for w in LATIN_WORD_RE.findall(_prose_words(english)) if len(w) >= 3}
     en_stems = {w[:5] for w in en_words if len(w) >= 5}
+    # Names (Visual Studio, AddressSanitizer, Command Line Tools) are spelled with a capital in
+    # the English prose and are kept as written; only lower-case words can be leaked prose.
+    en_names = {w for w in LATIN_WORD_RE.findall(_prose_words(english))
+                if w[0].isupper() or any(c.isupper() for c in w[1:])}
     bad = []
     for m in LATIN_WORD_RE.finditer(prose):
         w = m.group()
         lw = w.lower()
-        if len(w) == 1 or (w.isupper() and len(w) > 1) or lw in CODE_WORDS or lw in LATIN_OK:
+        if (len(w) == 1 or (w.isupper() and len(w) > 1) or lw in CODE_WORDS or lw in LATIN_OK
+                or w in en_names):
             continue
         before = prose[max(0, m.start() - 1):m.start()]
         after = prose[m.end():m.end() + 1]
@@ -1643,7 +1648,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--lang", required=True, help="target locale code, e.g. ja, fr, zh-Hans")
     ap.add_argument("--language-name", help="override the human-readable language name sent to the model")
-    ap.add_argument("--model", default="qwen/qwen3.6-27b", help="LM Studio model id")
+    ap.add_argument("--model", default="qwen/qwen4-35b-a3b", help="LM Studio model id")
     ap.add_argument("--base-url", default=DEFAULT_BASE_URL)
     ap.add_argument("--source", default=SOURCE)
     ap.add_argument("--out", help="output path (default <out-dir>/<lang>.json)")

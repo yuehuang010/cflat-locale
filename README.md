@@ -74,13 +74,13 @@ are also usable standalone.
 
 ```bash
 python3 orchestrate.py --langs ja,fr \
-    --translator qwen/qwen3.6-27b --reviewer google/gemma-4-26b-a4b-qat
+    --translator qwen/qwen4-35b-a3b --reviewer google/gemma-4-26b-a4b-qat
 ```
 
 | flag | default | effect |
 |---|---|---|
 | `--langs` | — | comma-separated locale codes |
-| `--translator` / `--reviewer` | qwen3.6 / gemma | the two models; they must differ |
+| `--translator` / `--reviewer` | qwen4 / gemma | the two models; they must differ |
 | `--out-dir` | `locale/output` | publish dir, final locale JSON only |
 | `--work-dir` | `locale/work` | staging dir for intermediates |
 | `--repair-rounds` | 3 | retry rounds for mechanically-invalid messages |
@@ -100,10 +100,14 @@ mechanical errors, or its review did not run.
 Model is the outer loop and language the inner one, so ten languages cost 2 model swaps
 rather than 20.
 
-`qwen/qwen3.8-27b` is a **validated fallback translator** if `qwen3.6-27b` becomes
-unavailable — same size class, mechanically indistinguishable output (0 issues on a cold
-`it`/`ko` comparison), at roughly 1.6× the wall time. Measurements in
-[LESSONS.md](LESSONS.md#9-throughput-findings). Prefer 3.6 while it exists.
+The translator is `qwen/qwen4-35b-a3b`, a mixture-of-experts model (about 3B active
+parameters): ~6-8x the throughput of the dense qwen3.6/3.8-27b models it replaced, but it makes
+more first-try mistakes. `translate.py` compensates - extra validators (English left in a
+sentence, wrong script, English replies), retries that carry the validator's objection and, from
+the second retry, `reasoning_effort: low`. The reviewer must be a different model
+(`google/gemma-4-26b-a4b-qat`); the qwen3.x models are no longer used anywhere in the pipeline.
+Load Qwen4 with `lms load qwen/qwen4-35b-a3b --context-length 32768 --parallel 4` if loading it
+by hand - the 8192 default leaves each of the 4 slots about 2k tokens.
 
 **It is meant to run unattended**, so the paths a human used to walk are wired in:
 
@@ -175,7 +179,7 @@ python3 translate.py --lang ja --out-dir locale/work  # writes to a staging dir
 
 | flag | default | effect |
 |---|---|---|
-| `--model` | qwen/qwen3.6-27b | LM Studio model id |
+| `--model` | qwen/qwen4-35b-a3b | LM Studio model id |
 | `--batch` / `--concurrency` | 6 / 4 | messages per request, requests in flight |
 | `--glossary-dir` / `--no-glossary` | `locale/glossary` | locked terminology |
 | `--retry-attempts` | 3 | per-message retries before dropping |
@@ -202,7 +206,7 @@ python3 verify.py --lang ja --model a,b         # two reviewers
 | flag | default | effect |
 |---|---|---|
 | `--file` / `--report` | `locale/<lang>.json` | input and report path |
-| `--model` | qwen/qwen3.6-27b | reviewer(s), comma-separated |
+| `--model` | google/gemma-4-26b-a4b-qat | reviewer(s), comma-separated |
 | `--translated-by` | — | marks a matching reviewer as self-review |
 | `--min-score` / `--flag-mode` | 3 / any | flag threshold and how reviewers combine |
 | `--only-keys FILE` | — | review just these keys |

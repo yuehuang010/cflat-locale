@@ -216,7 +216,7 @@ def main():
     ap.add_argument("--langs", required=True, help="comma-separated locale codes")
     ap.add_argument(
         "--models",
-        default="qwen/qwen3.6-27b,google/gemma-4-26b-a4b-qat,meta/muse-glimmer",
+        default="qwen/qwen4-35b-a3b,google/gemma-4-26b-a4b-qat,zai-org/glm-4.7-flash",
         help="comma-separated panel; each is loaded alone in turn",
     )
     ap.add_argument("--base-url", default=DEFAULT_BASE_URL)

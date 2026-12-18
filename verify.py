@@ -4,7 +4,7 @@
 Usage:
     python3 verify.py --lang ja
     python3 verify.py --lang ja --second-opinion google/gemma-4-26b-a4b-qat \
-                      --translated-by qwen/qwen3.6-27b
+                      --translated-by qwen/qwen4-35b-a3b
 
 Two passes:
   1. Mechanical checks (no model): missing/extra keys, placeholder count/multiplicity
@@ -314,9 +314,10 @@ def main():
     ap.add_argument("--language-name", help="override the human-readable language name")
     ap.add_argument(
         "--model",
-        default="qwen/qwen3.6-27b",
+        default="google/gemma-4-26b-a4b-qat",
         help="LM Studio model id; comma-separate several to run a review panel "
-        "(e.g. 'qwen/qwen3.6-27b,google/gemma-4-26b-a4b-qat')",
+        "(e.g. 'google/gemma-4-26b-a4b-qat,zai-org/glm-4.7-flash'). Must not be the model "
+        "that translated the file.",
     )
     ap.add_argument(
         "--second-opinion",
