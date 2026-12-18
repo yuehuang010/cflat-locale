@@ -171,7 +171,8 @@ OPT_LEVEL_RE = re.compile(r"-O(?:\{\d+\}|\w+)")
 CAMEL_RE = re.compile(r"\b[a-z]+[A-Z][A-Za-z]*\b|\b[A-Z][a-z]+[A-Z][A-Za-z]*\b")
 # An opening quote preceded by a letter is a possessive apostrophe ("the interface's slot"),
 # not a code span - matching it would pair with the next real quote and swallow whole clauses.
-QUOTED_RE = re.compile(r"(?<![A-Za-z0-9])'([^']+)'")
+# A closing brace counts too: "{1}'s constructor" is a possessive on a substituted name.
+QUOTED_RE = re.compile(r"(?<![A-Za-z0-9}])'([^']+)'")
 # A quoted span counts as code if it carries punctuation only code has, or reads as a bare
 # lowercase identifier ('move', 'unique', 'auto', 'sink'). Spans holding a {n} placeholder are
 # excluded from the verbatim literal check - the placeholder is substituted, so the span cannot
@@ -280,6 +281,153 @@ def confusable_diff(english, translated):
     return "; ".join(problems) if problems else None
 
 
+# Scripts where an ordinary English word sitting in a translated sentence is unmistakably a
+# failure. Observed with qwen4-35b-a3b: a rare source word ("pointee", "tie", "dangle") is
+# not translated but pasted in - or half-translated into "ポイントee" - and the message still
+# passes every placeholder check, because the placeholders are all intact.
+NON_LATIN_LANGS = {"ja", "ko", "zh-Hans", "zh-Hant", "ru", "uk", "ar", "hi", "el", "he", "th"}
+# Latin tokens a non-Latin locale may keep in prose: language keywords and product names.
+CODE_WORDS = frozenset(
+    "c cpp cflat clang llvm const constexpr volatile explicit static virtual override final "
+    "noexcept template typename using namespace operator nullptr null bool int void char "
+    "struct class enum union lambda asan jit abi api msvc gcc sdk cli utf rtti raii sfinae "
+    "winrt winmd nuget dll exe pri macos windows xcode protected private public return lvalue rvalue".split())
+# Filled in by main() from the locale's existing translations: a word the reviewed corpus
+# already uses (twice or more) is a house term, not a leak.
+LATIN_OK = set()
+TARGET_LANG = None  # set by main(); check_message has no other way to learn the locale
+LATIN_WORD_RE = re.compile(r"[A-Za-z]+")
+
+
+def _prose_words(s):
+    """Latin words in `s` outside quoted code, placeholders and doubled-brace literals."""
+    s = re.sub(r"\{\{.*?\}\}", " ", s)
+    s = sub_placeholders(lambda m: " ", s)
+    s = re.sub(r"'[^']*'", " ", s)
+    return s
+
+
+def latin_ok_from(messages):
+    """Latin prose words the existing translations already use in at least two messages."""
+    counts = {}
+    for text in messages.values():
+        for w in set(LATIN_WORD_RE.findall(_prose_words(text))):
+            counts[w.lower()] = counts.get(w.lower(), 0) + 1
+    return {w for w, n in counts.items() if n >= 2}
+
+
+def script_leak_diff(english, translated, lang):
+    """English prose left inside a non-Latin translation, or glued onto a native word."""
+    if lang not in NON_LATIN_LANGS:
+        return None
+    prose = _prose_words(translated)
+    en_words = {w.lower() for w in LATIN_WORD_RE.findall(_prose_words(english)) if len(w) >= 3}
+    en_stems = {w[:5] for w in en_words if len(w) >= 5}
+    bad = []
+    for m in LATIN_WORD_RE.finditer(prose):
+        w = m.group()
+        lw = w.lower()
+        if len(w) == 1 or (w.isupper() and len(w) > 1) or lw in CODE_WORDS or lw in LATIN_OK:
+            continue
+        before = prose[max(0, m.start() - 1):m.start()]
+        after = prose[m.end():m.end() + 1]
+        # Part of a flag, identifier or path (--error-on-cpp-reparse, fopen/fclose, a_b.c).
+        if before in "-_./\\:<>" and before or after in "-_./\\:<>=" and after or after.isdigit():
+            continue
+        glued = any(ord(c) > 127 and c.isalpha() for c in before + after)
+        # "escaped" leaks from "escape": compare 5-letter stems, so an inflected leak is seen.
+        if glued or (len(w) >= 4 and (lw in en_words or (len(w) >= 5 and lw[:5] in en_stems))):
+            bad.append(w)
+    if bad:
+        return "English left in the sentence: %s - translate it or paraphrase" % ", ".join(sorted(set(bad))[:5])
+    return None
+
+
+# Characters that exist in one CJK locale's script and essentially never in another's. A
+# Japanese sentence containing 是 or 这 is the model slipping into Chinese mid-clause
+# ("また是一時のオブジェクト"), which no placeholder check can see.
+_ZH_ONLY = re.compile("[这个们为无对请与还并没说吗呢]|是(?!非)")
+# Forms that exist only in one Chinese script. A Traditional locale holding 仅/评/次数 (found by
+# the cross-model review, not by any check) is the model writing half the sentence in the
+# other script. Deliberately excludes characters valid in both (函, 于, 后).
+_SIMP_ONLY = re.compile("[仅评数个们这为无对请与还说传参类时针间变据构过递调约误错现实编译释义级总标应该处进从显确认开关]")
+_TRAD_ONLY = re.compile("[們這為無對請與還說個傳參類時針間變據構過遞調約誤錯現實編譯釋義級總標應該處進從顯確認開關]")
+_KANA = re.compile("[\u3040-\u30ff]")
+_HANGUL = re.compile("[\uac00-\ud7af\u1100-\u11ff]")
+
+
+def wrong_script_diff(translated, lang):
+    prose = re.sub(r"'[^']*'", " ", translated)
+    if lang == "ja":
+        bad = _ZH_ONLY.findall(prose) + _HANGUL.findall(prose)
+    elif lang == "zh-Hans":
+        bad = _KANA.findall(prose) + _HANGUL.findall(prose) + _TRAD_ONLY.findall(prose)
+    elif lang == "zh-Hant":
+        bad = _KANA.findall(prose) + _HANGUL.findall(prose) + _SIMP_ONLY.findall(prose)
+    elif lang == "ko":
+        bad = _KANA.findall(prose)
+    else:
+        return None
+    if bad:
+        return "characters from another language's script: %s" % "".join(sorted(set(bad))[:6])
+    return None
+
+
+def _to_katakana(m):
+    return chr(ord(m.group(1)) + 0x60)
+
+
+PAYLOAD_KEY_QUOTED_RE = re.compile("^t\\s*[\"'\u201c\u201d]\\s*[:\uff1a]\\s*[\"'\u201c\u201d]?")
+PAYLOAD_KEY_BARE_RE = re.compile("^t\\s*[:\uff1a,]\\s*")
+HIRAGANA_BEFORE_PROLONGED_RE = re.compile("([\u3041-\u3096])(?=ー[\u30a1-\u30fa])")
+
+
+LATIN_LANGS = {"fr", "de", "it", "es", "pt", "pt-BR", "nl", "pl", "tr", "vi"}
+# Words that exist in English and in none of the Romance or Germanic targets above.
+EN_FUNCTION_WORDS = frozenset(
+    "the and is are cannot must with into which this that not instead because".split())
+
+
+def english_residue_diff(translated, lang, same_language=False):
+    """Two or more English function words in a Latin-script translation: the model replied in
+    English (wholly, or after a translated opening clause)."""
+    if same_language or lang not in LATIN_LANGS:
+        return None
+    hits = {w.lower() for w in LATIN_WORD_RE.findall(_prose_words(translated))
+            if w.lower() in EN_FUNCTION_WORDS}
+    if len(hits) >= 2:
+        return "reads as English: %s" % ", ".join(sorted(hits))
+    return None
+
+
+_CJK_RUN = "\u3040-\u30ff\u3400-\u9fff"
+CJK_SPACE_RE = re.compile("(?<=[%s]) +(?=[%s])" % (_CJK_RUN, _CJK_RUN))
+
+
+def tidy_translation(text, language):
+    """Deterministic fixes for habits the model has but the corpus does not.
+
+    Japanese and Chinese do not put spaces between characters; qwen4 writes "に ムーブできません"
+    and "コピー コンストラクタ" often enough that asking in the prompt is not sufficient.
+    """
+    if isinstance(text, str):
+        # The request is {"0": {"t": "<english>"}}; qwen4 sometimes starts its reply from the
+        # "t" key: t":"Les opérandes..., t：'??' ..., t':'Операнды... Nothing legitimate starts
+        # like that, and no placeholder check can see it.
+        stripped = PAYLOAD_KEY_QUOTED_RE.sub("", text, count=1)
+        if stripped != text:
+            text = stripped[:-1] if stripped.endswith('"') else stripped
+        else:
+            text = PAYLOAD_KEY_BARE_RE.sub("", text, count=1)
+    if isinstance(text, str) and language in ("Japanese", "Simplified Chinese", "Traditional Chinese"):
+        text = CJK_SPACE_RE.sub("", text)
+    if isinstance(text, str) and language == "Japanese":
+        # むーブ -> ムーブ: a hiragana letter in front of a prolonged-sound mark and a katakana
+        # letter is a katakana word with one letter written in the wrong syllabary.
+        text = HIRAGANA_BEFORE_PROLONGED_RE.sub(_to_katakana, text)
+    return text
+
+
 def render(text, args):
     """The string the user actually sees: {n} substituted, doubled braces collapsed.
 
@@ -328,8 +476,11 @@ def quote_pair_diff(english, translated):
                 continue
             before = translated[t.start() - 1] if t.start() else ""
             after = translated[t.end()] if t.end() < len(translated) else ""
+            # Latin letters only (ord < 0x250): kana and Han are alpha too, and a Japanese
+            # sentence that writes ...が'{1}' with no space is a quote, not an elision.
             elision = (before == "'" and t.start() >= 2
-                       and translated[t.start() - 2].isalpha())
+                       and translated[t.start() - 2].isalpha()
+                       and ord(translated[t.start() - 2]) < 0x250)
             # `before`/`after` are "" at the string edges, and "" is a substring of every
             # string - so the truthiness test is load-bearing, not defensive.
             opened = bool(before) and before in QUOTE_OPENERS and not elision
@@ -808,6 +959,14 @@ def check_message(english, translated, strict_literals=True, glossary=None, args
     if hidden:
         problems.append(("error", "hidden", hidden))
 
+    wrong = wrong_script_diff(translated, TARGET_LANG or (glossary or {}).get("locale"))
+    if wrong:
+        problems.append(("error", "wrongscript", wrong))
+
+    leak = script_leak_diff(english, translated, TARGET_LANG or (glossary or {}).get("locale"))
+    if leak:
+        problems.append(("error", "leak", leak))
+
     for severity, detail in glossary_diff(english, translated, glossary) or []:
         problems.append((severity, "glossary", detail))
 
@@ -827,7 +986,17 @@ def check_message(english, translated, strict_literals=True, glossary=None, args
             problems.append(("warn", "strayquote", stray))
 
     if translated.strip() == english.strip() and sub_placeholders(lambda m: "", english).strip():
-        problems.append(("warn", "untranslated", "identical to English"))
+        # Only the same-language locale (plain English) may legitimately repeat the source.
+        # Everywhere else a verbatim copy is the model giving up - qwen4 did exactly that for
+        # two German messages, and as a warning it shipped.
+        prose_words = LATIN_WORD_RE.findall(_prose_words(english))
+        fatal = not (glossary or {}).get("same_language") and len(prose_words) >= 4
+        problems.append(("error" if fatal else "warn", "untranslated", "identical to English"))
+
+    residue = english_residue_diff(translated, TARGET_LANG or (glossary or {}).get("locale"),
+                                   bool((glossary or {}).get("same_language")))
+    if residue:
+        problems.append(("error", "english", residue))
 
     length = length_ratio_diff(english, translated)
     if length:
@@ -870,7 +1039,7 @@ LANG_NAMES = {
 
 # Bump when the wording below changes: it is recorded in the output so a file can be tied to
 # the prompt that produced it, and a stale file can be spotted without re-reading every string.
-PROMPT_VERSION = 3
+PROMPT_VERSION = 4
 
 SYSTEM_PROMPT = """You are a professional software localizer translating compiler \
 diagnostic messages for a C-like programming language toolchain into {language}.
@@ -901,6 +1070,18 @@ trailing advice makes it useless.
 punctuation and capitalization conventions of the target language.
 7. Use one consistent term per concept across all messages - do not vary the rendering of \
 "borrow", "own", "slot", "scope" from one string to the next.
+8. Never leave an ordinary English word standing in the middle of a translated sentence, \
+and never glue a Latin fragment onto a native word. If you do not know the established term, \
+paraphrase in {language}. Only quoted code, placeholders and language keywords (const, \
+explicit, struct, class, enum, nullptr, bool) stay in English. Hard words in this domain:
+   - "tie" (overloads) = two candidates match equally well, so the call is ambiguous.
+   - "dangle" / "dangling" = a pointer left pointing at memory that was already freed.
+   - "escape" (of 'this' or a reference) = outlive the object it points into.
+   - "leak" = allocated memory that is never freed.
+   - "bind" (a reference) = attach a reference to a value; "bitfield" = a struct member \
+that occupies a fixed number of bits.
+9. Start at the FIRST word. The opening clause names the problem and is as mandatory as the \
+closing advice; a reply that begins halfway through the English is a failure.
 
 You will receive a compact JSON object mapping numeric ids to objects with:
   "t" - the English string to translate
@@ -1027,6 +1208,66 @@ already correct, return it unchanged.
 
 Reply with ONLY a compact JSON object mapping the SAME ids to the rewritten strings. No \
 markdown fences, no commentary, no reasoning. /no_think"""
+
+
+# Habits observed per language that the shared rules do not cover. Keyed by the language name
+# the prompt is formatted with, so a locale with no entry is unaffected.
+LANG_NOTES = {
+    "Japanese": (
+        "\n\nJAPANESE STYLE:\n"
+        "  - Spell katakana terms exactly as REQUIRED TERMINOLOGY gives them. Never put hiragana "
+        "inside a katakana word (ムーブ, not むーブ) and never leave 'move' in Latin script.\n"
+        "  - Established renderings in this locale: pointee = ポインタが指すオブジェクト (or 指す先), "
+        "decay = ディケイ, dangling = ダングリング, borrow = 借用, ownership = 所有権, "
+        "lvalue = 左辺値, rvalue = 右辺値, tie (equally good overloads) = 同順位, "
+        "escape (of 'this') = 寿命を超えて残る. Never write these in English.\n"
+        "  - Keep a space on each side of a quoted span or placeholder that touches Japanese "
+        "text, as the existing messages do ('{0}' は ... , not '{0}'は).\n"
+        "  - Use ASCII ( ) and : exactly as the English does, not full-width （ ） ：.\n"
+        "  - Keep the polite plain style the other messages use (です/ます); do not switch to "
+        "である."),
+    "German": (
+        "\n\nGERMAN STYLE:\n"
+        "  - Address the reader with the formal Sie-imperative everywhere: \"Verwenden Sie\", "
+        "\"Deklarieren Sie\", \"Verschieben Sie\" - never the du-form (Verschiebe, Verwende).\n"
+        "  - Terms: closure = Closure (NEVER Schleife - that means loop); return slot = "
+        "Rückgabeslot; accessible = zugreifbar/zugänglich; lvalue = L-Wert, rvalue = R-Wert; "
+        "dangle = ins Leere zeigen (hängender Zeiger); tie (overloads) = gleichrangig; "
+        "cast = konvertieren/Cast. Never leave an English word such as accessible in the text.\n"
+        "  - Check grammatical gender and verb spelling (das Speicherleck, leiht, der "
+        "Parameter, das Struct)."),
+    "Italian": (
+        "\n\nITALIAN STYLE:\n"
+        "  - Advice uses the informal imperative (Usa, Dichiara, Passa) in every message - not the "
+        "infinitive and not the formal Lei form.\n"
+        "  - Translate \"pointee\" as \"l'oggetto puntato\" and \"dangling\" as \"pendente\"; "
+        "do not leave either in English."),
+    "Spanish": (
+        "\n\nSPANISH STYLE:\n"
+        "  - Advice uses the formal usted imperative (Use, Declare, Pase) in every message."),
+    "Korean": (
+        "\n\nKOREAN STYLE:\n"
+        "  - Descriptions end in -합니다/-습니다; the advice that follows ends in -하세요 "
+        "(never -하십시오), as the existing messages do.\n"
+        "  - Keep lvalue and rvalue in Latin script. Write const as const and \"non-const\" as "
+        "\"const가 아닌\" - do not invent 비상수 or 좌값.\n"
+        "  - Use the particle forms -을(를) / -이(가) / -은(는) after a placeholder."),
+    "Simplified Chinese": (
+        "\n\nCHINESE STYLE:\n"
+        "  - Use full-width ， ； ： （ ） in running text, as the existing messages do, but "
+        "keep quoted code and placeholders exactly as written.\n"
+        "  - Never mix in Japanese kana or Traditional-only characters."),
+    "Traditional Chinese": (
+        "\n\nCHINESE STYLE:\n"
+        "  - Use full-width ， ； ： （ ） in running text, as the existing messages do, but "
+        "keep quoted code and placeholders exactly as written.\n"
+        "  - Write Traditional characters and Taiwan usage (e.g. 程式, 函式, 參數, 指標), never "
+        "Simplified forms or Mainland terms."),
+}
+
+
+def lang_notes(language):
+    return LANG_NOTES.get(language, "")
 
 
 def system_prompt_for(lang):
@@ -1364,7 +1605,7 @@ def translate_batch(items, language, base_url, model, temperature, timeout, json
                 "role": "system",
                 "content": (system_prompt or SYSTEM_PROMPT).format(
                     language=language, braces=brace_rule())
-                + glossary_prompt(glossary),
+                + glossary_prompt(glossary) + lang_notes(language),
             },
             {"role": "user", "content": compact(payload)},
         ],
@@ -1394,7 +1635,7 @@ def translate_batch(items, language, base_url, model, temperature, timeout, json
                 n = stripped
             else:
                 continue
-        got[ids[n]] = v
+        got[ids[n]] = tidy_translation(v, language)
     return got
 
 
@@ -1482,6 +1723,12 @@ def main():
     if os.path.exists(out_path) and not args.overwrite:
         with open(out_path, encoding="utf-8") as f:
             existing = json.load(f).get("messages", {})
+    LATIN_OK.update(latin_ok_from(existing))
+    # A glossary term locked to its own English spelling is a house term, not a leak.
+    for info in ((glossary or {}).get("locked") or {}).values():
+        LATIN_OK.update(w.lower() for w in LATIN_WORD_RE.findall(info.get("term", "")))
+    global TARGET_LANG
+    TARGET_LANG = args.lang
 
     build_path = os.path.splitext(out_path)[0] + ".build.json"
 
@@ -1532,7 +1779,7 @@ def main():
     state_lock = threading.Lock()
     batches = [todo[i : i + args.batch] for i in range(0, len(todo), args.batch)]
 
-    def call(items, attempt=0):
+    def call(items, attempt=0, retry_note=None):
         # Retries change the BATCH SIZE, not the sampling. Measured: all 12 messages a batch
         # could not produce succeed at seed 42 / temp 0.0 when asked for alone, so isolation
         # is the whole effect and greedy decoding - the highest-quality setting available - is
@@ -1543,6 +1790,11 @@ def main():
         # batching the batch composition perturbs the logits.)
         seed = None if args.seed < 0 else args.seed + max(0, attempt - 1) * 1009
         temperature = args.temperature
+        # From the second isolated retry, let the model think. Measured on qwen4-35b-a3b: the
+        # messages it fails greedily (a bare "JA", an invented {0}, a pasted '"t":"' prefix)
+        # succeed at reasoning_effort "low" for 1-2s each, and only the few that already
+        # failed twice pay for it.
+        thinking = attempt >= 2 and args.reasoning_effort == REASONING_EFFORT
         return translate_batch(
             items,
             language,
@@ -1552,13 +1804,13 @@ def main():
             args.timeout,
             json_mode=not args.no_json_mode,
             stats=stats,
-            reasoning_effort=args.reasoning_effort,
+            reasoning_effort="low" if thinking else args.reasoning_effort,
             seed=seed,
             glossary=glossary,
-            max_tokens=max_tokens_for(len(items)),
+            max_tokens=4000 if thinking else max_tokens_for(len(items)),
             examples=examples,
             comments=comments,
-            feedback=feedback,
+            feedback=dict(feedback, **retry_note) if retry_note else feedback,
             system_prompt=system_prompt_for(args.lang),
         )
 
@@ -1613,10 +1865,22 @@ def main():
                 # A single-message prompt is much easier for the model to get right, and each
                 # attempt resamples differently (see call()), so these are genuinely independent
                 # tries rather than the same computation repeated.
+                leak_only = None  # a retry whose ONLY error is the English-leak heuristic
+                # Retries run greedy (temperature 0), so a bare retry of the same prompt returns
+                # the same text: with qwen4 three "retries" produced one identical failure. Tell
+                # the model what the validator rejected instead, through the revision channel
+                # (prev/why) the prompt already explains.
+                failed_text, failed_why = translated, describe(errors_of(problems))
                 for attempt in range(1, args.retry_attempts + 1):
                     retried = None
+                    note = None
+                    if isinstance(failed_text, str) and failed_text.strip():
+                        note = {key: {"prior": failed_text, "note":
+                                      "automatic checks rejected this translation: %s. Fix exactly "
+                                      "that, keep every placeholder, and translate the whole "
+                                      "message." % failed_why}}
                     try:
-                        retried = call([(key, english)], attempt).get(key)
+                        retried = call([(key, english)], attempt, note).get(key)
                     except Exception:  # noqa: BLE001
                         stats.bump("failures")
                         continue
@@ -1624,6 +1888,10 @@ def main():
                         english, retried, not args.allow_literal_drift, glossary,
                         examples.get(key),
                     )
+                    if retried and errors_of(retry_problems):
+                        failed_text, failed_why = retried, describe(errors_of(retry_problems))
+                    if retried and {c for _, c, _ in errors_of(retry_problems)} == {"leak"}:
+                        leak_only = (retried, retry_problems)
                     if retried and not errors_of(retry_problems):
                         translated = retried
                         problems = retry_problems
@@ -1632,6 +1900,16 @@ def main():
                             warnings.append("%s: %s on first try, retry %d ok"
                                             % (key, first, attempt))
                         break
+                if not fixed and leak_only:
+                    # The leak check is a heuristic (a legitimate unquoted term it has not seen
+                    # looks the same as a stray English word). Everything load-bearing passed,
+                    # so keep the text and surface it for review instead of dropping the message.
+                    translated, problems = leak_only
+                    problems = [("warn" if c == "leak" else sv, c, d) for sv, c, d in problems]
+                    fixed = True
+                    with state_lock:
+                        warnings.append("%s: kept after %d retries with an English-leak warning"
+                                        % (key, args.retry_attempts))
                 if not fixed:
                     with state_lock:
                         rejected.append((key, first))
@@ -1680,8 +1958,11 @@ def main():
         (k, describe(errs))
         for k, v in result.items()
         if k in src_messages
-        for errs in [errors_of(check_message(src_messages[k], v, not args.allow_literal_drift,
-                                            glossary, examples.get(k)))]
+        # The English-leak check is a heuristic, so it must not fail a file: legacy messages
+        # legitimately keep terms (thunk, simd) that it cannot tell from a stray English word.
+        for errs in [[e for e in errors_of(check_message(
+            src_messages[k], v, not args.allow_literal_drift, glossary, examples.get(k)))
+            if e[1] != "leak"]]
         if errs
     ]
     print(
